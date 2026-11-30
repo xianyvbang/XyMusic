@@ -55,9 +55,10 @@ compose.desktop {
             configurationFiles.from(project.file("compose-desktop.pro"))
         }
         nativeDistributions {
-            // 当前桌面端暂时只打 Windows MSI，macOS 和 Linux 产物先保留注释。
+            // 桌面端只打 Windows 产物：MSI 用于企业批量部署，EXE 提供按用户安装的安装向导。
+            // macOS 和 Linux 产物先保留注释。
             // targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            targetFormats(TargetFormat.Msi)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             // Windows 安装器显示名，避免把内部包名暴露成用户可见应用名称。
             packageName = desktopPackageName
             packageVersion = appVersionName

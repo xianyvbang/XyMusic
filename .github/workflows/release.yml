@@ -1,4 +1,4 @@
-# 正式发布工作流：并行构建 Android APK/AAB 和 Windows JVM MSI，并统一上传到 GitHub Release。
+# 正式发布工作流：并行构建 Android APK/AAB 和 Windows JVM MSI/EXE，并统一上传到 GitHub Release。
 # 推送 v* 形式的 tag 时自动触发；也保留手动触发入口，便于重跑或补充发布说明。
 name: 发布正式应用
 
@@ -223,7 +223,7 @@ jobs:
       - name: 设置 Gradle 环境
         uses: ./.github/actions/gradle-setup
 
-      # Compose Desktop 生成 MSI 依赖 WiX Toolset，Windows runner 上显式安装。
+      # Compose Desktop 生成 MSI 和 EXE 安装包都依赖 WiX Toolset，Windows runner 上显式安装。
       - name: 安装 WiX Toolset
         shell: pwsh
         run: |
@@ -242,19 +242,19 @@ jobs:
             }
           }
 
-      # 这里明确构建 release MSI，不运行 dev/run/hot reload 或测试任务。
-      - name: 构建 Windows release MSI
+      # 这里明确构建 release MSI 和 EXE，不运行 dev/run/hot reload 或测试任务。
+      - name: 构建 Windows release MSI 和 EXE
         shell: pwsh
         env:
-          # GitHub Windows runner 默认是英文环境；强制 jpackage 选用 JDK 内置中文 MSI 文案。
+          # GitHub Windows runner 默认是英文环境；强制 jpackage 选用 JDK 内置中文安装包文案。
           JAVA_TOOL_OPTIONS: -Duser.language=zh -Duser.country=CN
         run: |
-          .\gradlew.bat --no-daemon :desktopApp:packageReleaseMsi --stacktrace
+          .\gradlew.bat --no-daemon :desktopApp:packageReleaseMsi :desktopApp:packageReleaseExe --stacktrace
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
 
-      # 发布前重命名 MSI 并生成 SHA256，便于 GitHub Release 下载列表识别。
+      # 发布前重命名 MSI 和 EXE 并生成 SHA256，便于 GitHub Release 下载列表识别。
       - name: 整理 Windows 正式包产物
         shell: pwsh
         env:
@@ -267,7 +267,13 @@ jobs:
             exit 1
           }
           $targetFile = "windows-release-artifacts/XyMusic-$env:VERSION_NAME-windows-x64.msi"
+          $exeFile = Get-ChildItem -Path "desktopApp/build/compose/binaries/main-release/exe" -Filter "*.exe" -File | Sort-Object Name | Select-Object -First 1
+          if (-not $exeFile) {
+            Write-Error "未找到 Windows release EXE 产物"
+            exit 1
+          }
           Copy-Item -Path $msiFile.FullName -Destination $targetFile -Force
+          Copy-Item -Path $exeFile.FullName -Destination "windows-release-artifacts/XyMusic-$env:VERSION_NAME-windows-x64.exe" -Force
           Get-FileHash -Algorithm SHA256 -Path "windows-release-artifacts/*" |
             ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($_.Path))" } |
             Set-Content -Path "windows-release-artifacts/SHA256SUMS-windows.txt"
@@ -341,7 +347,7 @@ jobs:
           if [ -n "$RELEASE_NOTES" ]; then
             printf '%s\n' "$RELEASE_NOTES" > "$notes_file"
           else
-            printf 'XyMusic %s 正式构建。\n\n- Android release APK\n- Android release AAB\n- Windows release MSI\n- SHA256SUMS-android.txt 和 SHA256SUMS-windows.txt 校验文件\n' "$TAG_NAME" > "$notes_file"
+            printf 'XyMusic %s 正式构建。\n\n- Android release APK\n- Android release AAB\n- Windows release MSI 和 EXE\n- SHA256SUMS-android.txt 和 SHA256SUMS-windows.txt 校验文件\n' "$TAG_NAME" > "$notes_file"
           fi
 
           prerelease_args=()
