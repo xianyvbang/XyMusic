@@ -23,10 +23,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class AssetItem(
-    val id: String,
+    // GitHub 返回的资源 id 为数字，避免按字符串解析导致反序列化失败
+    val id: Long,
     val name:String,
     val size: Long,
-    val digest:String,
+    // 摘要字段在部分资源上可能为空
+    val digest:String? = null,
     //私有仓库下载地址
     val url:String,
     //公开仓库下载地址

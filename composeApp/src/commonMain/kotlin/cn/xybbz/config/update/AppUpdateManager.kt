@@ -179,7 +179,7 @@ class AppUpdateManager(
                                 url = downloadUrl,
                                 fileName = asset.name,
                                 fileSize = asset.size,
-                                uid = asset.id,
+                                uid = asset.id.toString(),
                                 title = "XyMusic $latestVersion",
                                 type = DownloadTypes.APK.name,
                             )
