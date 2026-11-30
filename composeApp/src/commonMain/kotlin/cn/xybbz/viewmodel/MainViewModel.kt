@@ -76,8 +76,6 @@ class MainViewModel(
         Log.i("=====", "MainViewModel初始化")
         //初始化年代数据
         initEraData()
-        //初始化版本信息获取
-        initGetVersionInfo()
         //设置转码监听
         initTranscodeListener()
     }
@@ -180,13 +178,6 @@ class MainViewModel(
      */
     private suspend fun getEraList() {
         eraItemList = db.eraItemDao.selectList()
-    }
-
-    /**
-     * 初始化版本信息获取
-     */
-    fun initGetVersionInfo() {
-//        versionCheckScheduler.enqueueIfNeeded()
     }
 
     fun initTranscodeListener() {

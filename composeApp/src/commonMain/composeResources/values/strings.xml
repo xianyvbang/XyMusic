@@ -41,6 +41,16 @@
     <string name="cancel_download">取消下载</string>
     <string name="download">下载</string>
     <string name="download_url_empty">下载地址为空，无法下载</string>
+    <string name="latest_version">已是最新版本</string>
+    <string name="new_version_detected">发现新版本: %1$s</string>
+    <string name="new_version_download">新版本下载</string>
+    <string name="version_number">版本号：%1$s</string>
+    <string name="update_log">更新日志</string>
+    <string name="current_download_progress">当前下载进度：%1$d%%</string>
+    <string name="download_install">下载并安装</string>
+    <string name="install_now">立即安装</string>
+    <string name="update_package_missing">未找到适配当前平台的更新包</string>
+    <string name="install_package_failed">无法打开安装包</string>
     <string name="close">关闭</string>
     <string name="problem_feedback">问题反馈</string>
     <string name="function_not_implemented">功能未实现</string>

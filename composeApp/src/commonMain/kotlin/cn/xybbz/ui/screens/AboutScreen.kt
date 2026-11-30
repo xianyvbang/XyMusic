@@ -28,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -35,9 +36,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.sp
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.compositionLocal.LocalNavigator
+import cn.xybbz.config.update.supportsSelfUpdate
 import cn.xybbz.ui.components.SettingItemComponent
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
+import cn.xybbz.ui.components.rememberAppUpdateDialog
 import cn.xybbz.ui.xy.LazyColumnNotComponent
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyRow
@@ -51,9 +54,12 @@ import xymusic.composeapp.generated.resources.about
 import xymusic.composeapp.generated.resources.app_icon_info
 import xymusic.composeapp.generated.resources.app_name
 import xymusic.composeapp.generated.resources.arrow_back_24px
+import xymusic.composeapp.generated.resources.check_updates
 import xymusic.composeapp.generated.resources.current_version
 import xymusic.composeapp.generated.resources.function_not_implemented
+import xymusic.composeapp.generated.resources.latest_version
 import xymusic.composeapp.generated.resources.logo_new
+import xymusic.composeapp.generated.resources.new_version_detected
 import xymusic.composeapp.generated.resources.no_official_website_yet
 import xymusic.composeapp.generated.resources.official_website
 import xymusic.composeapp.generated.resources.problem_feedback
@@ -69,6 +75,13 @@ fun AboutScreen(
     aboutViewModel: AboutViewModel = koinViewModel<AboutViewModel>()
 ) {
     val navigator = LocalNavigator.current
+
+    // 更新弹窗对象，下载进度与安装状态由 ViewModel 驱动。
+    val updateDialog = rememberAppUpdateDialog(aboutViewModel)
+    // 进入关于页时刷新一次平台版本，避免展示上一次进入时的旧值。
+    LaunchedEffect(Unit) {
+        aboutViewModel.getPlatformInfo()
+    }
 
     val functionNotImplemented = stringResource(Res.string.function_not_implemented)
     val noOfficialWebsiteYet = stringResource(Res.string.no_official_website_yet)
@@ -130,7 +143,28 @@ fun AboutScreen(
                 }
 
             }
-            item {
+            if (supportsSelfUpdate) {
+                // 仅支持应用内自更新的平台展示检查更新入口，iOS 保持隐藏。
+                item {
+                    SettingItemComponent(
+                        title = stringResource(Res.string.check_updates),
+                        info = if (aboutViewModel.ifMaxVersion) {
+                            stringResource(Res.string.latest_version)
+                        } else {
+                            stringResource(
+                                Res.string.new_version_detected,
+                                aboutViewModel.latestVersion
+                            )
+                        },
+                        ifOpenBadge = !aboutViewModel.ifMaxVersion
+                    ) {
+                        aboutViewModel.checkUpdate { hasUpdate ->
+                            if (hasUpdate) {
+                                updateDialog.show()
+                            }
+                        }
+                    }
+                }
             }
             item {
                 SettingItemComponent(title = stringResource(Res.string.problem_feedback)) {

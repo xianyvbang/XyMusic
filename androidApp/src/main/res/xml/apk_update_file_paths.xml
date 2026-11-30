@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用内更新包的 FileProvider 路径配置 -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 下载器默认落到公共 Downloads/XyMusic，external-path 覆盖外置存储根目录 -->
+    <external-path
+        name="external_storage"
+        path="." />
+    <!-- 外置存储不可用时的应用内部兜底目录 -->
+    <files-path
+        name="internal_files"
+        path="." />
+    <cache-path
+        name="internal_cache"
+        path="." />
+</paths>

@@ -46,11 +46,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.ui.components.JvmSettingBaseRow
 import cn.xybbz.ui.components.JvmSettingGroup
 import cn.xybbz.ui.components.JvmSettingGroupGrid
 import cn.xybbz.ui.components.JvmSettingItemFlow
+import cn.xybbz.ui.components.rememberAppUpdateDialog
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.XyText
 import cn.xybbz.ui.xy.XyTextSub
@@ -63,7 +63,6 @@ import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_link_24px
 import xymusic.composeapp.generated.resources.app_icon_info
 import xymusic.composeapp.generated.resources.app_name
-import xymusic.composeapp.generated.resources.function_not_implemented
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_09
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_10
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_15
@@ -72,10 +71,11 @@ import xymusic.composeapp.generated.resources.jvm_about_screen_text_31
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_32
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_36
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_37
-import xymusic.composeapp.generated.resources.jvm_about_screen_text_38
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_40
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_41
+import xymusic.composeapp.generated.resources.latest_version
 import xymusic.composeapp.generated.resources.logo_new
+import xymusic.composeapp.generated.resources.new_version_detected
 
 /** 关于分区品牌行 Logo 容器尺寸，对齐设计稿的 64 尺寸渐变方块。 */
 private val JvmAboutLogoSize = 64.dp
@@ -120,7 +120,8 @@ internal fun JvmAboutSettingsSection(
     val versionInfo = aboutViewModel.versionInfo.ifBlank { "JVM" }
     val javaVersion = "JVM ${System.getProperty("java.version").orEmpty()}"
     val repositoryLabel = JvmAboutRepositoryUrl.substringAfter("https://")
-    val functionNotImplemented = stringResource(Res.string.function_not_implemented)
+    // 更新弹窗对象，检查到新版本后展示更新日志与下载进度。
+    val updateDialog = rememberAppUpdateDialog(aboutViewModel)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -150,8 +151,21 @@ internal fun JvmAboutSettingsSection(
                     icon = XyIcons.check,
                     title = stringResource(Res.string.jvm_about_screen_text_40),
                     description = stringResource(Res.string.jvm_about_screen_text_23),
-                    value = stringResource(Res.string.jvm_about_screen_text_38),
-                    onClick = { MessageUtils.sendPopTip(functionNotImplemented) },
+                    value = if (aboutViewModel.ifMaxVersion) {
+                        stringResource(Res.string.latest_version)
+                    } else {
+                        stringResource(
+                            Res.string.new_version_detected,
+                            aboutViewModel.latestVersion
+                        )
+                    },
+                    onClick = {
+                        aboutViewModel.checkUpdate { hasUpdate ->
+                            if (hasUpdate) {
+                                updateDialog.show()
+                            }
+                        }
+                    },
                 )
                 JvmAboutLinkRow(
                     icon = Res.drawable.add_link_24px,

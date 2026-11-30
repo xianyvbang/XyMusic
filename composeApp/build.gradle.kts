@@ -44,6 +44,8 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.accompanist.permissions)
+            // FileProvider 用于向系统安装器暴露下载完成的 APK。
+            implementation(libs.androidx.core.ktx)
             implementation(libs.kotlin.ktor.android)
             implementation(libs.koin.android)
 
