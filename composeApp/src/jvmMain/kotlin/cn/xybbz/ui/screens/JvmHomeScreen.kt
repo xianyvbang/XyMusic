@@ -3,6 +3,7 @@ package cn.xybbz.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,6 +43,7 @@ import cn.xybbz.ui.components.rememberMusicArtistClickHandler
 import cn.xybbz.ui.components.show
 import cn.xybbz.ui.components.songTableItems
 import cn.xybbz.ui.theme.XyTheme
+import cn.xybbz.ui.xy.XyIconTextButton
 import cn.xybbz.ui.xy.XyRow
 import cn.xybbz.ui.xy.XyTextButton
 import cn.xybbz.ui.xy.XyTextLarge
@@ -54,6 +58,8 @@ import xymusic.composeapp.generated.resources.latest_albums
 import xymusic.composeapp.generated.resources.most_played
 import xymusic.composeapp.generated.resources.recently_played_albums
 import xymusic.composeapp.generated.resources.recently_played_music
+import xymusic.composeapp.generated.resources.refresh
+import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.view_more
 
 private val HomeMusicTableColumns = SongTableColumns(
@@ -132,11 +138,21 @@ fun JvmHomeScreen(
                 musicList = recommendedMusicList,
                 usePageHeader = true,
                 headerAction = {
-                    XyTextButton(
-                        text = viewMore,
-                        fontWeight = FontWeight.Bold,
-                        onClick = { navigator.navigate(DailyRecommend) },
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(XyTheme.dimens.contentPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // 刷新按钮：手动拉取首页数据，刷新过程中禁用按钮避免重复触发
+                        JvmHomeRefreshButton(
+                            isRefreshing = homeViewModel.isRefreshing,
+                            onClick = homeViewModel::onManualRefresh,
+                        )
+                        XyTextButton(
+                            text = viewMore,
+                            fontWeight = FontWeight.Bold,
+                            onClick = { navigator.navigate(DailyRecommend) },
+                        )
+                    }
                 }
             )
             hasVisibleSection = recommendedMusicList.isNotEmpty()
@@ -407,4 +423,33 @@ private fun JvmHomeDesktopSectionHeader(
             action()
         }
     }
+}
+
+/**
+ * 首页刷新按钮。
+ *
+ * 沿用 [XyIconTextButton] 的「图标 + 文字」样式，图标复用现有刷新图标；
+ * 刷新过程中按钮置为禁用态，避免重复触发手动刷新。
+ *
+ * @param isRefreshing 首页是否正在刷新。
+ * @param onClick 点击刷新回调。
+ */
+@Composable
+private fun JvmHomeRefreshButton(
+    isRefreshing: Boolean,
+    onClick: () -> Unit,
+) {
+    XyIconTextButton(
+        // 与页头标题行高度对齐，避免按钮把标题行撑高
+        modifier = Modifier.height(32.dp),
+        onClick = onClick,
+        text = stringResource(Res.string.refresh),
+        icon = Res.drawable.refresh_24px,
+        enabled = !isRefreshing,
+        color = MaterialTheme.colorScheme.onSurface,
+        // 透明底色配合悬停微亮，与页头「查看更多」文字按钮保持同一视觉层级
+        backgroundColor = Color.Transparent,
+        paddingValues = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+    )
 }

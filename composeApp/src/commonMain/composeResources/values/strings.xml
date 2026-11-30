@@ -165,6 +165,7 @@
     <string name="recently_played_music">最近播放音乐</string>
     <string name="create_playlist">创建歌单</string>
     <string name="refresh_playlist">刷新歌单</string>
+    <string name="refresh">刷新</string>
     <string name="open_playlist_operations_popup">打开歌单操作弹窗</string>
     <string name="new_playlist">新建歌单</string>
     <string name="no_playlists">暂无歌单</string>
