@@ -119,7 +119,6 @@ internal fun JvmAboutSettingsSection(
     val uriHandler = LocalUriHandler.current
     // PlatformInfo 尚未返回时保留 JVM 占位，保证品牌行不会出现空白版本。
     val versionInfo = aboutViewModel.versionInfo.ifBlank { "JVM" }
-    val javaVersion = "JVM ${System.getProperty("java.version").orEmpty()}"
     val repositoryLabel = JvmAboutRepositoryUrl.substringAfter("https://")
     // 更新弹窗对象，检查到新版本后展示更新日志与下载进度。
     val updateDialog = rememberAppUpdateDialog(aboutViewModel)
@@ -130,15 +129,12 @@ internal fun JvmAboutSettingsSection(
     ) {
         JvmAboutHero(
             appName = stringResource(Res.string.app_name),
-            versionInfo = versionInfo,
         )
 
-        // 读数条：版本、运行时与界面框架，使用等宽小字对齐设计稿。
+        // 读数条：仅保留版本读数，使用等宽小字对齐设计稿。
         JvmAboutReadouts(
             items = listOf(
                 stringResource(Res.string.jvm_about_screen_text_09) to versionInfo,
-                stringResource(Res.string.jvm_about_screen_text_10) to javaVersion,
-                stringResource(Res.string.jvm_about_screen_text_32) to "Compose Multiplatform",
             )
         )
 
@@ -181,17 +177,15 @@ internal fun JvmAboutSettingsSection(
 }
 
 /**
- * 关于分区品牌行：渐变 Logo 与应用名、版本读数。
+ * 关于分区品牌行：渐变 Logo 与应用名。
  *
- * 对齐设计稿：左侧圆角渐变 Logo，右侧应用名、说明与等宽版本读数，不加卡片底色。
+ * 对齐设计稿：左侧圆角渐变 Logo，右侧应用名与说明，不加卡片底色。
  *
  * @param appName 应用名称。
- * @param versionInfo 当前版本信息。
  */
 @Composable
 private fun JvmAboutHero(
     appName: String,
-    versionInfo: String,
 ) {
     Row(
         modifier = Modifier
@@ -242,16 +236,6 @@ private fun JvmAboutHero(
                 style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            XyTextSub(
-                text = "${stringResource(Res.string.jvm_about_screen_text_37)} $versionInfo",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 1.2.sp,
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
