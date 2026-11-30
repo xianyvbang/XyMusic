@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.compositionLocal.LocalNavigator
 import com.github.panpf.sketch.cache.internal.EmptyMemoryCache.entries
 

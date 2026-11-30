@@ -1,4 +1,4 @@
-﻿/*
+/*
  *   XyMusic
  *   Copyright (C) 2023 xianyvbang
  *
@@ -53,7 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cn.xybbz.common.constants.Constants
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.common.utils.openFolderInSystemFileManager
 import cn.xybbz.config.music.CacheMigrationPolicy

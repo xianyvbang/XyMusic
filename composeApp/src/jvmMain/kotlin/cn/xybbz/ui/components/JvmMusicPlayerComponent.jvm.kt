@@ -92,7 +92,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.xybbz.common.enums.PlayStateEnum
-import cn.xybbz.common.utils.DateUtil.toSecondMs
+import cn.xybbz.platform.utils.DateUtil.toSecondMs
 import cn.xybbz.compositionLocal.LocalPlayerChromeState
 import cn.xybbz.config.image.rememberPlayMusicCoverUrls
 import cn.xybbz.entity.data.ext.joinToString

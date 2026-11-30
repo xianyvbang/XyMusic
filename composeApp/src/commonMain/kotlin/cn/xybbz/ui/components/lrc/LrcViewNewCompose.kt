@@ -83,8 +83,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cn.xybbz.common.utils.DateUtil.toSecondMs
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.DateUtil.toSecondMs
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.LrcUtils.formatTime
 import cn.xybbz.common.utils.LrcUtils.getIndex
 import cn.xybbz.entity.data.LrcConfigData

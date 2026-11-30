@@ -41,7 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cn.xybbz.common.enums.SortTypeEnum
-import cn.xybbz.common.utils.DateUtil
+import cn.xybbz.platform.utils.DateUtil
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.icons.filter_alt
 import cn.xybbz.ui.popup.MenuItemDefaultData

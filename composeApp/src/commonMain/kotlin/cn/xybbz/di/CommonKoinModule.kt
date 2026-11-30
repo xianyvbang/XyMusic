@@ -1,6 +1,6 @@
 package cn.xybbz.di
 
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.startup.StartupInitializer
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope

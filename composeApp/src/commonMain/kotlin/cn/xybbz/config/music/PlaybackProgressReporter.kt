@@ -3,7 +3,7 @@ package cn.xybbz.config.music
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.PlayStateEnum
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.scope.IoScoped
 import cn.xybbz.config.setting.SettingsManager
 import org.koin.core.annotation.Provided

@@ -1,6 +1,6 @@
 package cn.xybbz.music
 
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import java.io.File
 import uk.co.caprica.vlcj.factory.discovery.NativeDiscovery
 

@@ -84,7 +84,7 @@ import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.common.enums.SortTypeEnum
-import cn.xybbz.common.utils.DateUtil
+import cn.xybbz.platform.utils.DateUtil
 import cn.xybbz.compositionLocal.LocalMainViewModel
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.config.image.rememberAlbumCoverUrls

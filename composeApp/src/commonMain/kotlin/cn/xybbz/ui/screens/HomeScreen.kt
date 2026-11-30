@@ -67,7 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.img
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.data.album.XyAlbum

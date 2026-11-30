@@ -40,10 +40,10 @@ import cn.xybbz.api.enums.navidrome.SortType
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
-import cn.xybbz.common.utils.CharUtils
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.CharUtils
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.LrcUtils
-import cn.xybbz.common.utils.PlaylistParser
+import cn.xybbz.platform.utils.PlaylistParser
 import cn.xybbz.database.withTransaction
 import cn.xybbz.entity.data.LrcEntryData
 import cn.xybbz.entity.data.NavidromeOrder

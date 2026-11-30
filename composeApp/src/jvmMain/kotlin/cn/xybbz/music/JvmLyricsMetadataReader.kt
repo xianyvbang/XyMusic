@@ -1,6 +1,6 @@
 package cn.xybbz.music
 
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.LrcUtils
 import cn.xybbz.entity.data.LrcEntryData
 import cn.xybbz.localdata.data.music.XyPlayMusic

@@ -1,7 +1,7 @@
 package cn.xybbz.music
 
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.music.CacheDirectoryChangeFailure
 import cn.xybbz.config.music.CacheDirectoryChangeResult
 import cn.xybbz.config.music.CacheMigrationPhase

@@ -35,10 +35,10 @@ import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
 import cn.xybbz.common.enums.koinQualifier
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.common.utils.OperationTipUtils
-import cn.xybbz.common.utils.PlaylistParser
+import cn.xybbz.platform.utils.PlaylistParser
 import cn.xybbz.config.info.shouldShowLoginMessageTips
 import cn.xybbz.config.scope.IoScoped
 import cn.xybbz.config.setting.SettingsManager

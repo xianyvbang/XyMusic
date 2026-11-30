@@ -27,7 +27,7 @@
 //import cn.xybbz.api.client.version.VersionApiClient
 //import cn.xybbz.api.client.version.data.ReleasesData
 //import cn.xybbz.common.constants.Constants
-//import cn.xybbz.common.utils.GitHubVersionVersionUtils
+//import cn.xybbz.platform.utils.GitHubVersionVersionUtils
 //import cn.xybbz.common.utils.MessageUtils
 //import cn.xybbz.config.setting.SettingsManager
 //import cn.xybbz.localdata.config.DatabaseClient

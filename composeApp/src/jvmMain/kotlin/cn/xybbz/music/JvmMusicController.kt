@@ -2,7 +2,7 @@ package cn.xybbz.music
 
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.PlayStateEnum
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.PlayerEvent
 import cn.xybbz.download.utils.playableDownloadFilePath

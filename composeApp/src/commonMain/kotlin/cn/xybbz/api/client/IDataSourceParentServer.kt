@@ -38,7 +38,7 @@ import cn.xybbz.common.enums.LoginStateType
 import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.security.ConnectionCredentialManager
 import cn.xybbz.config.security.CredentialStoreException

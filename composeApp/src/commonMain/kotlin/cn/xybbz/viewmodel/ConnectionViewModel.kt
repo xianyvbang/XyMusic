@@ -30,9 +30,9 @@ import cn.xybbz.api.constants.ApiConstants.HTTPS
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.api.client.IDataSourceServer
 import cn.xybbz.api.client.data.ClientLoginInfoReq
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
-import cn.xybbz.common.utils.extractPortOrNull
+import cn.xybbz.platform.utils.extractPortOrNull
 import cn.xybbz.config.image.isAbsoluteNetworkUrl
 import cn.xybbz.config.info.getPlatformInfo
 import cn.xybbz.config.setting.SettingsManager

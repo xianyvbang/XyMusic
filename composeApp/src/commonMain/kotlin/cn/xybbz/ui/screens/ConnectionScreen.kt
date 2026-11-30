@@ -70,7 +70,7 @@ import cn.xybbz.api.constants.ApiConstants
 import cn.xybbz.common.enums.ConnectionScreenType
 import cn.xybbz.common.enums.ConnectionUiType
 import cn.xybbz.common.enums.img
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.localdata.enums.DataSourceType

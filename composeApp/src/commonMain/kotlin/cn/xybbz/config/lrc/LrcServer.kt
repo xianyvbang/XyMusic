@@ -23,7 +23,7 @@ import cn.xybbz.api.client.custom.CustomMediaApiClient
 import cn.xybbz.api.client.custom.data.CustomLyricsQuery
 import cn.xybbz.common.enums.AllDataEnum
 import cn.xybbz.common.enums.LrcDataType
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.LrcUtils.getIndex
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.scope.IoScoped

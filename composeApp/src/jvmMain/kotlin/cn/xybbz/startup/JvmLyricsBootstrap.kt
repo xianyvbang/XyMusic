@@ -1,7 +1,7 @@
 package cn.xybbz.startup
 
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.lrc.LrcServer
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.music.JvmLyricsCoordinator

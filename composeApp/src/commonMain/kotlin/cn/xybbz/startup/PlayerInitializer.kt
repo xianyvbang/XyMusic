@@ -2,7 +2,7 @@ package cn.xybbz.startup
 
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.common.enums.PlayStateEnum
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.PlayerListRestoreUtils
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext

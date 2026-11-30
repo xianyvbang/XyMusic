@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.assembler.MusicPlayAssembler
-import cn.xybbz.common.utils.DateUtil
+import cn.xybbz.platform.utils.DateUtil
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.image.rememberMusicCoverUrls

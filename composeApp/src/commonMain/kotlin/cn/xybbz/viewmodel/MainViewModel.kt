@@ -23,8 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import cn.xybbz.common.utils.DateUtil
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.DateUtil
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.music.PlayerEventCoordinator

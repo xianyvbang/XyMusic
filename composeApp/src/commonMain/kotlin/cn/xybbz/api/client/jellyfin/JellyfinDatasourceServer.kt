@@ -43,9 +43,9 @@ import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.constants.Constants.LYRICS_AMPLIFICATION
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
-import cn.xybbz.common.utils.CharUtils
-import cn.xybbz.common.utils.Log
-import cn.xybbz.common.utils.PlaylistParser
+import cn.xybbz.platform.utils.CharUtils
+import cn.xybbz.platform.utils.Log
+import cn.xybbz.platform.utils.PlaylistParser
 import cn.xybbz.config.info.getPlatformInfo
 import cn.xybbz.database.withTransaction
 import cn.xybbz.entity.data.LrcEntryData

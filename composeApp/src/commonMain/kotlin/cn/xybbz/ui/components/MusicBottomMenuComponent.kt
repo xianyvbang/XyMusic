@@ -52,10 +52,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cn.xybbz.common.utils.DateUtil.millisecondsToTime
-import cn.xybbz.common.utils.DateUtil.toDateStr
-import cn.xybbz.common.utils.DateUtil.toSecondMsString
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.DateUtil.millisecondsToTime
+import cn.xybbz.platform.utils.DateUtil.toDateStr
+import cn.xybbz.platform.utils.DateUtil.toSecondMsString
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.common.utils.shareMusicResource
 import cn.xybbz.common.utils.platformSupportsSongShare

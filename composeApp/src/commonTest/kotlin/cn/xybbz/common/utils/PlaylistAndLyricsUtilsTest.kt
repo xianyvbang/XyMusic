@@ -1,6 +1,9 @@
 package cn.xybbz.common.utils
 
 import cn.xybbz.common.utils.LrcUtils.getIndex
+import cn.xybbz.platform.utils.CharUtils
+import cn.xybbz.platform.utils.GitHubVersionVersionUtils
+import cn.xybbz.platform.utils.PlaylistParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

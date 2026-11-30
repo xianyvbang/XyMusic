@@ -1,11 +1,13 @@
-package cn.xybbz.common.utils
+package cn.xybbz.platform.utils
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 
-
-
+/**
+ * 跨模块统一日志门面。
+ */
 object Log {
     private val logger = KotlinLogging.logger {}
+
     fun i(tag: String, msg: String) {
         logger.info { "[$tag] $msg" }
     }

@@ -21,7 +21,7 @@ package cn.xybbz.config.setting
 import cn.xybbz.api.TokenServer
 import cn.xybbz.common.enums.AllDataEnum
 import cn.xybbz.common.utils.CoroutineScopeUtils
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.music.AudioFadeController
 import cn.xybbz.config.network.NetWorkMonitor
 import cn.xybbz.config.network.OnNetworkChangeListener

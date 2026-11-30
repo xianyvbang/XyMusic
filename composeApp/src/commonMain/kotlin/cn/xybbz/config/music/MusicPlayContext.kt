@@ -21,9 +21,9 @@ package cn.xybbz.config.music
 import androidx.compose.runtime.Immutable
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.common.constants.Constants
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
-import cn.xybbz.common.utils.MusicListIndexUtils
+import cn.xybbz.platform.utils.MusicListIndexUtils
 import cn.xybbz.config.scope.IoScoped
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.config.LocalDatabaseClient

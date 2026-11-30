@@ -104,7 +104,7 @@ actual class ContextWrapper {
         const val DATA_ROOT_PROPERTY: String = "cn.xybbz.dataRoot"
 
         // 桌面应用默认名称，未注入包名时使用。
-        const val DEFAULT_APP_NAME: String = "XyMusic"
+        const val DEFAULT_APP_NAME: String = cn.xybbz.platform.constants.PlatformConstants.APP_NAME
 
         // Windows 用户漫游数据目录环境变量名。
         private const val APPDATA_ENV = "APPDATA"

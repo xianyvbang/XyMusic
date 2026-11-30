@@ -27,7 +27,7 @@ import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
-import cn.xybbz.common.utils.PlaylistParser
+import cn.xybbz.platform.utils.PlaylistParser
 import cn.xybbz.entity.data.LrcEntryData
 import cn.xybbz.entity.data.ResourceData
 import cn.xybbz.entity.data.SearchData

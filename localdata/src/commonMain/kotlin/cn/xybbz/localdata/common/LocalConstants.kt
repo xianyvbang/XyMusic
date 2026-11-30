@@ -18,6 +18,8 @@
 
 package cn.xybbz.localdata.common
 
+import cn.xybbz.platform.constants.PlatformConstants
+
 object LocalConstants {
 
     /**
@@ -28,5 +30,5 @@ object LocalConstants {
     /**
      * 艺术家名称和id分隔符
      */
-    const val ARTIST_DELIMITER = ","
+    const val ARTIST_DELIMITER = PlatformConstants.ARTIST_DELIMITER
 }

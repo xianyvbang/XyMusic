@@ -1,22 +1,4 @@
-/*
- *   XyMusic
- *   Copyright (C) 2023 xianyvbang
- *
- *   Licensed under the Apache License, Version 2.0 (the "License");
- *   you may not use this file except in compliance with the License.
- *   You may obtain a copy of the License at
- *
- *        http://www.apache.org/licenses/LICENSE-2.0
- *
- *   Unless required by applicable law or agreed to in writing, software
- *   distributed under the License is distributed on an "AS IS" BASIS,
- *   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *   See the License for the specific language governing permissions and
- *   limitations under the License.
- *
- */
-
-package cn.xybbz.common.utils
+package cn.xybbz.platform.utils
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -28,6 +10,9 @@ import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+/**
+ * 日期时间格式化工具。
+ */
 object DateUtil {
     private val systemTimeZone: TimeZone
         get() = TimeZone.currentSystemDefault()
@@ -37,12 +22,13 @@ object DateUtil {
         byUnicodePattern(pattern)
     }
 
+    // 兼容秒级与毫秒级时间戳。
     private fun Long.toEpochMilliseconds(): Long {
         return if (this < 1_000_000_000_000L) this * 1000 else this
     }
 
     /**
-     * 时间戳转换成字符窜
+     * 时间戳转换成字符串。
      * @param pattern 时间样式 yyyy-MM-dd HH:mm:ss
      * @return [String] 时间字符串
      */
@@ -54,7 +40,7 @@ object DateUtil {
     }
 
     /**
-     * 将字符串转为时间戳
+     * 将字符串转为时间戳。
      * @param pattern 时间样式 yyyy-MM-dd HH:mm:ss
      * @return [String] 时间字符串
      */
@@ -64,7 +50,7 @@ object DateUtil {
     }
 
     /**
-     * 根据年月日获取时间戳
+     * 根据年月日获取时间戳。
      * @param year 年
      * @param month 月
      * @param day 日
@@ -75,7 +61,7 @@ object DateUtil {
     }
 
     /**
-     * 根据年月日时分秒获取时间戳
+     * 根据年月日时分秒获取时间戳。
      * @param year Int 年
      * @param month Int 月
      * @param day Int 日
@@ -102,6 +88,9 @@ object DateUtil {
         ).toInstant(systemTimeZone).toEpochMilliseconds()
     }
 
+    /**
+     * 将毫秒格式化为 mm:ss。
+     */
     fun millisecondsToTime(milliseconds: Long): String {
         val totalSeconds = (milliseconds / 1000).coerceAtLeast(0)
         val minutes = totalSeconds / 60
@@ -110,14 +99,14 @@ object DateUtil {
     }
 
     /**
-     * 获得当前年
+     * 获得当前年。
      */
     fun thisYear(): Int {
         return Clock.System.now().toLocalDateTime(systemTimeZone).year
     }
 
     /**
-     * 获得1900到当前年的Set列表
+     * 获得 1900 到当前年的 Set 列表。
      */
     fun getYearSet(): Set<Int> {
         val years: Set<Int> = (1900..thisYear()).toSet()
@@ -125,7 +114,7 @@ object DateUtil {
     }
 
     /**
-     * 将毫秒转换成类似1s300ms的形式
+     * 将毫秒转换成类似 1s300ms 的形式。
      */
     fun Long.toSecondMsString(): String {
         val seconds = this / 1000
@@ -137,8 +126,10 @@ object DateUtil {
         }
     }
 
+    /**
+     * 将毫秒转换为保留两位小数的秒数。
+     */
     fun Long.toSecondMs(): Float {
         return ((this.toDouble() / 1000.0) * 100).roundToInt() / 100f
     }
-
 }

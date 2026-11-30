@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
-import cn.xybbz.common.utils.DateUtil
+import cn.xybbz.platform.utils.DateUtil
 import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.XyRow

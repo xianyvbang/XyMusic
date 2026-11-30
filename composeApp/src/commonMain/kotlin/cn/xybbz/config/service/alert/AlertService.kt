@@ -6,7 +6,7 @@
 //import android.content.Intent
 //import android.util.Log
 //import cn.xybbz.common.music.MusicController
-//import cn.xybbz.common.utils.Log
+//import cn.xybbz.platform.utils.Log
 //import com.google.accompanist.permissions.ExperimentalPermissionsApi
 //import dagger.hilt.android.AndroidEntryPoint
 //import kotlinx.coroutines.MainScope

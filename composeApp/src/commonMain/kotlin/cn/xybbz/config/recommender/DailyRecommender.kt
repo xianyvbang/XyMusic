@@ -20,7 +20,7 @@ package cn.xybbz.config.recommender
 
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.common.constants.Constants
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.localdata.data.music.XyMusic
 import kotlin.math.log10
 import kotlin.math.max

@@ -31,7 +31,7 @@ import cn.xybbz.common.constants.RemoteIdConstants
 import cn.xybbz.common.enums.DownloadTypes
 import cn.xybbz.common.enums.HomeRefreshReason
 import cn.xybbz.common.utils.DataRefreshEstimateUtils
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.HomeDataRepository
 import cn.xybbz.config.download.enqueueMusicDownload
 import cn.xybbz.config.ifLoadHomeRefreshAuxiliaryData

@@ -18,6 +18,7 @@
 
 package cn.xybbz.common.constants
 
+import cn.xybbz.platform.constants.PlatformConstants
 import org.jetbrains.compose.resources.StringResource
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.plex_album_collection_title
@@ -118,7 +119,7 @@ object Constants {
     /**
      * -1
      */
-    const val MINUS_ONE_INT: Int = -1
+    const val MINUS_ONE_INT: Int = PlatformConstants.INVALID_INDEX
 
     /**
      * 音乐媒体栏额外收藏按钮key
@@ -133,12 +134,12 @@ object Constants {
     /**
      * 艺术家名称和id分隔符
      */
-    const val ARTIST_DELIMITER_SEMICOLON = ";"
+    const val ARTIST_DELIMITER_SEMICOLON = PlatformConstants.ARTIST_DELIMITER_SEMICOLON
 
     /**
      * 斜杠分隔符 '/'
      */
-    const val SLASH_DELIMITER = "/"
+    const val SLASH_DELIMITER = PlatformConstants.SLASH_DELIMITER
 
     /**
      * Subsonic的playlist的id后缀
@@ -201,7 +202,7 @@ object Constants {
     /**
      * 下载唯一id
      */
-    const val DOWNLOAD_ID = "download_id"
+    const val DOWNLOAD_ID = PlatformConstants.DOWNLOAD_ID
 
     /**
      * 登陆后获取数据的worker参数
@@ -211,12 +212,12 @@ object Constants {
     /**
      * app文件夹名称
      */
-    const val APP_NAME = "XyMusic"
+    const val APP_NAME = PlatformConstants.APP_NAME
 
     /**
      * 默认代理地址
      */
-    const val DEFAULT_PROXY_ADDRESS = "127.0.0.1:7890"
+    const val DEFAULT_PROXY_ADDRESS = PlatformConstants.DEFAULT_PROXY_ADDRESS
 
 
 

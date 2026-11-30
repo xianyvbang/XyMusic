@@ -19,6 +19,7 @@
 package cn.xybbz.common.utils
 
 import cn.xybbz.config.scope.XyCloseableCoroutineScope
+import cn.xybbz.platform.utils.Log
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers

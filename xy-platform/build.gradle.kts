@@ -64,7 +64,14 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
-                // Add KMP dependencies here
+                // 日期时间格式化工具（DateUtil）。
+                implementation(libs.kotlinx.datetime)
+                // 跨平台日志门面（Log）。
+                implementation(libs.kotlin.logging)
+                // 密码加盐 MD5 工具（PasswordUtils）。
+                implementation(libs.cryptography.core)
+                implementation(libs.cryptography.provider.optimal)
+                implementation(libs.cryptography.random)
             }
         }
 

@@ -26,7 +26,7 @@ import androidx.media3.extractor.metadata.id3.CommentFrame
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import cn.xybbz.common.enums.LrcDataType
-import cn.xybbz.common.utils.Log
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.LrcUtils
 import cn.xybbz.config.lrc.LrcServer
 import java.nio.charset.Charset
