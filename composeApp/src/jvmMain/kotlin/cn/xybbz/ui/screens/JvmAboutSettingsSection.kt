@@ -51,6 +51,7 @@ import cn.xybbz.ui.components.JvmSettingGroup
 import cn.xybbz.ui.components.JvmSettingGroupGrid
 import cn.xybbz.ui.components.JvmSettingItemFlow
 import cn.xybbz.ui.components.rememberAppUpdateDialog
+import cn.xybbz.ui.components.show
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.XyText
 import cn.xybbz.ui.xy.XyTextSub
