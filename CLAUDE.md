@@ -23,9 +23,8 @@ Uses the Gradle wrapper (`./gradlew` / `gradlew.bat`) with a JVM 21 toolchain. J
 # Desktop (JVM) — run during development
 ./gradlew :desktopApp:run
 
-# Desktop release installer (CI uses packageReleaseMsi and packageReleaseExe on Windows)
+# Desktop release installer (CI uses packageReleaseMsi on Windows)
 ./gradlew :desktopApp:packageReleaseMsi      # Windows MSI
-./gradlew :desktopApp:packageReleaseExe      # Windows EXE installer
 ./gradlew :desktopApp:packageReleaseDmg      # macOS
 ./gradlew :desktopApp:packageReleaseDeb      # Linux
 
