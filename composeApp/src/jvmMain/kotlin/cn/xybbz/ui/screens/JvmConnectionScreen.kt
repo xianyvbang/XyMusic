@@ -98,17 +98,15 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.cancel_24px
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.http_24px
-import xymusic.composeapp.generated.resources.info_24px
 import xymusic.composeapp.generated.resources.logo_new
 import xymusic.composeapp.generated.resources.password_24px
 import xymusic.composeapp.generated.resources.person_24px
 import xymusic.composeapp.generated.resources.visibility_24px
 import xymusic.composeapp.generated.resources.visibility_off_24px
-import xymusic.composeapp.generated.resources.warning_24px
 import xymusic.composeapp.generated.resources.*
 
 /**
@@ -769,7 +767,7 @@ private fun JvmConnectionFormPanel(
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(
-                    painter = painterResource(Res.drawable.info_24px),
+                    painter = painterResource(XyIcons.info),
                     contentDescription = null,
                     modifier = Modifier.size(dimens.contentPadding),
                     tint = MaterialTheme.colorScheme.primary
@@ -1188,7 +1186,7 @@ private fun JvmConnectionLoginContent(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(Res.drawable.check_24px),
+                    painter = painterResource(XyIcons.check),
                     contentDescription = null,
                     modifier = Modifier.size(dimens.contentPadding),
                     tint = MaterialTheme.colorScheme.surface
@@ -1239,7 +1237,7 @@ private fun JvmConnectionErrorContent(
         horizontalArrangement = Arrangement.spacedBy(dimens.outerVerticalPadding)
     ) {
         Icon(
-            painter = painterResource(Res.drawable.warning_24px),
+            painter = painterResource(XyIcons.warning),
             contentDescription = null,
             modifier = Modifier.size(dimens.outerHorizontalPadding),
             tint = danger

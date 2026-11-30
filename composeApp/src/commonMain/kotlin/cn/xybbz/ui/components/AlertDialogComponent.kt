@@ -67,18 +67,14 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import cn.xybbz.ui.resources.XyIcons
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
-import xymusic.composeapp.generated.resources.cancel
-import xymusic.composeapp.generated.resources.check_24px
-import xymusic.composeapp.generated.resources.confirm
 import xymusic.composeapp.generated.resources.delete_24px
-import xymusic.composeapp.generated.resources.download_24px
 import xymusic.composeapp.generated.resources.edit_24px
 import xymusic.composeapp.generated.resources.folder_managed_24px
-import xymusic.composeapp.generated.resources.info_24px
 import xymusic.composeapp.generated.resources.queue_music_24px
 import xymusic.composeapp.generated.resources.settings_24px
-import xymusic.composeapp.generated.resources.warning_24px
 
 val mainMoeScope = MainScope()
 
@@ -152,15 +148,15 @@ enum class XyDialogIcon {
  * @date 2026/11/16
  */
 private fun XyDialogIcon.drawable(): DrawableResource = when (this) {
-    XyDialogIcon.Warn -> Res.drawable.warning_24px
-    XyDialogIcon.Success -> Res.drawable.check_24px
+    XyDialogIcon.Warn -> XyIcons.warning
+    XyDialogIcon.Success -> XyIcons.check
     XyDialogIcon.Edit -> Res.drawable.edit_24px
     XyDialogIcon.List -> Res.drawable.queue_music_24px
     XyDialogIcon.Box -> Res.drawable.folder_managed_24px
     XyDialogIcon.Gear -> Res.drawable.settings_24px
-    XyDialogIcon.Download -> Res.drawable.download_24px
+    XyDialogIcon.Download -> XyIcons.download
     XyDialogIcon.Trash -> Res.drawable.delete_24px
-    else -> Res.drawable.info_24px
+    else -> XyIcons.info
 }
 
 /**
@@ -226,8 +222,8 @@ data class AlertDialogObject(
     val onDismissRequest: (() -> Unit)? = null,
     val onConfirmation: (() -> Unit)? = null,
     val properties: DialogProperties = DialogProperties(),
-    val dismissText: StringResource = Res.string.cancel,
-    val confirmText: StringResource = Res.string.confirm,
+    val dismissText: StringResource = XyStrings.cancel,
+    val confirmText: StringResource = XyStrings.confirm,
     val dismissEnabled: Boolean = true,
     val confirmEnabled: Boolean = true,
     // ---------- 新增字段（全部有默认值，旧调用点无需改动） ----------

@@ -77,9 +77,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.all_media_libraries
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.current_connection
 import xymusic.composeapp.generated.resources.folder_managed_24px
 import xymusic.composeapp.generated.resources.jvm_connection_config_info_screen_text_01
@@ -547,7 +547,7 @@ private fun JvmSelectLibrarySelector(
         ) {
             if (selected) {
                 Icon(
-                    painter = painterResource(Res.drawable.check_24px),
+                    painter = painterResource(XyIcons.check),
                     contentDescription = null,
                     modifier = Modifier.size(10.dp),
                     tint = MaterialTheme.colorScheme.onPrimary,
@@ -596,7 +596,7 @@ private fun JvmSelectLibraryCheckBadge(selected: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(Res.drawable.check_24px),
+            painter = painterResource(XyIcons.check),
             contentDescription = null,
             modifier = Modifier.size(11.dp),
             tint = if (selected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,

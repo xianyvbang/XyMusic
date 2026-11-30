@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.about
 import xymusic.composeapp.generated.resources.album_playback_history
@@ -74,7 +75,6 @@ import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.broadcast_while_down
 import xymusic.composeapp.generated.resources.cache_limit
 import xymusic.composeapp.generated.resources.cache_location
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.connection_management
 import xymusic.composeapp.generated.resources.copy_success
 import xymusic.composeapp.generated.resources.customize_lyric_settings
@@ -247,7 +247,7 @@ fun SettingScreen(
                                         title = "1", leadingIcon = {
                                             if (settingsViewModel.settingDataNow.maxConcurrentDownloads == 1)
                                                 Icon(
-                                                    painter = painterResource(Res.drawable.check_24px),
+                                                    painter = painterResource(XyIcons.check),
                                                     contentDescription = stringResource(
                                                         Res.string.download_max_list
                                                     ) + "1"
@@ -268,7 +268,7 @@ fun SettingScreen(
                                         title = "3", leadingIcon = {
                                             if (settingsViewModel.settingDataNow.maxConcurrentDownloads == 3)
                                                 Icon(
-                                                    painter = painterResource(Res.drawable.check_24px),
+                                                    painter = painterResource(XyIcons.check),
                                                     contentDescription = stringResource(
                                                         Res.string.download_max_list
                                                     ) + "3"
@@ -289,7 +289,7 @@ fun SettingScreen(
                                         title = "5", leadingIcon = {
                                             if (settingsViewModel.settingDataNow.maxConcurrentDownloads == 5)
                                                 Icon(
-                                                    painter = painterResource(Res.drawable.check_24px),
+                                                    painter = painterResource(XyIcons.check),
                                                     contentDescription = stringResource(
                                                         Res.string.download_max_list
                                                     ) + "5"

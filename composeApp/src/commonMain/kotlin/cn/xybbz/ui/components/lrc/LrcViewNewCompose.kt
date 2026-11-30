@@ -100,11 +100,11 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_24px
 import xymusic.composeapp.generated.resources.backward_offset
-import xymusic.composeapp.generated.resources.check_24px
-import xymusic.composeapp.generated.resources.confirm
 import xymusic.composeapp.generated.resources.forward_offset
 import xymusic.composeapp.generated.resources.lrc_config
 import xymusic.composeapp.generated.resources.no_lyrics
@@ -680,7 +680,7 @@ private fun LrcConfigComponent(
                 offsetMillis = 0
                 onSetTmpLrcOffset?.invoke(offsetMillis)
             },
-            LrcConfigData(Res.drawable.check_24px, stringResource(Res.string.confirm)) {
+            LrcConfigData(XyIcons.check, stringResource(XyStrings.confirm)) {
                 onSetLrcOffset?.invoke(offsetMillis)
                 onSetFabMenuExpanded?.invoke(false)
             }

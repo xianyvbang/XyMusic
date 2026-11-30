@@ -19,9 +19,9 @@
 
 <resources>
 
-    <string name="back">Back</string>
-    <string name="cancel">Cancel</string>
-    <string name="confirm">Confirm</string>
+    <string name="back">返回</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">确定</string>
     <string name="image_suffix">的图片</string>
     <string name="favorite_added">已收藏</string>
     <string name="favorite_removed">未收藏</string>

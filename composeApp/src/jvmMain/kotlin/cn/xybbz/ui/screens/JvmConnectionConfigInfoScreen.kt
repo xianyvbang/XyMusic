@@ -59,9 +59,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
-import xymusic.composeapp.generated.resources.cancel
 import xymusic.composeapp.generated.resources.connection_address
 import xymusic.composeapp.generated.resources.connection_info
 import xymusic.composeapp.generated.resources.connection_server_version_unknown_label
@@ -99,7 +99,7 @@ fun JvmConnectionConfigInfoScreen(
     val coroutineScope = rememberCoroutineScope()
     val pageTitle = stringResource(Res.string.connection_info)
     val saveText = stringResource(Res.string.save)
-    val cancelText = stringResource(Res.string.cancel)
+    val cancelText = stringResource(XyStrings.cancel)
     val connectionConfig = connectionConfigInfoViewModel.connectionConfig
     val serverVersion = connectionConfig?.serverVersion.orEmpty()
     // 页头读数使用的版本号，有版本时补 v 前缀，与服务端展示习惯一致。

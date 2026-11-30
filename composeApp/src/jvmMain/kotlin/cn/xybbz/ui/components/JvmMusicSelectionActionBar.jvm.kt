@@ -65,15 +65,14 @@ import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.ui.theme.XyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_download_list
 import xymusic.composeapp.generated.resources.add_to_playlist
-import xymusic.composeapp.generated.resources.cancel
 import xymusic.composeapp.generated.resources.delete_local_permanently
 import xymusic.composeapp.generated.resources.delete_permanently
 import xymusic.composeapp.generated.resources.deselect_all
 import xymusic.composeapp.generated.resources.download
-import xymusic.composeapp.generated.resources.downloaded
 import xymusic.composeapp.generated.resources.music_remove_from_playlist
 import xymusic.composeapp.generated.resources.play_selected
 import xymusic.composeapp.generated.resources.please_select
@@ -196,7 +195,7 @@ fun JvmMusicSelectionActionBar(
                 MessageUtils.sendPopTip(Res.string.add_download_list)
             } else if (itemIds.isNotEmpty()) {
                 // 选中歌曲全部已下载时给出提示，避免用户误以为点击无效
-                MessageUtils.sendPopTip(Res.string.downloaded)
+                MessageUtils.sendPopTip(XyStrings.downloaded)
             }
         }.invokeOnCompletion { selectControl.dismiss() }
     }
@@ -259,7 +258,7 @@ fun JvmMusicSelectionActionBar(
 
             // 取消：退出选择模式并清空选中
             JvmSelectionTextButton(
-                text = stringResource(Res.string.cancel),
+                text = stringResource(XyStrings.cancel),
                 onClick = { selectControl.dismiss() },
             )
 

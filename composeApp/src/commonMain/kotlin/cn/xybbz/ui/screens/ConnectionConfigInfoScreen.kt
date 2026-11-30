@@ -36,9 +36,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.arrow_back_24px
-import xymusic.composeapp.generated.resources.back
 import xymusic.composeapp.generated.resources.connection_info
 import xymusic.composeapp.generated.resources.save
 import cn.xybbz.ui.xy.XyIconButton as IconButton
@@ -64,7 +64,7 @@ fun ConnectionConfigInfoScreen(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.arrow_back_24px),
-                        contentDescription = stringResource(Res.string.back)
+                        contentDescription = stringResource(XyStrings.back)
                     )
                 }
             }, title = {

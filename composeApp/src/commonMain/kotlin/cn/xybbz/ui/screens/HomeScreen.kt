@@ -116,6 +116,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_24px
 import xymusic.composeapp.generated.resources.add_circle_24px
@@ -124,7 +125,6 @@ import xymusic.composeapp.generated.resources.album
 import xymusic.composeapp.generated.resources.album_24px
 import xymusic.composeapp.generated.resources.all_music
 import xymusic.composeapp.generated.resources.artist
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.chevron_right_24px
 import xymusic.composeapp.generated.resources.confirm_delete_playlist
 import xymusic.composeapp.generated.resources.connection_link
@@ -134,10 +134,8 @@ import xymusic.composeapp.generated.resources.delete_playlist
 import xymusic.composeapp.generated.resources.dialog_kicker_create
 import xymusic.composeapp.generated.resources.dialog_kicker_danger
 import xymusic.composeapp.generated.resources.dialog_kicker_rename
-import xymusic.composeapp.generated.resources.download_24px
 import xymusic.composeapp.generated.resources.download_list
 import xymusic.composeapp.generated.resources.favorite
-import xymusic.composeapp.generated.resources.favorite_border_24px
 import xymusic.composeapp.generated.resources.genres
 import xymusic.composeapp.generated.resources.home
 import xymusic.composeapp.generated.resources.icon
@@ -171,7 +169,6 @@ import xymusic.composeapp.generated.resources.settings_24px
 import xymusic.composeapp.generated.resources.shuffle_24px
 import xymusic.composeapp.generated.resources.splitscreen_add_24px
 import xymusic.composeapp.generated.resources.view_more
-import xymusic.composeapp.generated.resources.warning_24px
 
 @Composable
 expect fun HomeScreen()
@@ -253,7 +250,7 @@ internal fun MobileHomeScreen(
                 leadingIcon = {
                     if (currentConnectionId == connection.id)
                         Icon(
-                            painterResource(Res.drawable.check_24px),
+                            painterResource(XyIcons.check),
                             contentDescription = connection.name + stringResource(
                                 Res.string.connection_link
                             )
@@ -388,7 +385,7 @@ internal fun MobileHomeScreen(
                             ).show()
                         }) {
                             Icon(
-                                painter = painterResource(Res.drawable.warning_24px),
+                                painter = painterResource(XyIcons.warning),
                                 contentDescription = stringResource(Res.string.login_failed),
                                 tint = Color.Red
                             )
@@ -429,7 +426,7 @@ internal fun MobileHomeScreen(
                             }
                         }) {
                             Icon(
-                                painter = painterResource(Res.drawable.download_24px),
+                                painter = painterResource(XyIcons.download),
                                 contentDescription = stringResource(Res.string.download_list)
                             )
                         }
@@ -519,7 +516,7 @@ internal fun MobileHomeScreen(
                                 ?: stringResource(
                                     Constants.UNKNOWN
                                 ) else null,
-                            painter = painterResource(Res.drawable.favorite_border_24px),
+                            painter = painterResource(XyIcons.favoriteBorder),
                             iconColor = MaterialTheme.colorScheme.onSurface,
                             onClick = {
                                 navigator.navigate(FavoriteList)

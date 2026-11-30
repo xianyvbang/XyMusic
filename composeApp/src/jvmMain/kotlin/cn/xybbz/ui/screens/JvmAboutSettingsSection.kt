@@ -58,11 +58,11 @@ import cn.xybbz.viewmodel.AboutViewModel
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_link_24px
 import xymusic.composeapp.generated.resources.app_icon_info
 import xymusic.composeapp.generated.resources.app_name
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.function_not_implemented
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_09
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_10
@@ -147,7 +147,7 @@ internal fun JvmAboutSettingsSection(
                 title = stringResource(Res.string.jvm_about_screen_text_41),
             ) {
                 JvmAboutLinkRow(
-                    icon = Res.drawable.check_24px,
+                    icon = XyIcons.check,
                     title = stringResource(Res.string.jvm_about_screen_text_40),
                     description = stringResource(Res.string.jvm_about_screen_text_23),
                     value = stringResource(Res.string.jvm_about_screen_text_38),

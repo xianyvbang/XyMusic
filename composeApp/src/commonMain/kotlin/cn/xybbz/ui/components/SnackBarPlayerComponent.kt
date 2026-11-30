@@ -90,12 +90,12 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_to_playlist
 import xymusic.composeapp.generated.resources.delete_24px
 import xymusic.composeapp.generated.resources.delete_local_permanently
 import xymusic.composeapp.generated.resources.delete_permanently
-import xymusic.composeapp.generated.resources.download_24px
 import xymusic.composeapp.generated.resources.download_list
 import xymusic.composeapp.generated.resources.heart_broken_24px
 import xymusic.composeapp.generated.resources.music_cover
@@ -353,7 +353,7 @@ fun SnackBarPlayerComponent(
 
                         }, enabled = selectUiState.ifEnableButton) {
                             Icon(
-                                painter = painterResource(Res.drawable.download_24px),
+                                painter = painterResource(XyIcons.download),
                                 contentDescription = stringResource(Res.string.download_list)
                             )
                         }

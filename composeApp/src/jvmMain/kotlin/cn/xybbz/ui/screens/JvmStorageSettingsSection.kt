@@ -86,6 +86,7 @@ import io.github.vinceglb.filekit.dialogs.openDirectoryPicker
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.adjust
@@ -102,7 +103,6 @@ import xymusic.composeapp.generated.resources.essential_data_description
 import xymusic.composeapp.generated.resources.folder_managed_24px
 import xymusic.composeapp.generated.resources.image_cache
 import xymusic.composeapp.generated.resources.image_cache_description
-import xymusic.composeapp.generated.resources.info_24px
 import xymusic.composeapp.generated.resources.music_note_24px
 import xymusic.composeapp.generated.resources.open_directory
 import xymusic.composeapp.generated.resources.open_directory_failed
@@ -760,7 +760,7 @@ private fun jvmStorageSettingsItems(
             description = stringResource(Res.string.essential_data_description),
             sizeText = memoryManagementViewModel.appDataSize,
             sizeBytes = memoryManagementViewModel.appDataSize.parseStorageBytes(),
-            icon = Res.drawable.info_24px,
+            icon = XyIcons.info,
             color = MaterialTheme.colorScheme.secondary,
             meta = stringResource(Res.string.jvm_memory_management_screen_text_05),
         ),

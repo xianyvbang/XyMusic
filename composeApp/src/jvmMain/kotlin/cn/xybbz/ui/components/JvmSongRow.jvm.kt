@@ -81,6 +81,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_to_next_play_success
@@ -92,9 +94,6 @@ import xymusic.composeapp.generated.resources.av_timer_24px
 import xymusic.composeapp.generated.resources.chevron_right_24px
 import xymusic.composeapp.generated.resources.double_speed
 import xymusic.composeapp.generated.resources.download
-import xymusic.composeapp.generated.resources.download_24px
-import xymusic.composeapp.generated.resources.downloaded
-import xymusic.composeapp.generated.resources.info_24px
 import xymusic.composeapp.generated.resources.jvm_menu_now
 import xymusic.composeapp.generated.resources.keyboard_arrow_right_24px
 import xymusic.composeapp.generated.resources.more_horiz_24px
@@ -447,7 +446,7 @@ private fun rememberSongRowContextMenuItems(
         ),
         songContextMenuItem(
             title = stringResource(Res.string.song_info),
-            iconRes = Res.drawable.info_24px,
+            iconRes = XyIcons.info,
             onClick = { music.show(MusicBottomMenuInitialAction.SongInfo) },
         ),
         if (viewSubItems.isNotEmpty()) {
@@ -668,7 +667,7 @@ private fun SongTitleCell(
                 if (isDownloaded) {
                     Icon(
                         painter = painterResource(downloadDoneIcon),
-                        contentDescription = stringResource(Res.string.downloaded),
+                        contentDescription = stringResource(XyStrings.downloaded),
                         modifier = Modifier.size(14.dp),
                         tint = XyTheme.extendedColors.success,
                     )
@@ -764,14 +763,14 @@ private fun SongInlineActions(
                         // 已下载完成：仅展示下载完成图标并禁用点击，避免重复下载
                         HoverActionIcon(
                             iconRes = downloadDoneIcon,
-                            tooltip = stringResource(Res.string.downloaded),
+                            tooltip = stringResource(XyStrings.downloaded),
                             enabled = false,
                             contentColor = XyTheme.extendedColors.success,
                             onClick = {},
                         )
                     } else {
                         HoverActionIcon(
-                            iconRes = Res.drawable.download_24px,
+                            iconRes = XyIcons.download,
                             tooltip = stringResource(Res.string.download),
                             onClick = onDownloadClick,
                         )

@@ -110,12 +110,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.cancel_download
 import xymusic.composeapp.generated.resources.confirm_delete_download
 import xymusic.composeapp.generated.resources.delete_24px
-import xymusic.composeapp.generated.resources.download_24px
 import xymusic.composeapp.generated.resources.download_completed
 import xymusic.composeapp.generated.resources.download_failed_with_reason
 import xymusic.composeapp.generated.resources.download_status_queued
@@ -483,7 +484,7 @@ private fun JvmLocalDownloadHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 JvmDownloadToolbarButton(
-                    icon = Res.drawable.download_24px,
+                    icon = XyIcons.download,
                     text = stringResource(Res.string.jvm_download_screen_text_03),
                     onClick = onResumeAll,
                 )
@@ -803,7 +804,7 @@ private fun JvmDownloadActionsCell(
             DownloadStatus.PAUSED,
             DownloadStatus.FAILED -> {
                 JvmDownloadActionButton(
-                    icon = Res.drawable.download_24px,
+                    icon = XyIcons.download,
                     contentDescription = "Resume download",
                     onClick = onResume,
                 )
@@ -990,7 +991,7 @@ private fun JvmLocalMusicSelectionBar(
                 onClick = onToggleSelectAll,
             )
             JvmLocalSelectionTextButton(
-                text = stringResource(Res.string.cancel),
+                text = stringResource(XyStrings.cancel),
                 onClick = onCancel,
             )
             // 删除按钮使用危险色，点击后还会二次确认提示会删除本地文件

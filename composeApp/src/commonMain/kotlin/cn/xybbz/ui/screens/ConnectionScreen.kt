@@ -100,13 +100,13 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.back_to_input_credentials
 import xymusic.composeapp.generated.resources.cancel_24px
 import xymusic.composeapp.generated.resources.celebrate
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.clear
 import xymusic.composeapp.generated.resources.connect
 import xymusic.composeapp.generated.resources.connect_to_service
@@ -559,7 +559,7 @@ fun PlexResourceItem(
         }
         if (select)
             Icon(
-                painter = painterResource(Res.drawable.check_24px),
+                painter = painterResource(XyIcons.check),
                 contentDescription = stringResource(Res.string.selected_item, text)
             )
     }

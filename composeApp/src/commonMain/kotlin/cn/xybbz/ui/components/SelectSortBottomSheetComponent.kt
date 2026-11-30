@@ -53,17 +53,15 @@ import cn.xybbz.ui.xy.XyText
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import cn.xybbz.ui.resources.XyIcons
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.calendar_today_24px
 import xymusic.composeapp.generated.resources.can_cancel_favorite_filter
 import xymusic.composeapp.generated.resources.can_get_favorite_music
-import xymusic.composeapp.generated.resources.cancel
 import xymusic.composeapp.generated.resources.cancel_favorite_filter
 import xymusic.composeapp.generated.resources.clear_filters
 import xymusic.composeapp.generated.resources.close_24px
-import xymusic.composeapp.generated.resources.confirm
-import xymusic.composeapp.generated.resources.favorite_24px
-import xymusic.composeapp.generated.resources.favorite_border_24px
 import xymusic.composeapp.generated.resources.get_favorite_music
 import xymusic.composeapp.generated.resources.open_sort_and_filter_menu
 import xymusic.composeapp.generated.resources.select_sort_method
@@ -195,7 +193,7 @@ fun SelectSortBottomSheetComponent(
                     ),
                     trailingIcon = {
                         Icon(
-                            painter = painterResource(if (onIfFavorite()) Res.drawable.favorite_border_24px else Res.drawable.favorite_24px),
+                            painter = painterResource(if (onIfFavorite()) XyIcons.favoriteBorder else XyIcons.favorite),
                             contentDescription = if (onIfFavorite()) stringResource(Res.string.can_cancel_favorite_filter) else stringResource(
                                 Res.string.can_get_favorite_music
                             ),
@@ -357,7 +355,7 @@ private fun YearFilterComponent(
                     onSetDisplay(false)
                 }
             }) {
-                Text(stringResource(Res.string.cancel))
+                Text(stringResource(XyStrings.cancel))
             }
 
             XyText(text = stringResource(Res.string.year_selection))
@@ -370,7 +368,7 @@ private fun YearFilterComponent(
                     onSetDisplay(false)
                 }
             }) {
-                Text(stringResource(Res.string.confirm))
+                Text(stringResource(XyStrings.confirm))
             }
         }
         Picker(
@@ -419,7 +417,7 @@ private fun YearRangeFilterComponent(
                     onSetDisplay(false)
                 }
             }) {
-                Text(stringResource(Res.string.cancel))
+                Text(stringResource(XyStrings.cancel))
             }
             XyText(text = stringResource(Res.string.year_selection))
 
@@ -432,7 +430,7 @@ private fun YearRangeFilterComponent(
                 }
 
             }) {
-                Text(stringResource(Res.string.confirm))
+                Text(stringResource(XyStrings.confirm))
             }
         }
         MultiPicker(

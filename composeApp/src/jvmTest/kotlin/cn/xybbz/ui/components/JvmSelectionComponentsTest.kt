@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.playlist_add_check_24px
 import xymusic.composeapp.generated.resources.select
 import xymusic.composeapp.generated.resources.selection_done
@@ -37,7 +37,7 @@ class JvmSelectionComponentsTest {
         val appearance = selectionToggleAppearance(isSelecting = true)
 
         assertEquals(Res.string.selection_done, appearance.text)
-        assertEquals(Res.drawable.check_24px, appearance.icon)
+        assertEquals(XyIcons.check, appearance.icon)
     }
 
     /**

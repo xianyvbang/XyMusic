@@ -1,5 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">XyMusic</string>
+    <!-- 收藏操作在系统媒体控制中的展示名 -->
     <string name="favorite_added">已收藏</string>
     <string name="favorite_removed">未收藏</string>
 </resources>

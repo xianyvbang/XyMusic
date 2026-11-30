@@ -97,11 +97,11 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_24px
 import xymusic.composeapp.generated.resources.add_connection
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.confirm_delete_connection
 import xymusic.composeapp.generated.resources.connection_management
 import xymusic.composeapp.generated.resources.connection_permission_read_only
@@ -821,7 +821,7 @@ private fun JvmConnectionCurrentPill(text: String) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(Res.drawable.check_24px),
+                painter = painterResource(XyIcons.check),
                 contentDescription = null,
                 modifier = Modifier.size(12.dp),
             )

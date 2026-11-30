@@ -45,10 +45,10 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.background_image_setting
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.interface_settings
 import xymusic.composeapp.generated.resources.keyboard_arrow_down_24px
 import xymusic.composeapp.generated.resources.return_setting_screen
@@ -124,7 +124,7 @@ fun InterfaceSettingScreen(
                                         leadingIcon = {
                                             if (themeType == it)
                                                 Icon(
-                                                    painter = painterResource(Res.drawable.check_24px),
+                                                    painter = painterResource(XyIcons.check),
                                                     contentDescription = stringResource(
                                                         it.toResStringInt()
                                                     )

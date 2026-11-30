@@ -91,6 +91,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import java.awt.SystemTray
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.about
@@ -104,7 +105,6 @@ import xymusic.composeapp.generated.resources.clear_image
 import xymusic.composeapp.generated.resources.close_24px
 import xymusic.composeapp.generated.resources.copy_success
 import xymusic.composeapp.generated.resources.download
-import xymusic.composeapp.generated.resources.download_24px
 import xymusic.composeapp.generated.resources.enabled_sync_play_progress
 import xymusic.composeapp.generated.resources.folder_managed_24px
 import xymusic.composeapp.generated.resources.interface_settings
@@ -337,7 +337,7 @@ fun JvmSettingScreen(
                             title = stringResource(Res.string.jvm_setting_screen_text_51),
                         ) {
                             JvmSettingSwitchRow(
-                                icon = Res.drawable.download_24px,
+                                icon = XyIcons.download,
                                 title = stringResource(Res.string.broadcast_while_down),
                                 description = stringResource(Res.string.jvm_setting_screen_text_08),
                                 checked = settings.ifEnableEdgeDownload,

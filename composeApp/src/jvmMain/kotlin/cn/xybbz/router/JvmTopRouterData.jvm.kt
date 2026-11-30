@@ -2,13 +2,13 @@ package cn.xybbz.router
 
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_link_24px
 import xymusic.composeapp.generated.resources.album_24px
 import xymusic.composeapp.generated.resources.album
 import xymusic.composeapp.generated.resources.all_music
 import xymusic.composeapp.generated.resources.connection_management
-import xymusic.composeapp.generated.resources.favorite_border_24px
 import xymusic.composeapp.generated.resources.favorite
 import xymusic.composeapp.generated.resources.genres
 import xymusic.composeapp.generated.resources.home
@@ -55,7 +55,7 @@ val jvmTopRouterDataList = listOf(
     ),
     JvmTopRouterData(
         title = Res.string.favorite,
-        icon = Res.drawable.favorite_border_24px,
+        icon = XyIcons.favoriteBorder,
         route = FavoriteList
     ),
     JvmTopRouterData(

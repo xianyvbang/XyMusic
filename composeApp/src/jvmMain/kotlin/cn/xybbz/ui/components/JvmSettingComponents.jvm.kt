@@ -95,10 +95,10 @@ import cn.xybbz.ui.xy.rememberXyTextHoverColor
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.chevron_right_24px
-import xymusic.composeapp.generated.resources.download_24px
 import xymusic.composeapp.generated.resources.download_max_list
 
 /** JVM 设置页头部摘要卡统一宽度，按连接、代理和媒体库等信息密度更高的页面取值。 */
@@ -1372,7 +1372,7 @@ internal fun JvmSettingDownloadRow(
     onSelected: (Int) -> Unit,
 ) {
     JvmSettingBaseRow(
-        icon = Res.drawable.download_24px,
+        icon = XyIcons.download,
         title = stringResource(Res.string.download_max_list),
         description = stringResource(Res.string.jvm_setting_components_text_03),
         trailing = {

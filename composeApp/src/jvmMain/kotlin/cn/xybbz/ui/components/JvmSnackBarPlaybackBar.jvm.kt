@@ -94,8 +94,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
-import xymusic.composeapp.generated.resources.info_24px
 import xymusic.composeapp.generated.resources.list_loop
 import xymusic.composeapp.generated.resources.music_cover
 import xymusic.composeapp.generated.resources.music_list
@@ -257,7 +257,7 @@ internal fun JvmSnackBarPlaybackBar(
                             }
                         )
                         JvmSnackBarIconButton(
-                            iconRes = Res.drawable.info_24px,
+                            iconRes = XyIcons.info,
                             contentDescription = stringResource(Res.string.song_info),
                             enabled = currentMusic != null,
                             onClick = {

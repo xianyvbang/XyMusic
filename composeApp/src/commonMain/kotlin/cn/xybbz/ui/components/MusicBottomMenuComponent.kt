@@ -90,6 +90,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.actual_path
 import xymusic.composeapp.generated.resources.add_24px
@@ -105,7 +107,6 @@ import xymusic.composeapp.generated.resources.av_timer_24px
 import xymusic.composeapp.generated.resources.bit_depth
 import xymusic.composeapp.generated.resources.bitrate
 import xymusic.composeapp.generated.resources.close_after_playback
-import xymusic.composeapp.generated.resources.confirm
 import xymusic.composeapp.generated.resources.countdown_prefix
 import xymusic.composeapp.generated.resources.custom_timer_close
 import xymusic.composeapp.generated.resources.custom_timer_suffix
@@ -115,10 +116,8 @@ import xymusic.composeapp.generated.resources.delete_warning
 import xymusic.composeapp.generated.resources.dialog_kicker_danger
 import xymusic.composeapp.generated.resources.double_speed
 import xymusic.composeapp.generated.resources.download
-import xymusic.composeapp.generated.resources.download_24px
 import xymusic.composeapp.generated.resources.duration
 import xymusic.composeapp.generated.resources.format
-import xymusic.composeapp.generated.resources.info_24px
 import xymusic.composeapp.generated.resources.keyboard_arrow_right_24px
 import xymusic.composeapp.generated.resources.keyboard_double_arrow_right_24px
 import xymusic.composeapp.generated.resources.max_24_hours
@@ -340,7 +339,7 @@ fun MusicBottomMenuComponent(
 
                 item {
                     XyItemIcon(
-                        painter = painterResource(Res.drawable.download_24px),
+                        painter = painterResource(XyIcons.download),
                         enabled = musicBottomMenuViewModel.dataSourceManager.getCanDownload(),
                         text = stringResource(Res.string.download),
                         onClick = {
@@ -520,7 +519,7 @@ fun MusicBottomMenuComponent(
 
                 item {
                     XyItemIcon(
-                        painter = painterResource(Res.drawable.info_24px),
+                        painter = painterResource(XyIcons.info),
                         text = stringResource(Res.string.song_info),
                         onClick = {
                             coroutineScope.launch {
@@ -844,7 +843,7 @@ fun TimerComponent(
         )
 
         XyButtonHorizontalPadding(
-            text = stringResource(Res.string.confirm),
+            text = stringResource(XyStrings.confirm),
             onClick = {
                 coroutineScope
                     .launch {
@@ -937,7 +936,7 @@ private fun DoubleSpeedComponent(
             XyTextSubSmall(text = "2.0")
         }
 
-        XyButtonHorizontalPadding(text = stringResource(Res.string.confirm), onClick = {
+        XyButtonHorizontalPadding(text = stringResource(XyStrings.confirm), onClick = {
             coroutineScope
                 .launch {
                     sheetDoubleSpeed.hide()
@@ -1054,7 +1053,7 @@ private fun SkipBeginningAndEndComponent(
             XyTextSubSmall(text = "60s")
         }
 
-        XyButtonHorizontalPadding(text = stringResource(Res.string.confirm), onClick = {
+        XyButtonHorizontalPadding(text = stringResource(XyStrings.confirm), onClick = {
             if (onAlbumId().isNotBlank()) {
                 skipTime.endTime = endTime.toLong()
                 skipTime.headTime = startTime.toLong()
@@ -1304,7 +1303,7 @@ private fun FadeInOutBottomSheet(
             XyTextSubSmall(text = "15s")
         }
 
-        XyButtonHorizontalPadding(text = stringResource(Res.string.confirm), onClick = {
+        XyButtonHorizontalPadding(text = stringResource(XyStrings.confirm), onClick = {
             coroutineScope
                 .launch {
                     bottomSheetState.hide()

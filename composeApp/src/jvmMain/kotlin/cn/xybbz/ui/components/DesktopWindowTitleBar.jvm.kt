@@ -49,10 +49,10 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
+import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.app_name
 import xymusic.composeapp.generated.resources.arrow_back_24px
-import xymusic.composeapp.generated.resources.back
 import xymusic.composeapp.generated.resources.dark
 import xymusic.composeapp.generated.resources.light
 import xymusic.composeapp.generated.resources.refresh_24px
@@ -137,8 +137,8 @@ private fun DesktopTitleCenter(
         DesktopTitleBarPlainIconButton(
             resource = Res.drawable.arrow_back_24px,
             enabled = canGoBack,
-            tooltip = stringResource(Res.string.back),
-            contentDescription = stringResource(Res.string.back),
+            tooltip = stringResource(XyStrings.back),
+            contentDescription = stringResource(XyStrings.back),
             onClick = navigator::goBack,
             modifier = Modifier.desktopTitleBarHitTarget(hitTestOwner, "BackButton"),
         )

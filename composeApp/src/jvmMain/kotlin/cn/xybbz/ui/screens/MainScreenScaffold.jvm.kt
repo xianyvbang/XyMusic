@@ -87,6 +87,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_24px
 import xymusic.composeapp.generated.resources.cancel_24px
@@ -105,7 +106,6 @@ import xymusic.composeapp.generated.resources.playlist
 import xymusic.composeapp.generated.resources.search_24px
 import xymusic.composeapp.generated.resources.search_music_album_artist
 import xymusic.composeapp.generated.resources.songs_count_suffix
-import xymusic.composeapp.generated.resources.warning_24px
 
 val jvmRouterMenuWidth = 220.dp
 
@@ -473,7 +473,7 @@ private fun DesktopLoginStatusFloatingAction(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        painter = painterResource(Res.drawable.warning_24px),
+                        painter = painterResource(XyIcons.warning),
                         contentDescription = loginFailedText,
                         modifier = Modifier.size(DesktopLoginStatusErrorButtonSize),
                         tint = statusColor,

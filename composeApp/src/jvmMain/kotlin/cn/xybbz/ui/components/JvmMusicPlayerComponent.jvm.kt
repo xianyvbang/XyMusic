@@ -115,11 +115,11 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.album_cover
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.backward_offset
-import xymusic.composeapp.generated.resources.check_24px
 import xymusic.composeapp.generated.resources.close_player_screen
 import xymusic.composeapp.generated.resources.forward_offset
 import xymusic.composeapp.generated.resources.jvm_lyrics_offset_confirm
@@ -586,7 +586,7 @@ fun JvmMusicPlayerScreen(
                                                     MenuItemDefaultData(
                                                         title = lyricsOffsetConfirmText,
                                                         leadingIcon = {
-                                                            LyricsOffsetMenuIcon(Res.drawable.check_24px)
+                                                            LyricsOffsetMenuIcon(XyIcons.check)
                                                         },
                                                         dismissOnClick = false,
                                                         onClick = {
