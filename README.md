@@ -13,6 +13,7 @@
 |   系统    |                          GitHub                           |
 |:-------:|:---------------------------------------------------------:|
 | Android | [Release](https://github.com/xianyvbang/XyMusic/releases) |
+| Windows | [Release](https://github.com/xianyvbang/XyMusic/releases) |
 
 ## 支持服务及版本
 

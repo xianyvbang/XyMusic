@@ -58,14 +58,12 @@ import xymusic.composeapp.generated.resources.app_name
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.check_updates
 import xymusic.composeapp.generated.resources.current_version
-import xymusic.composeapp.generated.resources.function_not_implemented
 import xymusic.composeapp.generated.resources.latest_version
 import xymusic.composeapp.generated.resources.legal_terms
 import xymusic.composeapp.generated.resources.logo_new
 import xymusic.composeapp.generated.resources.new_version_detected
 import xymusic.composeapp.generated.resources.no_official_website_yet
 import xymusic.composeapp.generated.resources.official_website
-import xymusic.composeapp.generated.resources.problem_feedback
 import xymusic.composeapp.generated.resources.return_setting_screen
 import cn.xybbz.ui.xy.XyIconButton as IconButton
 
@@ -86,7 +84,6 @@ fun AboutScreen(
         aboutViewModel.getPlatformInfo()
     }
 
-    val functionNotImplemented = stringResource(Res.string.function_not_implemented)
     val noOfficialWebsiteYet = stringResource(Res.string.no_official_website_yet)
     val logoSize = with(LocalDensity.current) { 128.sp.toDp() }
 
@@ -169,12 +166,6 @@ fun AboutScreen(
                     }
                 }
             }
-            item {
-                SettingItemComponent(title = stringResource(Res.string.problem_feedback)) {
-                    MessageUtils.sendPopTip(functionNotImplemented)
-                }
-            }
-
             item {
                 SettingItemComponent(title = stringResource(Res.string.official_website)) {
                     MessageUtils.sendPopTip(noOfficialWebsiteYet)
