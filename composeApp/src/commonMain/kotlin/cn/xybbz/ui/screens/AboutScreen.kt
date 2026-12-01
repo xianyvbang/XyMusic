@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.config.update.supportsSelfUpdate
+import cn.xybbz.router.Agreement
 import cn.xybbz.ui.components.SettingItemComponent
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
@@ -59,6 +60,7 @@ import xymusic.composeapp.generated.resources.check_updates
 import xymusic.composeapp.generated.resources.current_version
 import xymusic.composeapp.generated.resources.function_not_implemented
 import xymusic.composeapp.generated.resources.latest_version
+import xymusic.composeapp.generated.resources.legal_terms
 import xymusic.composeapp.generated.resources.logo_new
 import xymusic.composeapp.generated.resources.new_version_detected
 import xymusic.composeapp.generated.resources.no_official_website_yet
@@ -176,6 +178,13 @@ fun AboutScreen(
             item {
                 SettingItemComponent(title = stringResource(Res.string.official_website)) {
                     MessageUtils.sendPopTip(noOfficialWebsiteYet)
+                }
+            }
+
+            item {
+                // 服务协议与隐私政策统一入口，进入后由页面内标签切换。
+                SettingItemComponent(title = stringResource(Res.string.legal_terms)) {
+                    navigator.navigate(Agreement)
                 }
             }
         }

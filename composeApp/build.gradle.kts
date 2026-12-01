@@ -22,6 +22,9 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
         }
+        // 启用 Android 主机（JVM）单元测试，避免 commonTest 源目录存在但未启用时的 AGP 警告
+        withHostTestBuilder {
+        }
         androidResources {
             enable = true
         }
@@ -94,6 +97,9 @@ kotlin {
             implementation(libs.cryptography.random)
             // FileKit Compose 变体统一承接跨平台文件选择、保存和普通文件读写。
             implementation(libs.filekit.dialogs.compose)
+
+            // Markdown 渲染库，用于服务协议与隐私政策页面的内容展示。
+            implementation(libs.markdown.renderer.m3)
 
             implementation(libs.sketch.compose)
             implementation(libs.sketch.compose.ext)

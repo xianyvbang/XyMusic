@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import cn.xybbz.ui.screens.AboutScreen
+import cn.xybbz.ui.screens.AgreementScreen
 import cn.xybbz.ui.screens.AlbumInfoScreen
 import cn.xybbz.ui.screens.AlbumScreen
 import cn.xybbz.ui.screens.ArtistInfoScreen
@@ -145,6 +146,10 @@ internal fun buildDefaultRouteEntryProvider(): (NavKey) -> NavEntry<NavKey> = en
 
     nodeComposable<About> {
         AboutScreen()
+    }
+
+    nodeComposable<Agreement> {
+        AgreementScreen()
     }
 
     nodeComposable<CacheLimit> {

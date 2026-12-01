@@ -180,6 +180,13 @@ data class GenreInfo(
 data object About : RouterConstants()
 
 /**
+ * 服务协议与隐私政策页面
+ */
+@Serializable
+@SerialName("Agreement")
+data object Agreement : RouterConstants()
+
+/**
  * 缓存大小设置页面
  */
 @Serializable

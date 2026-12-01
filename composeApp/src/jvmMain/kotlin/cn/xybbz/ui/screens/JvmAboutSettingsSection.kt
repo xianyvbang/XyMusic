@@ -46,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cn.xybbz.compositionLocal.LocalNavigator
+import cn.xybbz.router.Agreement
 import cn.xybbz.ui.components.JvmSettingBaseRow
 import cn.xybbz.ui.components.JvmSettingGroup
 import cn.xybbz.ui.components.JvmSettingGroupGrid
@@ -74,7 +76,11 @@ import xymusic.composeapp.generated.resources.jvm_about_screen_text_36
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_37
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_40
 import xymusic.composeapp.generated.resources.jvm_about_screen_text_41
+import xymusic.composeapp.generated.resources.jvm_about_screen_text_42
+import xymusic.composeapp.generated.resources.jvm_about_screen_text_43
+import xymusic.composeapp.generated.resources.jvm_song_row_text_01
 import xymusic.composeapp.generated.resources.latest_version
+import xymusic.composeapp.generated.resources.legal_terms
 import xymusic.composeapp.generated.resources.logo_new
 import xymusic.composeapp.generated.resources.new_version_detected
 
@@ -117,6 +123,8 @@ internal fun JvmAboutSettingsSection(
     }
 
     val uriHandler = LocalUriHandler.current
+    // 页面导航器，用于跳转服务协议与隐私政策页面。
+    val navigator = LocalNavigator.current
     // PlatformInfo 尚未返回时保留 JVM 占位，保证品牌行不会出现空白版本。
     val versionInfo = aboutViewModel.versionInfo.ifBlank { "JVM" }
     val repositoryLabel = JvmAboutRepositoryUrl.substringAfter("https://")
@@ -170,6 +178,20 @@ internal fun JvmAboutSettingsSection(
                     description = repositoryLabel,
                     value = stringResource(Res.string.jvm_about_screen_text_15),
                     onClick = { uriHandler.openUri(JvmAboutRepositoryUrl) },
+                )
+            }
+
+            // 法律条款：服务协议与隐私政策统一入口，进入后由页面内标签切换。
+            JvmSettingGroup(
+                modifier = Modifier.width(it),
+                title = stringResource(Res.string.jvm_about_screen_text_42),
+            ) {
+                JvmAboutLinkRow(
+                    icon = XyIcons.info,
+                    title = stringResource(Res.string.legal_terms),
+                    description = stringResource(Res.string.jvm_about_screen_text_43),
+                    value = stringResource(Res.string.jvm_song_row_text_01),
+                    onClick = { navigator.navigate(Agreement) },
                 )
             }
         }
