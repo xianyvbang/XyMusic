@@ -39,3 +39,6 @@ Downloads/
 # JVM 崩溃日志与回放文件由本机运行生成，不进入仓库。
 hs_err_pid*.log
 replay_pid*.log
+# Trae IDE 本地配置与分享产物，由本机生成，不进入仓库。
+.trae/
+.trae-html-share-packages/
