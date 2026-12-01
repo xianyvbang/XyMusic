@@ -47,11 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.xybbz.ui.theme.XyTheme
 
-/**
- * 菜单条目图标槽的统一尺寸，参照 JVM 端歌曲右键菜单的 16dp 图标规格。
- */
-private val MenuItemIconSlotSize = 16.dp
-
 @Composable
 fun XyDropdownMenuItem(
     text: String,
@@ -59,6 +54,8 @@ fun XyDropdownMenuItem(
     modifier: Modifier = Modifier,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
+    // 图标槽尺寸，leadingIcon 与 trailingIcon 统一按此尺寸居中；默认 16dp 参照 JVM 端歌曲右键菜单
+    iconSize: Dp = 16.dp,
     // 右侧等宽读数，如步进量「+0.5s」；为空时只渲染标题
     trailingText: String? = null,
     // 标题颜色，默认取正文色；强调条目由调用方传主色 / 危险色
@@ -105,8 +102,8 @@ fun XyDropdownMenuItem(
         modifier = (if (itemHeight == null) modifier else modifier.height(itemHeight)).padding(
             horizontal = 5.dp
         ).clip(RoundedCornerShape(corner ?: XyTheme.dimens.corner)).background(backgroundColor),
-        leadingIcon = leadingIcon?.let { icon -> { MenuItemIconSlot(icon) } },
-        trailingIcon = trailingIcon?.let { icon -> { MenuItemIconSlot(icon) } },
+        leadingIcon = leadingIcon?.let { icon -> { MenuItemIconSlot(iconSize, icon) } },
+        trailingIcon = trailingIcon?.let { icon -> { MenuItemIconSlot(iconSize, icon) } },
         enabled = enabled,
         colors = colors,
         contentPadding = contentPadding,
@@ -116,15 +113,15 @@ fun XyDropdownMenuItem(
 }
 
 /**
- * 菜单图标槽：固定 16dp 并居中，让 leadingIcon 与 trailingIcon 高度一致，
- * 与 JVM 端歌曲右键菜单的图标规格保持统一。
+ * 菜单图标槽：按传入尺寸固定并居中，让 leadingIcon 与 trailingIcon 高度一致。
  *
- * @param icon 调用方传入的图标内容，尺寸会被约束到 16dp
+ * @param slotSize 图标槽尺寸，由条目参数 iconSize 决定
+ * @param icon 调用方传入的图标内容
  */
 @Composable
-private fun MenuItemIconSlot(icon: @Composable () -> Unit) {
+private fun MenuItemIconSlot(slotSize: Dp, icon: @Composable () -> Unit) {
     Box(
-        modifier = Modifier.size(MenuItemIconSlotSize),
+        modifier = Modifier.size(slotSize),
         contentAlignment = Alignment.Center,
     ) {
         icon()
