@@ -110,7 +110,7 @@ class AppUpdateManager(
         }
         return try {
             currentVersion = getPlatformInfo(contextWrapper).platformVersion
-            val info = versionApiClient.downloadApi().getLatestReleasesInfo()
+            val info = selectLatestRelease(versionApiClient.downloadApi().getReleasesInfoList())
             if (info == null) {
                 if (showToast) {
                     MessageUtils.sendPopTipError(Res.string.get_latest_version_fail)
@@ -223,6 +223,21 @@ class AppUpdateManager(
         if (task.status == DownloadStatus.COMPLETED) {
             installTask(task)
         }
+    }
+
+    /**
+     * 从 Release 列表中选择版本号最高的发布信息。
+     *
+     * 仓库可能把新版本标记为预发布，而 /releases/latest 会忽略预发布版本，
+     * 因此这里自行按 tag 版本号比较，保证检查更新能拿到真正的最新版本。
+     */
+    private fun selectLatestRelease(releases: List<ReleasesData>): ReleasesData? {
+        return releases
+            .filter { it.tagName.isNotBlank() }
+            .reduceOrNull { best, current ->
+                // 当前最佳版本不低于已有最佳版本时保留，否则替换为更高版本。
+                if (GitHubVersionVersionUtils.isLatestVersion(best.tagName, current.tagName)) best else current
+            }
     }
 
     /**

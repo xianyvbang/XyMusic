@@ -13,9 +13,9 @@ on:
         required: false
         type: string
       prerelease:
-        description: 是否标记为预发布版本；默认按预发布发布。
+        description: 是否标记为预发布版本；默认按正式版本发布。
         required: false
-        default: true
+        default: false
         type: boolean
 
 # 自动创建 tag 和上传 Release 资源需要 contents 写权限。
@@ -345,10 +345,10 @@ jobs:
           fi
 
           prerelease_args=()
-          # tag 推送触发时没有输入项，默认按预发布发布；手动触发时以输入值为准（默认 true）。
+          # tag 推送触发时没有输入项，默认按正式版本发布；手动触发时以输入值为准（默认 false）。
           is_prerelease="$IS_PRERELEASE"
           if [ -z "$is_prerelease" ]; then
-            is_prerelease="true"
+            is_prerelease="false"
           fi
           if [ "$is_prerelease" = "true" ]; then
             prerelease_args+=(--prerelease)
