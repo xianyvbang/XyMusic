@@ -11,6 +11,7 @@ import cn.xybbz.localdata.enums.MusicDataTypeEnum
 @OptIn(ExperimentalPagingApi::class)
 class ArtistAlbumListRemoteMediator(
     private val artistId: String,
+    private val artistName: String,
     private val datasourceServer: IDataSourceParentServer,
     private val db: LocalDatabaseClient,
     private val connectionId: Long
@@ -48,6 +49,8 @@ class ArtistAlbumListRemoteMediator(
      * 存储对象列表到本地数据库
      */
     override suspend fun saveBatchLocalObjectList(items: List<XyAlbum>) {
+        // 先确保艺术家记录存在，否则写入艺术家专辑关联表会触发外键约束失败
+        datasourceServer.ensureArtistExists(artistId, artistName)
         datasourceServer.saveBatchAlbum(
             baseItemList = items,
             dataType = MusicDataTypeEnum.ARTIST,

@@ -39,20 +39,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -73,7 +71,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -109,7 +106,7 @@ import cn.xybbz.ui.common.UiConstants.MusicCardImageSize
 import cn.xybbz.ui.ext.debounceClickable
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.LazyColumnParentComponent
-import cn.xybbz.ui.xy.ModalBottomSheetExtendComponent
+import cn.xybbz.ui.xy.ModalSideSheetExtendComponent
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyImage
 import cn.xybbz.ui.xy.XyTextButton
@@ -133,6 +130,8 @@ import xymusic.composeapp.generated.resources.play_all
 import xymusic.composeapp.generated.resources.play_circle_24px
 import xymusic.composeapp.generated.resources.random_play
 import xymusic.composeapp.generated.resources.reached_bottom
+import xymusic.composeapp.generated.resources.refresh
+import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.resume_playback
 import xymusic.composeapp.generated.resources.shuffle_24px
 
@@ -265,25 +264,29 @@ fun JvmArtistInfoScreen(
         }
     }
 
-    ModalBottomSheetExtendComponent(
-        modifier = Modifier.statusBarsPadding(),
+    // 桌面端使用右侧弹层展示完整简介，保持与筛选、菜单等桌面弹层一致
+    ModalSideSheetExtendComponent(
+        modifier = Modifier.fillMaxSize(),
+        sheetWidth = 420.dp,
+        sheetMaxWidth = 520.dp,
+        useDialog = true,
         onIfDisplay = { ifOpenDescribe },
         onClose = { bool -> ifOpenDescribe = bool },
         titleText = artistName,
-        dragHandle = { BottomSheetDefaults.DragHandle(height = 2.dp) }
     ) {
         LazyColumnParentComponent(
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Top,
             contentPadding = PaddingValues(
                 horizontal = XyTheme.dimens.outerHorizontalPadding
             ),
         ) {
             item {
-                BasicText(
+                // 显式指定正文颜色，避免使用 BasicText 默认黑色导致深色主题下不可读
+                Text(
                     text = artistInfoViewModel.artistDescribe ?: "",
-                    modifier = Modifier,
-                    style = MaterialTheme.typography.titleSmall.copy(lineHeight = 15.sp),
-                    overflow = TextOverflow.Visible,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
@@ -327,6 +330,21 @@ fun JvmArtistInfoScreen(
                         Text(
                             text = if (sticking) artistName else stringResource(Res.string.artist),
                             modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
+                        )
+                    }
+                },
+                actions = {
+                    // 刷新：重新拉取艺术家档案、简介及音乐/专辑分页数据
+                    IconButton(
+                        onClick = {
+                            musicPage.refresh()
+                            albumPageList.refresh()
+                            artistInfoViewModel.refreshArtistInfo()
+                        }
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.refresh_24px),
+                            contentDescription = stringResource(Res.string.refresh)
                         )
                     }
                 }

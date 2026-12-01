@@ -867,7 +867,10 @@ class SubsonicDatasourceServer(
      * 获得专辑列表的RemoteMediator
      */
     @OptIn(ExperimentalPagingApi::class)
-    override fun getAlbumListRemoteMediator(artistId: String): RemoteMediator<Int, XyAlbum>? {
+    override fun getAlbumListRemoteMediator(
+        artistId: String,
+        artistName: String
+    ): RemoteMediator<Int, XyAlbum>? {
         return null
     }
 

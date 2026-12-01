@@ -67,6 +67,8 @@ class ArtistMusicListRemoteMediator(
      * 存储对象列表到本地数据库
      */
     override suspend fun saveBatchLocalObjectList(items: List<XyMusic>) {
+        // 先确保艺术家记录存在，否则写入艺术家音乐关联表会触发外键约束失败
+        datasourceServer.ensureArtistExists(artistId, artistName)
         datasourceServer.saveBatchMusic(
             items,
             MusicDataTypeEnum.ARTIST,

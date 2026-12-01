@@ -160,6 +160,7 @@ import xymusic.composeapp.generated.resources.play_arrow_24px
 import xymusic.composeapp.generated.resources.playing
 import xymusic.composeapp.generated.resources.playlist
 import xymusic.composeapp.generated.resources.random_play
+import xymusic.composeapp.generated.resources.refresh
 import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.refresh_playlist
 import xymusic.composeapp.generated.resources.rename_playlist
@@ -396,6 +397,20 @@ fun JvmAlbumInfoScreen(
                 }
             },
             actions = {
+                // 专辑详情提供独立的刷新入口；歌单的刷新入口已在管理菜单中，避免重复
+                if (dataType != MusicDataTypeEnum.PLAYLIST) {
+                    IconButton(
+                        onClick = {
+                            musicListPage.refresh()
+                            albumInfoViewModel.getAlbumInfoData()
+                        }
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.refresh_24px),
+                            contentDescription = stringResource(Res.string.refresh)
+                        )
+                    }
+                }
                 // 歌单在顶栏保留管理菜单；专辑的收藏入口放在页面主视觉操作区
                 if (dataType == MusicDataTypeEnum.PLAYLIST) {
                     Box {

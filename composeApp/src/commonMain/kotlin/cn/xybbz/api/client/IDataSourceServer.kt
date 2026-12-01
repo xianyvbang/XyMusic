@@ -219,8 +219,13 @@ interface IDataSourceServer : AutoCloseable, KoinComponent {
 
     /**
      * 根据艺术家获得专辑列表
+     * @param [artistId] 艺术家id
+     * @param [artistName] 艺术家名称，用于本地缺失艺术家记录时补充基础信息
      */
-    fun selectAlbumListByArtistId(artistId: String): Flow<PagingData<XyAlbum>>
+    fun selectAlbumListByArtistId(
+        artistId: String,
+        artistName: String
+    ): Flow<PagingData<XyAlbum>>
 
     /**
      * 根据艺术家获得音乐列表

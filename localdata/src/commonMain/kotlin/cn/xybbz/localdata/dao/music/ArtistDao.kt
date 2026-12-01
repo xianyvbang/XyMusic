@@ -37,6 +37,13 @@ interface ArtistDao {
     suspend fun save(value: XyArtist)
 
     /**
+     * 仅在艺术家不存在时写入记录，用于保证艺术家关联表写入时外键校验通过。
+     * 使用 IGNORE 策略，已存在时不会覆盖已缓存的完整艺术家信息。
+     */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveIfAbsent(value: XyArtist)
+
+    /**
      * 批量写入数据并且写入收藏信息
      */
     suspend fun saveArtistBatch(items: List<XyArtist>,connectionId: Long){

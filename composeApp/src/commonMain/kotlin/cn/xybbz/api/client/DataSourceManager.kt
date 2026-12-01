@@ -766,8 +766,11 @@ open class DataSourceManager(
     /**
      * 根据艺术家获得专辑列表
      */
-    override fun selectAlbumListByArtistId(artistId: String): Flow<PagingData<XyAlbum>> {
-        return requireDataSourceServer().selectAlbumListByArtistId(artistId)
+    override fun selectAlbumListByArtistId(
+        artistId: String,
+        artistName: String
+    ): Flow<PagingData<XyAlbum>> {
+        return requireDataSourceServer().selectAlbumListByArtistId(artistId, artistName)
     }
 
     /**

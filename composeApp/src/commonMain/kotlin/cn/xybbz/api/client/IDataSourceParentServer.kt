@@ -38,6 +38,7 @@ import cn.xybbz.common.enums.LoginStateType
 import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
+import cn.xybbz.platform.utils.CharUtils
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.security.ConnectionCredentialManager
@@ -735,9 +736,12 @@ abstract class IDataSourceParentServer(
      * 根据艺术家获得专辑列表
      */
     @OptIn(ExperimentalPagingApi::class)
-    override fun selectAlbumListByArtistId(artistId: String): Flow<PagingData<XyAlbum>> {
+    override fun selectAlbumListByArtistId(
+        artistId: String,
+        artistName: String
+    ): Flow<PagingData<XyAlbum>> {
         return defaultPager(
-            remoteMediator = getAlbumListRemoteMediator(artistId = artistId)
+            remoteMediator = getAlbumListRemoteMediator(artistId = artistId, artistName = artistName)
         ) {
             db.albumDao.selectArtistAlbumListPage(
                 artistId
@@ -955,6 +959,28 @@ abstract class IDataSourceParentServer(
                 getConnectionId()
             )
         }
+    }
+
+    /**
+     * 确保艺术家记录存在，避免写艺术家音乐/专辑关联表时外键校验失败。
+     * 已存在时不做任何更新，防止覆盖远程拉取到的完整艺术家信息。
+     * @param [artistId] 艺术家id
+     * @param [artistName] 艺术家名称，未知时使用id兜底
+     */
+    open suspend fun ensureArtistExists(artistId: String, artistName: String?) {
+        if (artistId.isBlank()) return
+        val name = artistName?.takeIf { it.isNotBlank() } ?: artistId
+        // 首字母分组规则与远程转换保持一致，避免艺术家列表出现空分组
+        val firstChar = name.first()
+        val selectChat = if (CharUtils.isEnglishLetter(firstChar)) firstChar.toString() else "#"
+        db.artistDao.saveIfAbsent(
+            XyArtist(
+                artistId = artistId,
+                name = name,
+                connectionId = getConnectionId(),
+                selectChat = selectChat
+            )
+        )
     }
 
     /**
@@ -1367,9 +1393,13 @@ abstract class IDataSourceParentServer(
      * 获得专辑列表的RemoteMediator
      */
     @OptIn(ExperimentalPagingApi::class)
-    open fun getAlbumListRemoteMediator(artistId: String): RemoteMediator<Int, XyAlbum>? {
+    open fun getAlbumListRemoteMediator(
+        artistId: String,
+        artistName: String
+    ): RemoteMediator<Int, XyAlbum>? {
         return ArtistAlbumListRemoteMediator(
             artistId = artistId,
+            artistName = artistName,
             datasourceServer = this,
             db = db,
             connectionId = getConnectionId()

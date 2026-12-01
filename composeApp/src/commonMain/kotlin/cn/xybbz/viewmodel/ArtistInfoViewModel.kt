@@ -109,7 +109,7 @@ class ArtistInfoViewModel(
     val albumList =
         sessionCoordinator.dataContextChangedFlow
             .flatMapLatest {
-                dataSourceManager.selectAlbumListByArtistId(artistId).distinctUntilChanged()
+                dataSourceManager.selectAlbumListByArtistId(artistId, artistName).distinctUntilChanged()
             }
             .cachedIn(viewModelScope)
 
@@ -151,6 +151,16 @@ class ArtistInfoViewModel(
                 dataSourceManager.getSimilarArtistsRemotely(artistId, 0, 12)
             resemblanceArtistList = similarArtists
         }
+    }
+
+    /**
+     * 刷新艺术家信息：清空已加载的档案与简介后重新拉取，并同步刷新相似艺术家
+     */
+    fun refreshArtistInfo() {
+        artistInfoData = null
+        artistDescribe = null
+        getArtistInfoData()
+        getSimilarArtistsRemotely()
     }
 
     /**
