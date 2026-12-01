@@ -970,6 +970,11 @@ abstract class IDataSourceParentServer(
         val albumList = baseItemList.map { it.copy(ifPlaylist = ifPlaylist) }
         if (albumList.isNotEmpty()) {
             try {
+                // 歌单列表刷新时先清理服务端已删除的歌单，再写入最新数据；
+                // 只能按 id 差集删除，整体删除会通过外键级联清空仍存在歌单的歌曲关联
+                if (dataType == MusicDataTypeEnum.PLAYLIST) {
+                    db.albumDao.removePlaylistsNotIn(albumList.map { it.itemId })
+                }
                 db.albumDao.saveBatch(
                     data = albumList,
                     dataType = dataType,

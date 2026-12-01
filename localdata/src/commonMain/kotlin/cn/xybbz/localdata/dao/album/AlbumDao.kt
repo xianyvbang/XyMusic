@@ -456,10 +456,20 @@ interface AlbumDao {
     suspend fun removeById(itemId: String)
 
     /**
-     * 删除全部歌单
+     * 删除服务端已不存在的歌单。
+     * 仍然存在的歌单行必须保留：PlaylistMusic 依赖该行的外键（ON DELETE CASCADE），
+     * 整体删除会连带清空歌单的歌曲关联，导致歌单详情页在缓存冷却期内一直为空。
+     *
+     * @param [keepItemIds] 本次从服务端拉取到的歌单 id，必须非空
      */
-    @Query("delete from xy_album where ifPlaylist = 1 and connectionId = (select connectionId from xy_settings)")
-    suspend fun removePlaylist()
+    @Query(
+        """
+        delete from xy_album where ifPlaylist = 1
+        and connectionId = (select connectionId from xy_settings)
+        and itemId not in (:keepItemIds)
+    """
+    )
+    suspend fun removePlaylistsNotIn(keepItemIds: List<String>)
 
     /**
      * 根据id获得专辑信息数据

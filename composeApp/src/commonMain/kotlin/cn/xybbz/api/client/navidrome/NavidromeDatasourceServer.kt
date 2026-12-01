@@ -482,11 +482,8 @@ class NavidromeDatasourceServer(
     override suspend fun getPlaylists(): List<XyAlbum>? {
         val allResponse = getPlaylistsServer(0, 0)
         db.withTransaction {
-            db.albumDao.removePlaylist()
-            if (!allResponse.items.isNullOrEmpty()) {
-                allResponse.items?.let {
-                    saveBatchAlbum(it, MusicDataTypeEnum.PLAYLIST, true)
-                }
+            allResponse.items?.let {
+                saveBatchAlbum(it, MusicDataTypeEnum.PLAYLIST, true)
             }
         }
         return allResponse.items

@@ -349,7 +349,6 @@ class SubsonicDatasourceServer(
         return if (username.isNotBlank()) {
             val playlists = subsonicApiClient.playlistsApi().getPlaylists(username)
             db.withTransaction {
-                db.albumDao.removePlaylist()
                 playlists.subsonicResponse.playlists?.playlist?.let { playlist ->
                     saveBatchAlbum(convertToPlaylists(playlist), MusicDataTypeEnum.PLAYLIST, true)
                 }

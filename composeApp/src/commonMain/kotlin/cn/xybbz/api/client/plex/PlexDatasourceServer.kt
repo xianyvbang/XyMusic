@@ -827,7 +827,6 @@ class PlexDatasourceServer(
     override suspend fun getPlaylists(): List<XyAlbum>? {
         val response = getPlaylistsServer(0, 10000)
         return db.withTransaction {
-            db.albumDao.removePlaylist()
             response.items?.let {
                 saveBatchAlbum(it, MusicDataTypeEnum.PLAYLIST, true)
             }
