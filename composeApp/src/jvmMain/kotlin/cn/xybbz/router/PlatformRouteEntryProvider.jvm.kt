@@ -6,7 +6,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import cn.xybbz.ui.screens.AgreementScreen
+import cn.xybbz.ui.screens.JvmAgreementScreen
 import cn.xybbz.ui.screens.ConnectionScreen
 import cn.xybbz.ui.screens.HomeScreen
 import cn.xybbz.ui.screens.JvmAlbumInfoScreen
@@ -49,7 +49,7 @@ private val jvmDesktopEntryProvider2 = entryProvider {
     desktopNode<ArtistInfo> { JvmArtistInfoScreen(it.artistId, it.artistName) }
 
     desktopNode<Setting> { JvmSettingScreen() }
-    desktopNode<Agreement> { AgreementScreen() }
+    desktopNode<Agreement> { JvmAgreementScreen() }
     desktopNode<ConnectionManagement> { JvmConnectionManagement() }
     desktopNode<ConnectionInfo> { JvmConnectionConfigInfoScreen(connectionId = it.connectionId) }
     desktopNode<Genres> { JvmGenresScreen() }
