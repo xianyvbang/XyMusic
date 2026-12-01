@@ -45,12 +45,15 @@
 - 图片加载使用[Sketch](https://github.com/panpf/sketch)
 - 页面跳转使用[Navigation3](https://developer.android.com/guide/navigation/navigation-3)
 - Android 音乐播放使用[Media3](https://github.com/androidx/media)
-- 桌面端音乐播放使用[VLCJ](https://github.com/caprica/vlcj)
+- Windows 端音乐播放使用 [VLC](https://www.videolan.org/vlc/)（通过 [VLCJ](https://github.com/caprica/vlcj) 调用 VLC 原生播放内核）
+- 桌面端内嵌歌词解析使用[jaudiotagger](https://github.com/Adonai/jaudiotagger)
 - Android 后台下载使用[WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)
 - 文件选择使用[FileKit](https://github.com/vinceglb/FileKit)
 - 日志输出使用[kotlin-logging](https://github.com/oshai/kotlin-logging)
 - 多语言管理使用[MultiLanguages](https://github.com/getActivity/MultiLanguages)
 - 汉字转拼音使用[TinyPinyin](https://github.com/promeG/TinyPinyin)
+- 服务协议与隐私政策 Markdown 渲染使用[multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer)
+- 密码摘要与随机数生成使用[cryptography-kotlin](https://github.com/whyoleg/cryptography-kotlin)
   
 
 ## 感谢开源项目
@@ -58,6 +61,10 @@
 [SaltUI:衍生自Salt Player的部分 UI 组件](https://github.com/Moriafly/SaltUI)
 
 [Media3:Jetpack Media3 support libraries for media use cases](https://github.com/androidx/media)
+
+[VLC:VLC media player 开源播放内核，Windows 端音频播放依赖](https://www.videolan.org/vlc/)
+
+[VLCJ:VLC 的 Java 绑定库，用于在桌面端调用 VLC 播放音频](https://github.com/caprica/vlcj)
 
 [Coil:Image loading for Android and Compose Multiplatform.](https://github.com/coil-kt/coil)
 
@@ -76,6 +83,12 @@
 [MultiLanguages：Android 多语种适配框架，兼容高版本，适配第三方库语种](https://github.com/getActivity/MultiLanguages)
 
 [TinyPinyin：适用于Java和Android的快速、低内存占用的汉字转拼音库](https://github.com/promeG/TinyPinyin)
+
+[Jaudiotagger：Java 音频标签读写库，用于桌面端解析本地文件内嵌歌词](https://github.com/Adonai/jaudiotagger)
+
+[Multiplatform Markdown Renderer：Compose Multiplatform Markdown 渲染库](https://github.com/mikepenz/multiplatform-markdown-renderer)
+
+[Cryptography：Kotlin Multiplatform 加密库，提供摘要与安全随机数](https://github.com/whyoleg/cryptography-kotlin)
 
 ## 使用的免费图片
 
