@@ -56,6 +56,13 @@
 -dontwarn org.osgi.annotation.bundle.**
 -dontwarn reactor.blockhound.**
 
+# -------------------- Markdown 渲染库（Compose 版本差异） ----------------- #
+# multiplatform-markdown-renderer 0.41.0 按旧版 Compose 编译，图片渲染代码里引用了
+# Painter.$stable；Compose Multiplatform 1.10.3 已不再生成该字段，ProGuard 校验时
+# 会报 unresolved references 并中断 release 构建。
+# 该引用只出现在 Markdown 图片分支，协议与隐私政策文档均为纯文本，不会触发运行期访问。
+-dontwarn com.mikepenz.markdown.**
+
 # ---------------------- Desktop Hit Test Reflection -------------------- #
 -keep class androidx.compose.foundation.HoverableNode { *; }
 -keep class androidx.compose.foundation.gestures.ScrollableNode { *; }
