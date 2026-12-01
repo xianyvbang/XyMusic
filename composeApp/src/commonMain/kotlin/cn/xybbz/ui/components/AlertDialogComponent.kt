@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
@@ -81,7 +79,7 @@ val mainMoeScope = MainScope()
 val alertDialogObjectList = mutableStateListOf<AlertDialogObject>()
 
 /**
- * 弹窗语义色：决定顶部导轨、图标方块、引导语与主按钮的颜色。
+ * 弹窗语义色：决定图标方块、引导语与主按钮的颜色。
  *
  * @author 刘梦龙
  * @date 2026/11/16
@@ -270,17 +268,11 @@ private object XyDialogTokens {
     /** 图标方块内图标尺寸 */
     val iconGlyph = 17.dp
 
-    /** 顶部语义导轨高度 */
-    val railHeight = 2.dp
-
     /** 图标与标题区之间的间距 */
     val iconGap = 12.dp
 
     /** 标题与正文 / 插槽之间的间距 */
     val sectionGap = 15.dp
-
-    /** 分隔线上方间距 */
-    val dividerTop = 16.dp
 
     /** 分隔线与动作区之间的间距 */
     val footerTop = 14.dp
@@ -299,7 +291,7 @@ private object XyDialogTokens {
 }
 
 /**
- * 取语义色对应的前景色（导轨 / 图标 / 引导语 / 主按钮）。
+ * 取语义色对应的前景色（图标 / 引导语 / 主按钮）。
  *
  * @return 语义色；Info 沿用项目主色，Danger / Success 取扩展色
  * @author 刘梦龙
@@ -329,7 +321,7 @@ private fun contrastOn(background: Color): Color =
 /**
  * 弹窗统一外壳。
  *
- * 七段结构：语义导轨 → 图标 → 引导语 → 标题 → 正文 → 自定义插槽 → 动作区。
+ * 六段结构：图标 → 引导语 → 标题 → 正文 → 自定义插槽 → 动作区。
  * 标题、正文、插槽、动作区任一段为空时自动收起，不留空白。
  *
  * @param title 标题，为空时头部整段隐藏
@@ -338,7 +330,7 @@ private fun contrastOn(background: Color): Color =
  * @param tone 语义色
  * @param icon 外壳图标
  * @param content 自定义插槽：输入 / 单选 / 进度 / 结果
- * @param footer 动作区；为空时连分隔线一起隐藏
+ * @param footer 动作区；为空时整段不渲染
  * @param modifier 外部修饰符
  * @author 刘梦龙
  * @date 2026/11/16
@@ -354,7 +346,7 @@ private fun XyDialogShell(
     footer: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    // 语义前景色：导轨、图标、引导语、主按钮三处同色，标题不使用它
+    // 语义前景色：图标、引导语、主按钮三处同色，标题不使用它
     val foreground = tone.foreground()
     val shape = RoundedCornerShape(XyDialogTokens.corner)
     // 可空参数先落到局部变量，保证在下方 lambda 内可以安全智能转换
@@ -374,17 +366,6 @@ private fun XyDialogShell(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLowest),
     ) {
-        // 顶部语义导轨：替代旧实现里整句被染红的标题，语义只占 2dp 高
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(XyDialogTokens.railHeight)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(foreground, foreground.copy(alpha = 0.12f), Color.Transparent),
-                    ),
-                ),
-        )
         Column(
             modifier = Modifier.padding(
                 start = XyDialogTokens.padHorizontal,
@@ -396,7 +377,7 @@ private fun XyDialogShell(
             if (titleText != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (icon != XyDialogIcon.None) {
-                        // 34dp 图标方块：底色 13%、描边 40%，与导轨、主按钮同色
+                        // 34dp 图标方块：底色 13%、描边 40%，与引导语、主按钮同色
                         Box(
                             modifier = Modifier
                                 .size(XyDialogTokens.iconBox)
@@ -436,7 +417,7 @@ private fun XyDialogShell(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                         }
-                        // 标题一律用正文色，语义只由导轨和图标承担
+                        // 标题一律用正文色，语义只由图标承担
                         Text(
                             text = titleText,
                             fontSize = 17.sp,
@@ -469,14 +450,7 @@ private fun XyDialogShell(
                 }
             }
             if (footerSlot != null) {
-                // 上方没有任何内容时不需要分隔线，否则会在卡片顶部留出一条孤立细线
-                if (hasHeader || bodyText != null || contentSlot != null) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(top = XyDialogTokens.dividerTop),
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f),
-                    )
-                }
+                // 动作区不再绘制分割线，仅保留与上方内容之间的间距
                 Box(modifier = Modifier.padding(top = XyDialogTokens.footerTop)) {
                     footerSlot()
                 }

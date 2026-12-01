@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -53,6 +54,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.xybbz.localdata.enums.MusicDataTypeEnum
@@ -72,6 +74,8 @@ import cn.xybbz.ui.components.MusicPlaylistItemComponent
 import cn.xybbz.ui.components.XyDialogIcon
 import cn.xybbz.ui.components.show
 import cn.xybbz.ui.ext.jvmHoverDebounceClickable
+import cn.xybbz.ui.popup.MenuItemDefaultData
+import cn.xybbz.ui.popup.XyDropdownMenu
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.windows.DesktopTooltipBox
 import cn.xybbz.ui.xy.LazyColumnNotComponent
@@ -100,9 +104,13 @@ import xymusic.composeapp.generated.resources.empty_info
 import xymusic.composeapp.generated.resources.logging_in
 import xymusic.composeapp.generated.resources.login_exception_info
 import xymusic.composeapp.generated.resources.login_failed
+import xymusic.composeapp.generated.resources.more_vert_24px
 import xymusic.composeapp.generated.resources.new_playlist
 import xymusic.composeapp.generated.resources.no_playlists
+import xymusic.composeapp.generated.resources.open_operation_menu
 import xymusic.composeapp.generated.resources.playlist
+import xymusic.composeapp.generated.resources.refresh
+import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.search_24px
 import xymusic.composeapp.generated.resources.search_music_album_artist
 import xymusic.composeapp.generated.resources.songs_count_suffix
@@ -135,12 +143,16 @@ actual fun MainScreenScaffold(
     val playlistTitle = stringResource(Res.string.playlist)
     val createPlaylist = stringResource(Res.string.create_playlist)
     val newPlaylist = stringResource(Res.string.new_playlist)
+    val refreshPlaylistsText = stringResource(Res.string.refresh)
+    val openOperationMenu = stringResource(Res.string.open_operation_menu)
     val noPlaylistsText = stringResource(Res.string.no_playlists)
     val songsCountSuffix = stringResource(Res.string.songs_count_suffix)
     val loginFailedState = sessionState as? AppSessionState.LoginFailed
     val loginErrorHint = stringResource(loginFailedState?.errorHint ?: Res.string.empty_info)
     val loginErrorMessage = loginFailedState?.errorMessage.orEmpty()
     var playlistName by remember { mutableStateOf("") }
+    // 歌单分组“更多”菜单的展开状态
+    var showPlaylistMenu by remember { mutableStateOf(false) }
     var showLoginErrorSheet by remember { mutableStateOf(false) }
     // 用户主动关闭登录失败提示后置为 true，避免同一次失败重复弹出
     var loginStatusDismissed by remember { mutableStateOf(false) }
@@ -258,36 +270,78 @@ actual fun MainScreenScaffold(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.weight(1f),
                                         )
-                                        XyIconButton(
-                                            modifier = Modifier.size(28.dp),
-                                            onClick = {
-                                                playlistName = newPlaylist + playlists.size
-                                                AlertDialogObject(
-                                                    title = createPlaylist,
-                                                    content = {
-                                                        XyEdit(
-                                                            text = playlistName,
-                                                            onChange = { playlistName = it },
-                                                            modifier = Modifier.fillMaxWidth()
-                                                        )
-                                                    },
-                                                    icon = XyDialogIcon.Edit,
-                                                    kicker = Res.string.dialog_kicker_create,
-                                                    onDismissRequest = {},
-                                                    onConfirmation = {
-                                                        coroutineScope.launch {
-                                                            sidebarPlaylistViewModel.savePlaylist(
-                                                                playlistName
-                                                            )
-                                                        }
-                                                    }
-                                                ).show()
+                                        // 歌单分组操作入口：点击弹出菜单，包含新增与刷新
+                                        Box {
+                                            XyIconButton(
+                                                modifier = Modifier.size(28.dp),
+                                                onClick = { showPlaylistMenu = true }
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(Res.drawable.more_vert_24px),
+                                                    contentDescription = openOperationMenu,
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
                                             }
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(Res.drawable.add_24px),
-                                                contentDescription = createPlaylist,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            XyDropdownMenu(
+                                                offset = DpOffset(
+                                                    x = 0.dp,
+                                                    y = XyTheme.dimens.outerVerticalPadding
+                                                ),
+                                                onIfShowMenu = { showPlaylistMenu },
+                                                onSetIfShowMenu = { showPlaylistMenu = it },
+                                                modifier = Modifier.width(200.dp),
+                                                itemDataList = listOf(
+                                                    MenuItemDefaultData(
+                                                        title = newPlaylist,
+                                                        leadingIcon = {
+                                                            Icon(
+                                                                painter = painterResource(Res.drawable.add_24px),
+                                                                contentDescription = null,
+                                                                modifier = Modifier.size(16.dp),
+                                                                tint = LocalContentColor.current,
+                                                            )
+                                                        },
+                                                        onClick = {
+                                                            showPlaylistMenu = false
+                                                            playlistName = newPlaylist + playlists.size
+                                                            AlertDialogObject(
+                                                                title = createPlaylist,
+                                                                content = {
+                                                                    XyEdit(
+                                                                        text = playlistName,
+                                                                        onChange = { playlistName = it },
+                                                                        modifier = Modifier.fillMaxWidth()
+                                                                    )
+                                                                },
+                                                                icon = XyDialogIcon.Edit,
+                                                                kicker = Res.string.dialog_kicker_create,
+                                                                onDismissRequest = {},
+                                                                onConfirmation = {
+                                                                    coroutineScope.launch {
+                                                                        sidebarPlaylistViewModel.savePlaylist(
+                                                                            playlistName
+                                                                        )
+                                                                    }
+                                                                }
+                                                            ).show()
+                                                        },
+                                                    ),
+                                                    MenuItemDefaultData(
+                                                        title = refreshPlaylistsText,
+                                                        leadingIcon = {
+                                                            Icon(
+                                                                painter = painterResource(Res.drawable.refresh_24px),
+                                                                contentDescription = null,
+                                                                modifier = Modifier.size(16.dp),
+                                                                tint = LocalContentColor.current,
+                                                            )
+                                                        },
+                                                        onClick = {
+                                                            showPlaylistMenu = false
+                                                            sidebarPlaylistViewModel.refreshPlaylists(force = true)
+                                                        },
+                                                    ),
+                                                ),
                                             )
                                         }
                                     }

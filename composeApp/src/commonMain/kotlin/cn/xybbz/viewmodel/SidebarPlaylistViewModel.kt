@@ -73,9 +73,13 @@ class SidebarPlaylistViewModel(
         }
     }
 
-    fun refreshPlaylists() {
+    /**
+     * 刷新远程歌单列表
+     * @param [force] 是否强制刷新（手动点击刷新时传 true，忽略缓存）
+     */
+    fun refreshPlaylists(force: Boolean = false) {
         viewModelScope.launch {
-            dataSourceManager.refreshPlaylistsIfNeeded()
+            dataSourceManager.refreshPlaylistsIfNeeded(force = force)
         }
     }
 

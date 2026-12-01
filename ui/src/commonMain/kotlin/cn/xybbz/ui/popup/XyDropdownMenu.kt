@@ -61,10 +61,10 @@ fun XyDropdownMenu(
     onSetIfShowMenu: (Boolean) -> Unit,
     containerColor: Color = Color.Transparent,
     itemDataList: List<MenuItemDefaultData>,
-    contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
-    itemHeight: Dp? = null,
-    // 桌面端信号台样式：描边、悬停导轨与读数条；默认关闭，移动端视觉不受影响
-    signalStyle: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(start = 9.dp, end = 9.dp),
+    itemHeight: Dp? = 34.dp,
+    // 桌面端信号台样式：描边、悬停导轨与读数条；作为默认样式统一菜单观感
+    signalStyle: Boolean = true,
     // 菜单头部插槽，用于展示曲目轨道等信息；为空时不占位
     header: (@Composable () -> Unit)? = null,
     properties: PopupProperties = PopupProperties(focusable = true),
@@ -73,7 +73,7 @@ fun XyDropdownMenu(
     // 菜单自身持有滚动状态，桌面端才能在其右缘叠加可拖拽滚动条
     val scrollState = rememberScrollState()
     val scrollbarModifier = if (signalStyle) {
-        rememberMenuScrollbar(scrollState = scrollState)
+        Modifier.rememberMenuScrollbar(scrollState = scrollState)
     } else {
         Modifier
     }
@@ -303,11 +303,12 @@ private fun XyMenuReadout(
  * 以覆盖方式绘制在菜单右缘，与 [scrollState] 联动：
  * 内容未溢出时不显示；悬停或拖拽时加深；拖拽拇指可连续滚动。
  * 通过 PointerEventPass.Initial 优先捕获右缘手势，避免误触菜单条目。
+ * 作为 Modifier 扩展函数，便于在调用处直接链式组合。
  *
  * @param scrollState 菜单内容共用的滚动状态
  */
 @Composable
-private fun rememberMenuScrollbar(scrollState: ScrollState): Modifier {
+private fun Modifier.rememberMenuScrollbar(scrollState: ScrollState): Modifier {
     val density = LocalDensity.current
     val hoverSource = remember { MutableInteractionSource() }
     val hovered by hoverSource.collectIsHoveredAsState()
@@ -325,7 +326,7 @@ private fun rememberMenuScrollbar(scrollState: ScrollState): Modifier {
     val hitWidth = with(density) { 12.dp.toPx() }
     val minThumbHeight = with(density) { 24.dp.toPx() }
 
-    return Modifier
+    return this
         .hoverable(hoverSource)
         .drawWithContent {
             drawContent()
