@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -142,6 +143,7 @@ import xymusic.composeapp.generated.resources.import_info
 import xymusic.composeapp.generated.resources.import_playlist
 import xymusic.composeapp.generated.resources.import_playlist_hint
 import xymusic.composeapp.generated.resources.login_24px
+import xymusic.composeapp.generated.resources.logout_24px
 import xymusic.composeapp.generated.resources.modify_playlist_name
 import xymusic.composeapp.generated.resources.more_vert_24px
 import xymusic.composeapp.generated.resources.music_xy_placeholder_foreground
@@ -320,7 +322,8 @@ fun AlbumInfoScreen(
                                         trailingIcon = {
                                             Icon(
                                                 painter = painterResource(Res.drawable.login_24px),
-                                                contentDescription = importPlaylistAlertTitle
+                                                contentDescription = importPlaylistAlertTitle,
+                                                modifier = Modifier.size(18.dp)
                                             )
                                         },
                                         onClick = importPlaylistsCompose(onCreatePlaylist = {
@@ -344,8 +347,9 @@ fun AlbumInfoScreen(
                                         title = stringResource(Res.string.export_playlist),
                                         trailingIcon = {
                                             Icon(
-                                                painter = painterResource(Res.drawable.login_24px),
-                                                contentDescription = stringResource(Res.string.export_playlist)
+                                                painter = painterResource(Res.drawable.logout_24px),
+                                                contentDescription = stringResource(Res.string.export_playlist),
+                                                modifier = Modifier.size(18.dp)
                                             )
                                         },
                                         onClick = getExportPlaylistsAlertDialogObject(
@@ -363,7 +367,8 @@ fun AlbumInfoScreen(
                                         trailingIcon = {
                                             Icon(
                                                 painter = painterResource(Res.drawable.edit_24px),
-                                                contentDescription = stringResource(Res.string.rename_playlist)
+                                                contentDescription = stringResource(Res.string.rename_playlist),
+                                                modifier = Modifier.size(18.dp)
                                             )
                                         },
                                         onClick = {
@@ -402,7 +407,8 @@ fun AlbumInfoScreen(
                                             Icon(
                                                 painter = painterResource(Res.drawable.delete_24px),
                                                 contentDescription = removePlaylistAlertTitle,
-                                                tint = Color.Red
+                                                tint = Color.Red,
+                                                modifier = Modifier.size(18.dp)
                                             )
                                         },
                                         onClick = {

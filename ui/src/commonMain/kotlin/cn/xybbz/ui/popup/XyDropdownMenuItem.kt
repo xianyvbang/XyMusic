@@ -20,11 +20,13 @@ package cn.xybbz.ui.popup
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
@@ -44,6 +46,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.xybbz.ui.theme.XyTheme
+
+/**
+ * 菜单条目图标槽的统一尺寸，参照 JVM 端歌曲右键菜单的 16dp 图标规格。
+ */
+private val MenuItemIconSlotSize = 16.dp
 
 @Composable
 fun XyDropdownMenuItem(
@@ -98,12 +105,28 @@ fun XyDropdownMenuItem(
         modifier = (if (itemHeight == null) modifier else modifier.height(itemHeight)).padding(
             horizontal = 5.dp
         ).clip(RoundedCornerShape(corner ?: XyTheme.dimens.corner)).background(backgroundColor),
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
+        leadingIcon = leadingIcon?.let { icon -> { MenuItemIconSlot(icon) } },
+        trailingIcon = trailingIcon?.let { icon -> { MenuItemIconSlot(icon) } },
         enabled = enabled,
         colors = colors,
         contentPadding = contentPadding,
         interactionSource = interactionSource
     )
 
+}
+
+/**
+ * 菜单图标槽：固定 16dp 并居中，让 leadingIcon 与 trailingIcon 高度一致，
+ * 与 JVM 端歌曲右键菜单的图标规格保持统一。
+ *
+ * @param icon 调用方传入的图标内容，尺寸会被约束到 16dp
+ */
+@Composable
+private fun MenuItemIconSlot(icon: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier.size(MenuItemIconSlotSize),
+        contentAlignment = Alignment.Center,
+    ) {
+        icon()
+    }
 }

@@ -147,6 +147,7 @@ import xymusic.composeapp.generated.resources.import_info
 import xymusic.composeapp.generated.resources.import_playlist
 import xymusic.composeapp.generated.resources.import_playlist_hint
 import xymusic.composeapp.generated.resources.login_24px
+import xymusic.composeapp.generated.resources.logout_24px
 import xymusic.composeapp.generated.resources.modify_playlist_name
 import xymusic.composeapp.generated.resources.more_vert_24px
 import xymusic.composeapp.generated.resources.music_xy_placeholder_foreground
@@ -159,6 +160,8 @@ import xymusic.composeapp.generated.resources.play_arrow_24px
 import xymusic.composeapp.generated.resources.playing
 import xymusic.composeapp.generated.resources.playlist
 import xymusic.composeapp.generated.resources.random_play
+import xymusic.composeapp.generated.resources.refresh_24px
+import xymusic.composeapp.generated.resources.refresh_playlist
 import xymusic.composeapp.generated.resources.rename_playlist
 import xymusic.composeapp.generated.resources.resume_playback
 import xymusic.composeapp.generated.resources.shuffle_24px
@@ -415,12 +418,29 @@ fun JvmAlbumInfoScreen(
                             onSetIfShowMenu = { ifShowMenu = it },
                             modifier = Modifier.width(200.dp),
                             itemDataList = listOf(
+                                // 刷新歌单：重新拉取歌单信息与歌曲分页数据
+                                MenuItemDefaultData(
+                                    title = stringResource(Res.string.refresh_playlist),
+                                    trailingIcon = {
+                                        Icon(
+                                            painter = painterResource(Res.drawable.refresh_24px),
+                                            contentDescription = stringResource(Res.string.refresh_playlist),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    },
+                                    onClick = {
+                                        ifShowMenu = false
+                                        musicListPage.refresh()
+                                        albumInfoViewModel.getAlbumInfoData()
+                                    }
+                                ),
                                 MenuItemDefaultData(
                                     title = importPlaylistAlertTitle,
                                     trailingIcon = {
                                         Icon(
                                             painter = painterResource(Res.drawable.login_24px),
-                                            contentDescription = importPlaylistAlertTitle
+                                            contentDescription = importPlaylistAlertTitle,
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     },
                                     onClick = importPlaylistsCompose(onCreatePlaylist = {
@@ -444,8 +464,9 @@ fun JvmAlbumInfoScreen(
                                     title = stringResource(Res.string.export_playlist),
                                     trailingIcon = {
                                         Icon(
-                                            painter = painterResource(Res.drawable.login_24px),
-                                            contentDescription = stringResource(Res.string.export_playlist)
+                                            painter = painterResource(Res.drawable.logout_24px),
+                                            contentDescription = stringResource(Res.string.export_playlist),
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     },
                                     onClick = getExportPlaylistsAlertDialogObject(
@@ -463,7 +484,8 @@ fun JvmAlbumInfoScreen(
                                     trailingIcon = {
                                         Icon(
                                             painter = painterResource(Res.drawable.edit_24px),
-                                            contentDescription = stringResource(Res.string.rename_playlist)
+                                            contentDescription = stringResource(Res.string.rename_playlist),
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     },
                                     onClick = {
@@ -502,7 +524,8 @@ fun JvmAlbumInfoScreen(
                                         Icon(
                                             painter = painterResource(Res.drawable.delete_24px),
                                             contentDescription = removePlaylistAlertTitle,
-                                            tint = XyTheme.extendedColors.danger
+                                            tint = XyTheme.extendedColors.danger,
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     },
                                     onClick = {
@@ -742,7 +765,8 @@ private fun JvmAlbumDesktopHero(
                     text = album?.name ?: "",
                     modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                     color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.displayLarge,
+                    // 名称改用 displaySmall：displayLarge 的行高过大，会把下方艺人名挤到标题行盒内造成遮挡
+                    style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
