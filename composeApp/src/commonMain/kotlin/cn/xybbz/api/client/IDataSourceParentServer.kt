@@ -1145,6 +1145,8 @@ abstract class IDataSourceParentServer(
     /**
      * 按需刷新服务端歌单列表。
      * 首页刷新和添加歌单弹窗共用该入口，避免短时间重复请求歌单接口。
+     *
+     * @param [force] 为 true 时视为用户手动刷新，跳过冷却直接请求服务端
      */
     override suspend fun refreshPlaylistsIfNeeded(force: Boolean): List<XyAlbum>? {
         return playlistRefreshMutex.withLock {
@@ -1154,13 +1156,9 @@ abstract class IDataSourceParentServer(
                 .remoteKeyById(remoteId)
                 ?.createTime ?: 0L
             val now = Clock.System.now().toEpochMilliseconds()
-            val refreshInterval = if (force) {
-                Constants.PAGE_TIME_FAILURE.minutes
-            } else {
-                Constants.HOME_PAGE_TIME_FAILURE.minutes
-            }
 
-            if (now - lastRefreshTime < refreshInterval.inWholeMilliseconds) {
+            // 手动刷新立即请求；自动刷新仍按首页节流间隔拦截，避免短时间重复请求
+            if (!force && now - lastRefreshTime < Constants.HOME_PAGE_TIME_FAILURE.minutes.inWholeMilliseconds) {
                 return@withLock db.albumDao.selectPlaylist()
             }
 
