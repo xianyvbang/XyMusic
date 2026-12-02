@@ -179,7 +179,7 @@ fun SettingParentItemComponent(
                 onClick?.invoke()
             },
         paddingValues = PaddingValues(
-            horizontal = XyTheme.dimens.outerHorizontalPadding,
+            start = XyTheme.dimens.outerHorizontalPadding
         ),
         backgroundColor = Color.Transparent,
         horizontalAlignment = Alignment.Start,
