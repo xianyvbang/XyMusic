@@ -124,12 +124,10 @@ class DataSourceModule {
     @Singleton
     fun dataSourceManager(
         db: LocalDatabaseClient,
-//        alarmConfig: AlarmConfig,
         versionApiClient: VersionApiClient,
     ): DataSourceManager {
         val dataSourceManager = DataSourceManager(
             db,
-//            alarmConfig,
             versionApiClient
         )
         return dataSourceManager
