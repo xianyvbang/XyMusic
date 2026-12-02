@@ -56,7 +56,6 @@ import cn.xybbz.localdata.enums.ThemeTypeEnum
 import cn.xybbz.ui.ext.jvmHoverDebounceClickable
 import cn.xybbz.ui.resources.XyIcons
 import cn.xybbz.ui.theme.XyTheme
-import cn.xybbz.ui.windows.DesktopTooltipBox
 import cn.xybbz.ui.xy.XySwitch
 import cn.xybbz.ui.xy.XyText
 import cn.xybbz.ui.xy.XyTextSub
@@ -106,35 +105,6 @@ internal fun JvmSettingSwitchRow(
                     }
                 }
             )
-        }
-    )
-}
-
-/**
- * 跳转型设置行。
- *
- * @param icon 行首图标资源。
- * @param title 设置项标题。
- * @param description 设置项说明。
- * @param value 行尾展示的当前值。
- * @param onClick 点击跳转回调。
- */
-@Composable
-internal fun JvmSettingNavigationRow(
-    icon: DrawableResource,
-    title: String,
-    description: String,
-    value: String,
-    onClick: () -> Unit,
-) {
-    JvmSettingBaseRow(
-        icon = icon,
-        title = title,
-        description = description,
-        onClick = onClick,
-        trailing = {
-            JvmSettingValuePill(value = value)
-            JvmSettingChevron()
         }
     )
 }
@@ -271,44 +241,6 @@ private fun JvmSettingPickTag(text: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
-    }
-}
-
-/**
- * 路径展示设置行。
- *
- * 路径固定单行展示，超出设置项宽度时省略；鼠标悬停时弹出提示气泡展示完整路径。
- *
- * @param icon 行首图标资源。
- * @param title 设置项标题。
- * @param path 当前路径内容，空值时展示占位文案。
- * @param onClick 点击复制路径的回调。
- */
-@Composable
-internal fun JvmSettingPathRow(
-    icon: DrawableResource,
-    title: String,
-    path: String,
-    onClick: () -> Unit,
-) {
-    // 复用同一份行内容，空路径时无需附加悬停提示。
-    val row: @Composable () -> Unit = {
-        JvmSettingBaseRow(
-            icon = icon,
-            title = title,
-            description = path.ifBlank { stringResource(Res.string.jvm_setting_components_text_01) },
-            descriptionStyle = JvmSettingRowDescriptionStyle.Path,
-            descriptionMaxLines = 1,
-            onClick = onClick,
-            trailing = {
-                JvmSettingValuePill(value = stringResource(Res.string.jvm_setting_components_text_02))
-            }
-        )
-    }
-    if (path.isBlank()) {
-        row()
-    } else {
-        DesktopTooltipBox(tooltip = path) { row() }
     }
 }
 

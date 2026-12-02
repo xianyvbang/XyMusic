@@ -25,20 +25,8 @@ import androidx.compose.ui.unit.dp
 /** JVM 设置页连接列表卡片双列布局的单卡最小宽度。 */
 internal val JvmSettingConnectionCardMinWidth = 240.dp
 
-/** JVM 设置页头像统一尺寸，连接和媒体库等头像类入口共用。 */
-internal val JvmSettingAvatarSize = 56.dp
-
-/** JVM 设置页连接表单卡片的最小高度。 */
-internal val JvmSettingConnectionFormCardMinHeight = 118.dp
-
 /** JVM 设置页内容卡片切换为双列的统一宽度断点。 */
 internal val JvmSettingContentGridTwoColumnBreakpoint = 640.dp
-
-/** JVM 设置页媒体库列表单行最小高度。 */
-internal val JvmSettingLibraryRowMinHeight = 76.dp
-
-/** JVM 设置页界面预览卡片的最小高度。 */
-internal val JvmSettingInterfaceMiniPreviewHeight = 230.dp
 
 /** 设置页统一图标容器尺寸。 */
 internal val JvmSettingIconSize = 30.dp

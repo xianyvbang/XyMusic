@@ -29,28 +29,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.xybbz.ui.theme.XyTheme
-import cn.xybbz.ui.xy.XyText
 import cn.xybbz.ui.xy.XyTextSub
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import xymusic.composeapp.generated.resources.Res
-import xymusic.composeapp.generated.resources.chevron_right_24px
 
 /**
  * 设置页提示块。
@@ -142,52 +134,6 @@ internal fun JvmSettingIcon(
             }
         )
     }
-}
-
-/**
- * 设置行右侧的值标签。
- *
- * @param value 当前值文案。
- */
-@Composable
-internal fun JvmSettingValuePill(value: String) {
-    Surface(
-        shape = RoundedCornerShape(5.dp),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)
-        )
-    ) {
-        XyText(
-            modifier = Modifier
-                .widthIn(max = 190.dp)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-            text = value,
-            fontWeight = FontWeight.Normal,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-            ),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.86f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-/**
- * 设置行右侧的进入箭头。
- */
-@Composable
-internal fun JvmSettingChevron() {
-    Icon(
-        painter = painterResource(Res.drawable.chevron_right_24px),
-        contentDescription = null,
-        modifier = Modifier.size(14.dp),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 /**
