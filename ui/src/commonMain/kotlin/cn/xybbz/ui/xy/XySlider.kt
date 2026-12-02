@@ -999,7 +999,8 @@ private val TickSize = 2.0.dp
 // Internal to be referred to in tests
 internal val TrackHeight = 23.0.dp
 private val SliderHeight = 24.dp
-private val SliderMinWidth = 144.dp // TODO: clarify min width
+// Slider 的最小宽度，避免滑块在窄容器中被裁切
+private val SliderMinWidth = 144.dp
 private val DefaultSliderConstraints =
     Modifier
         .widthIn(min = SliderMinWidth)

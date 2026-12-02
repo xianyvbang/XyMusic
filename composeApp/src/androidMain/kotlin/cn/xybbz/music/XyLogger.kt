@@ -269,12 +269,13 @@ class XyLogger @JvmOverloads constructor(
             }
             logd("  ]")
         }
-        // TODO: Replace this with an override of onMediaMetadataChanged.
-        // Log metadata for at most one of the selected tracks.
+        // 从选中轨道的静态元数据中解析内嵌歌词（ID3 USLT / FLAC LYRICS）。
+        // 不能替换成 onMediaMetadataChanged：该回调只提供播放器的 MediaMetadata，
+        // 拿不到轨道 Format 里的容器元数据，替换后会丢失内嵌歌词解析。
         var loggedMetadata = false
-        var groupIndex = 0
-        while (!loggedMetadata && groupIndex < trackGroups.size) {
-            val trackGroup = trackGroups.get(groupIndex)
+        var metadataGroupIndex = 0
+        while (!loggedMetadata && metadataGroupIndex < trackGroups.size) {
+            val trackGroup = trackGroups.get(metadataGroupIndex)
             var trackIndex = 0
             while (!loggedMetadata && trackIndex < trackGroup.length) {
                 if (trackGroup.isTrackSelected(trackIndex)) {
@@ -288,7 +289,7 @@ class XyLogger @JvmOverloads constructor(
                 }
                 trackIndex++
             }
-            groupIndex++
+            metadataGroupIndex++
         }
         logd("]")
     }
