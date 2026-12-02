@@ -767,9 +767,13 @@ fun TimerComponent(
                                     imeAction = Done
                                 ),
                                 singleLine = true,
-                                modifier = Modifier.semantics {
-                                    if (isError) error(max24Hours)
-                                }
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .semantics {
+                                        if (isError) error(max24Hours)
+                                    },
+                                // 去掉外层内边距，让输入框贴齐卡片内容轴
+                                paddingValues = PaddingValues(0.dp)
                             )
                         },
                         onDismissRequest = {

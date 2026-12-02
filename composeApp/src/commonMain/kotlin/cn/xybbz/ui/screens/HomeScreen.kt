@@ -743,7 +743,9 @@ internal fun MobileHomeScreen(
                                                         onChange = {
                                                             playlistName = it
                                                         },
-                                                        modifier = Modifier.fillMaxWidth()
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        // 去掉外层内边距，让输入框贴齐卡片内容轴
+                                                        paddingValues = PaddingValues(0.dp)
                                                     )
                                                 },
                                                 icon = XyDialogIcon.Edit,
@@ -850,7 +852,9 @@ internal fun MobileHomeScreen(
                                                 onChange = {
                                                     playlistName = it
                                                 },
-                                                modifier = Modifier.fillMaxWidth()
+                                                modifier = Modifier.fillMaxWidth(),
+                                                // 去掉外层内边距，让输入框贴齐卡片内容轴
+                                                paddingValues = PaddingValues(0.dp)
                                             )
                                         },
                                         icon = XyDialogIcon.Edit,

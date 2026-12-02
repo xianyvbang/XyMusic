@@ -19,7 +19,9 @@
 package cn.xybbz.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.LazyColumnNotComponent
 import cn.xybbz.ui.xy.XyEdit
@@ -132,9 +135,15 @@ fun AddPlaylistBottomComponent(
                 AlertDialogObject(
                     title = newPlaylist,
                     content = {
-                        XyEdit(text = playlistName, onChange = {
-                            playlistName = it
-                        })
+                        XyEdit(
+                            text = playlistName,
+                            onChange = {
+                                playlistName = it
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            // 去掉外层内边距，让输入框贴齐卡片内容轴
+                            paddingValues = PaddingValues(0.dp)
+                        )
                     },
                     onDismissRequest = {
                     },

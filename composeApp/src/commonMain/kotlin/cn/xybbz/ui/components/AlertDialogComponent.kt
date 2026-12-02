@@ -21,6 +21,7 @@ package cn.xybbz.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -28,8 +29,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,10 +49,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -219,7 +222,12 @@ data class AlertDialogObject(
     val onCloseRequest: (() -> Unit)? = null,
     val onDismissRequest: (() -> Unit)? = null,
     val onConfirmation: (() -> Unit)? = null,
-    val properties: DialogProperties = DialogProperties(),
+    // 默认铺满整个窗口并关闭平台自带宽度；遮罩与卡片宽度由外壳统一自绘
+    // 注意：usePlatformInsets / scrimColor 仅桌面端 DialogProperties 支持，commonMain 不能使用
+    val properties: DialogProperties = DialogProperties(
+        dismissOnClickOutside = false,
+        usePlatformDefaultWidth = false,
+    ),
     val dismissText: StringResource = XyStrings.cancel,
     val confirmText: StringResource = XyStrings.confirm,
     val dismissEnabled: Boolean = true,
@@ -245,49 +253,58 @@ data class AlertDialogObject(
  */
 private object XyDialogTokens {
     /** 卡片最大宽度，窄屏时按可用宽度撑满 */
-    val maxWidth = 420.dp
+    val maxWidth = 320.dp
 
     /** 卡片圆角 */
     val corner = 14.dp
 
     /** 卡片左右内边距 */
-    val padHorizontal = 22.dp
+    val padHorizontal = 16.dp
 
     /** 卡片顶部内边距 */
-    val padTop = 22.dp
+    val padTop = 16.dp
 
     /** 卡片底部内边距 */
-    val padBottom = 18.dp
+    val padBottom = 16.dp
 
     /** 图标方块尺寸 */
-    val iconBox = 34.dp
+    val iconBox = 32.dp
 
     /** 图标方块圆角 */
-    val iconCorner = 9.dp
+    val iconCorner = 10.dp
 
     /** 图标方块内图标尺寸 */
-    val iconGlyph = 17.dp
+    val iconGlyph = 16.dp
 
     /** 图标与标题区之间的间距 */
-    val iconGap = 12.dp
+    val iconGap = 10.dp
 
     /** 标题与正文 / 插槽之间的间距 */
-    val sectionGap = 15.dp
+    val sectionGap = 12.dp
 
     /** 分隔线与动作区之间的间距 */
     val footerTop = 14.dp
 
-    /** 动作按钮高度 */
-    val btnHeight = 36.dp
+    /** 动作按钮点击区高度（视觉高度见 [btnVisualHeight]） */
+    val btnHeight = 44.dp
+
+    /** 动作按钮视觉高度，小于点击区高度以保证触控面积 */
+    val btnVisualHeight = 36.dp
 
     /** 动作按钮圆角 */
-    val btnCorner = 7.dp
+    val btnCorner = 8.dp
 
     /** 动作按钮之间的间距 */
     val btnGap = 10.dp
 
     /** 动作按钮左右内边距 */
     val btnPadHorizontal = 16.dp
+
+    /** 卡片阴影高度，用于与背景建立浮层关系 */
+    val shadow = 24.dp
+
+    /** 遮罩颜色，两端统一自绘，避免依赖平台默认 Dim */
+    val scrim = Color.Black.copy(alpha = 0.5f)
 }
 
 /**
@@ -360,11 +377,24 @@ private fun XyDialogShell(
     val sectionTop = if (hasHeader) XyDialogTokens.sectionGap else 0.dp
     Column(
         modifier = modifier
-            // 先限宽再撑满：宽屏固定 420dp，窄屏按可用宽度撑满
+            // 先限宽再撑满：宽屏固定 320dp，窄屏按可用宽度撑满
             .widthIn(max = XyDialogTokens.maxWidth)
             .fillMaxWidth()
+            // 阴影画在裁剪之前，给卡片建立浮层；深色下再补 1dp 描边兜底边界
+            .shadow(
+                elevation = XyDialogTokens.shadow,
+                shape = shape,
+                clip = false,
+                ambientColor = Color.Black,
+                spotColor = Color.Black,
+            )
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                shape = shape,
+            ),
     ) {
         Column(
             modifier = Modifier.padding(
@@ -377,7 +407,7 @@ private fun XyDialogShell(
             if (titleText != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (icon != XyDialogIcon.None) {
-                        // 34dp 图标方块：底色 13%、描边 40%，与引导语、主按钮同色
+                        // 32dp 图标方块：底色 13%、描边 40%，与引导语、主按钮同色
                         Box(
                             modifier = Modifier
                                 .size(XyDialogTokens.iconBox)
@@ -406,22 +436,22 @@ private fun XyDialogShell(
                         if (kickerText != null) {
                             Text(
                                 text = kickerText,
-                                fontSize = 9.5.sp,
-                                lineHeight = 13.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 1.7.sp,
-                                color = foreground,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp,
+                                fontWeight = FontWeight.Medium,
+                                letterSpacing = 0.6.sp,
+                                // 小字改用次要文字色：主色在深色卡片上对比度不足 3:1
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(3.dp))
                         }
                         // 标题一律用正文色，语义只由图标承担
                         Text(
                             text = titleText,
-                            fontSize = 17.sp,
-                            lineHeight = 21.sp,
+                            fontSize = 15.sp,
+                            lineHeight = 19.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -512,8 +542,9 @@ private fun XyDialogButton(
     val clickSource = remember { MutableInteractionSource() }
     val containerColor = when {
         spec.primary -> foreground
-        hovered -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
-        else -> Color.Transparent
+        hovered -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
+        // 次按钮用 8% 淡底代替 1dp 描边：深色卡片上描边几乎不可见
+        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     }
     // 禁用态不换色，整体降到 40% 不透明度，与设计稿「DISABLED = 40%」一致
     val contentColor = if (spec.primary) {
@@ -523,24 +554,10 @@ private fun XyDialogButton(
     }
     Box(
         modifier = Modifier
+            // 点击区按 44dp 计算，再通过上下内缩把视觉高度收到 36dp
             .height(XyDialogTokens.btnHeight)
             .platformHoverClickable(interactionSource = hoverSource, enabled = spec.enabled)
             .alpha(if (spec.enabled) 1f else 0.4f)
-            .clip(shape)
-            // 背景先画、描边后画，否则次按钮的边框会被背景盖住
-            .background(containerColor)
-            .then(
-                if (spec.primary) {
-                    Modifier
-                } else {
-                    // 次按钮走 1dp 描边，与填充式主按钮形成主次层级
-                    Modifier.border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
-                        shape = shape,
-                    )
-                },
-            )
             .debounceClickable(
                 interactionSource = clickSource,
                 indication = null,
@@ -548,12 +565,17 @@ private fun XyDialogButton(
                 role = Role.Button,
                 onClick = spec.onClick,
             )
+            .padding(
+                vertical = (XyDialogTokens.btnHeight - XyDialogTokens.btnVisualHeight) / 2,
+            )
+            .clip(shape)
+            .background(containerColor)
             .padding(horizontal = XyDialogTokens.btnPadHorizontal),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = spec.text,
-            fontSize = 12.5.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = contentColor,
             maxLines = 1,
@@ -622,16 +644,52 @@ fun AlertDialogComponent() {
             },
             properties = dialogObject.properties,
         ) {
-            XyDialogShell(
-                title = dialogObject.title,
-                kicker = kickerText,
-                body = dialogObject.body,
-                tone = tone,
-                icon = dialogObject.icon ?: tone.defaultIcon(),
-                content = contentBlock,
-                footer = footerBlock,
-                modifier = dialogObject.modifier,
-            )
+            // 两端统一：Dialog 只负责铺满窗口，遮罩与卡片位置由这里自绘，
+            // 避免移动端依赖平台默认 Dim、桌面端变成带系统标题栏的独立窗口。
+            val scrimInteractionSource = remember { MutableInteractionSource() }
+            val cardInteractionSource = remember { MutableInteractionSource() }
+            Box(modifier = Modifier.fillMaxSize()) {
+                // 遮罩：铺满整屏，点击空白处等价于点击弹窗外关闭
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(XyDialogTokens.scrim)
+                        .clickable(
+                            interactionSource = scrimInteractionSource,
+                            indication = null,
+                            onClick = {
+                                dialogObject.onCloseRequest?.invoke()
+                                dialogObject.dismiss()
+                            },
+                        ),
+                )
+                // 卡片层单独处理键盘内边距：键盘弹出时卡片整体上移，遮罩仍覆盖全屏
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .imePadding(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // 卡片自身消费点击，防止点到正文时穿透到遮罩触发关闭
+                    XyDialogShell(
+                        title = dialogObject.title,
+                        kicker = kickerText,
+                        body = dialogObject.body,
+                        tone = tone,
+                        icon = dialogObject.icon ?: tone.defaultIcon(),
+                        content = contentBlock,
+                        footer = footerBlock,
+                        modifier = dialogObject.modifier
+                            // 小屏时保证左右至少 24dp 呼吸空间
+                            .padding(horizontal = 24.dp)
+                            .clickable(
+                                interactionSource = cardInteractionSource,
+                                indication = null,
+                                onClick = {},
+                            ),
+                    )
+                }
+            }
         }
     }
 }
