@@ -6,7 +6,7 @@ import androidx.work.WorkerParameters
 import cn.xybbz.download.core.HttpClientDownloadCore
 import cn.xybbz.config.download.state.DownloadState
 import cn.xybbz.download.DownloadGlobal
-import cn.xybbz.download.core.DownloadConstants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.download.core.DownloadPlatformFiles
 import cn.xybbz.download.enums.DownloadStatus
 import cn.xybbz.download.internal.DownloadCancellationException
@@ -19,7 +19,7 @@ class DownloadWork(
 ) : CoroutineWorker(appContext, workerParams) {
     val downloadGlobal = DownloadGlobal.downloaderManagerGlobal
     override suspend fun doWork(): Result {
-        val downloadId = inputData.getLong(DownloadConstants.WORK_INPUT_DOWNLOAD_ID, -1L)
+        val downloadId = inputData.getLong(PlatformConstants.DOWNLOAD_ID, -1L)
         if (downloadId == -1L) return Result.failure()
         val downloadTask =
             downloadGlobal.db.downloadDao.selectById(downloadId) ?: return Result.failure()

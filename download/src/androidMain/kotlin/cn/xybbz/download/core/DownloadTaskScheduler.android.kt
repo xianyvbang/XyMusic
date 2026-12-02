@@ -6,6 +6,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import cn.xybbz.download.work.DownloadWork
 import cn.xybbz.platform.ContextWrapper
+import cn.xybbz.platform.constants.PlatformConstants
 
 // Android 端直接在 actual 里接 WorkManager，其它公共层无需再感知平台调度细节。
 actual class DownloadTaskScheduler actual constructor(contextWrapper:ContextWrapper) {
@@ -15,7 +16,7 @@ actual class DownloadTaskScheduler actual constructor(contextWrapper:ContextWrap
 
     actual fun enqueue(downloadId: Long) {
         val workRequest = OneTimeWorkRequestBuilder<DownloadWork>()
-            .setInputData(workDataOf(DownloadConstants.WORK_INPUT_DOWNLOAD_ID to downloadId))
+            .setInputData(workDataOf(PlatformConstants.DOWNLOAD_ID to downloadId))
             .addTag(downloadId.toString())
             .build()
 

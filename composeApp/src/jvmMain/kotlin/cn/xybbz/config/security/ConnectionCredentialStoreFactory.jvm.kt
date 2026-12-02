@@ -67,7 +67,7 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
                     "-a",
                     key,
                     "-s",
-                    KEYCHAIN_SERVICE,
+                    CONNECTION_CREDENTIALS_SERVICE,
                     "-w",
                     password
                 )
@@ -81,7 +81,7 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
                     "store",
                     "--label=XyMusic Connection Credential",
                     "service",
-                    KEYCHAIN_SERVICE,
+                    CONNECTION_CREDENTIALS_SERVICE,
                     "account",
                     key
                 )
@@ -109,7 +109,7 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
                     "-a",
                     connectionConfig.currentPassword,
                     "-s",
-                    KEYCHAIN_SERVICE,
+                    CONNECTION_CREDENTIALS_SERVICE,
                     "-w"
                 )
                 if (result.exitCode != 0) {
@@ -123,7 +123,7 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
                     "secret-tool",
                     "lookup",
                     "service",
-                    KEYCHAIN_SERVICE,
+                    CONNECTION_CREDENTIALS_SERVICE,
                     "account",
                     connectionConfig.currentPassword
                 )
@@ -149,7 +149,7 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
                     "-a",
                     connectionConfig.currentPassword,
                     "-s",
-                    KEYCHAIN_SERVICE
+                    CONNECTION_CREDENTIALS_SERVICE
                 )
             }
 
@@ -158,7 +158,7 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
                     "secret-tool",
                     "clear",
                     "service",
-                    KEYCHAIN_SERVICE,
+                    CONNECTION_CREDENTIALS_SERVICE,
                     "account",
                     connectionConfig.currentPassword
                 )
@@ -182,7 +182,7 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
      * 返回当前应用使用的桌面密码偏好存储节点。
      */
     private fun preferences(): Preferences {
-        return Preferences.userRoot().node(PREFERENCES_NODE)
+        return Preferences.userRoot().node(CONNECTION_CREDENTIALS_SERVICE)
     }
 
     /**
@@ -225,16 +225,6 @@ private class DesktopConnectionCredentialStore : ConnectionCredentialStore {
     }
 
     private companion object {
-        /**
-         * 桌面端 Keychain / Secret Service 的服务名称。
-         */
-        const val KEYCHAIN_SERVICE = "cn.xybbz.connection.credentials"
-
-        /**
-         * Windows DPAPI 偏好存储节点。
-         */
-        const val PREFERENCES_NODE = "cn.xybbz.connection.credentials"
-
         /**
          * Windows DPAPI 在桌面场景下禁用 UI 提示。
          */

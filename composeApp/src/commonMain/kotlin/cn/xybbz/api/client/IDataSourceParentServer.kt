@@ -54,7 +54,6 @@ import cn.xybbz.download.DownloaderManager
 import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.entity.data.Sort
 import cn.xybbz.entity.data.music.TranscodingAndMusicUrlData
-import cn.xybbz.localdata.common.LocalConstants
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.album.FavoriteAlbum
 import cn.xybbz.localdata.data.album.XyAlbum
@@ -524,7 +523,7 @@ abstract class IDataSourceParentServer(
             setUpLibraryId(libraryIds)
         } else {
             db.connectionConfigDao.updateLibraryId(
-                libraryIds = libraryIds?.joinToString(LocalConstants.ARTIST_DELIMITER),
+                libraryIds = libraryIds?.joinToString(PlatformConstants.ARTIST_DELIMITER),
                 connectionId = connectionId
             )
         }
@@ -1676,7 +1675,7 @@ abstract class IDataSourceParentServer(
     protected suspend fun updateLocalLibraryId(libraryIds: List<String>?) {
         connectionState.updateLibraryIds(libraryIds)
         db.connectionConfigDao.updateLibraryId(
-            libraryIds = libraryIds?.joinToString(LocalConstants.ARTIST_DELIMITER),
+            libraryIds = libraryIds?.joinToString(PlatformConstants.ARTIST_DELIMITER),
             connectionId = getConnectionId()
         )
     }
@@ -1687,7 +1686,7 @@ abstract class IDataSourceParentServer(
         if (!ifLoginSet) {
             updateDataSourceRemoteKey()
             _mediaLibraryIdFlow.update {
-                libraryIds?.sorted()?.joinToString(LocalConstants.ARTIST_DELIMITER)
+                libraryIds?.sorted()?.joinToString(PlatformConstants.ARTIST_DELIMITER)
             }
         }
 

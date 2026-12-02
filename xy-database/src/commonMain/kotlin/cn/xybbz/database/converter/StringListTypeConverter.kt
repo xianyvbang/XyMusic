@@ -19,17 +19,17 @@
 package cn.xybbz.database.converter
 
 import androidx.room.TypeConverter
-import cn.xybbz.database.common.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 
 class StringListTypeConverter {
 
     @TypeConverter
     fun listToString(list: List<String>?): String? {
-        return list?.joinToString(Constants.ARTIST_DELIMITER)
+        return list?.joinToString(PlatformConstants.ARTIST_DELIMITER)
     }
 
     @TypeConverter
     fun stringToList(value: String?): List<String>? {
-        return value?.split(Constants.ARTIST_DELIMITER)
+        return value?.split(PlatformConstants.ARTIST_DELIMITER)
     }
 }

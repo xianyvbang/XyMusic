@@ -19,7 +19,7 @@
 package cn.xybbz.database.converter
 
 import androidx.room.TypeConverter
-import cn.xybbz.database.common.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -61,7 +61,7 @@ class JsonStringListTypeConverter {
         return runCatching {
             json.decodeFromString(listSerializer, text)
         }.getOrElse {
-            text.split(Constants.ARTIST_DELIMITER)
+            text.split(PlatformConstants.ARTIST_DELIMITER)
         }
     }
 }

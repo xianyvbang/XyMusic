@@ -1968,11 +1968,6 @@ class JvmDownloadCacheController(
         private const val DEFAULT_CONTENT_TYPE = "application/octet-stream"
 
         /**
-         * HLS playlist 响应的默认媒体类型。
-         */
-        private const val HLS_PLAYLIST_CONTENT_TYPE = "application/vnd.apple.mpegurl"
-
-        /**
          * 本地代理和上游读取使用的缓冲区大小，单位是 byte。
          */
         private const val STREAM_BUFFER_SIZE = 64 * 1024

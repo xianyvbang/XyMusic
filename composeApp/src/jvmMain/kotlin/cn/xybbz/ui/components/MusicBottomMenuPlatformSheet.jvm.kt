@@ -28,9 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import cn.xybbz.ui.common.UiConstants
 import cn.xybbz.ui.xy.ModalSideSheetExtendComponent
-
-private const val MusicBottomMenuSideSheetAnimationMillis = 220
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +53,7 @@ internal actual fun PlatformMusicBottomMenuSheet(
         sheetWidth = 420.dp,
         sheetMaxWidth = 520.dp,
         containerColor = containerColor,
-        animationDurationMillis = MusicBottomMenuSideSheetAnimationMillis,
+        animationDurationMillis = UiConstants.SideSheetAnimationMillis,
         useDialog = true,
         onIfDisplay = onIfDisplay,
         onClose = onClose,

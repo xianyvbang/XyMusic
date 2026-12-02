@@ -56,7 +56,7 @@ internal class JvmPlaybackCacheStore(
         rootDirectory.mkdirs()
         val directory = File(rootDirectory, safeCacheKey).normalizedDirectory()
         directory.mkdirs()
-        val indexFile = File(directory, INDEX_FILE_NAME)
+        val indexFile = File(directory, CACHE_INDEX_FILE_NAME)
         val loadedIndex = loadIndexOrNull(indexFile)
 
         val requestedTotalBytes = totalBytes.takeIf { it > 0L }
@@ -446,7 +446,7 @@ internal class JvmPlaybackCacheStore(
             .orEmpty()
             .filter { file -> file.isDirectory }
             .mapNotNull { directory ->
-                val index = loadIndexOrNull(File(directory, INDEX_FILE_NAME)) ?: return@mapNotNull null
+                val index = loadIndexOrNull(File(directory, CACHE_INDEX_FILE_NAME)) ?: return@mapNotNull null
                 if (index.cacheKey in protectedCacheKeys) {
                     return@mapNotNull null
                 }
@@ -668,13 +668,6 @@ internal class JvmPlaybackCacheStore(
         val cacheKey: String,
         val lastAccessTime: Long,
     )
-
-    private companion object {
-        /**
-         * 每首歌缓存目录中的索引文件名。
-         */
-        private const val INDEX_FILE_NAME = "index.json"
-    }
 }
 
 /**

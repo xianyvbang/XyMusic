@@ -27,4 +27,9 @@ object UiConstants {
      * Music的Card的图片大小
      */
     val MusicCardImageSize = 100.dp
+
+    /**
+     * 侧边栏弹层动画时长（毫秒）
+     */
+    const val SideSheetAnimationMillis = 220
 }

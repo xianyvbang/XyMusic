@@ -1,5 +1,6 @@
 package cn.xybbz.platform
 
+import cn.xybbz.platform.constants.PlatformConstants
 import java.io.File
 import java.util.Locale
 
@@ -88,7 +89,7 @@ actual class ContextWrapper {
 
     // 解析桌面应用名称，空白配置回退到默认名称。
     private fun resolveAppName(): String {
-        return properties[PACKAGE_NAME_PROPERTY].orBlankToNull() ?: DEFAULT_APP_NAME
+        return properties[PACKAGE_NAME_PROPERTY].orBlankToNull() ?: PlatformConstants.APP_NAME
     }
 
     // 解析小写包名，使用 Locale.ROOT 避免系统语言影响大小写转换。
@@ -102,9 +103,6 @@ actual class ContextWrapper {
 
         // 测试或开发环境覆盖 JVM 数据根目录使用的系统属性名。
         const val DATA_ROOT_PROPERTY: String = "cn.xybbz.dataRoot"
-
-        // 桌面应用默认名称，未注入包名时使用。
-        const val DEFAULT_APP_NAME: String = cn.xybbz.platform.constants.PlatformConstants.APP_NAME
 
         // Windows 用户漫游数据目录环境变量名。
         private const val APPDATA_ENV = "APPDATA"

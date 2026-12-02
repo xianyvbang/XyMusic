@@ -14,6 +14,7 @@ import cn.xybbz.download.utils.fileLengthWithFileKit
 import cn.xybbz.download.utils.moveFileWithFileKit
 import cn.xybbz.download.utils.playableDownloadFilePath
 import cn.xybbz.platform.ContextWrapper
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.platform.format.formatBytes
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -132,7 +133,7 @@ class DownloadCoreUtilitiesTest {
         assertEquals("failed", error.message)
         assertEquals(cause, error.cause)
         assertEquals(DownloadStatus.QUEUED, DownloadStatus.valueOf("QUEUED"))
-        assertEquals("download_id", DownloadConstants.WORK_INPUT_DOWNLOAD_ID)
+        assertEquals("download_id", PlatformConstants.DOWNLOAD_ID)
     }
 
     /**
@@ -773,7 +774,7 @@ class DownloadCoreUtilitiesTest {
     private fun createTestContextWrapper(root: File = createTempDirectory()): ContextWrapper {
         return ContextWrapper.createForTest(
             properties = mapOf(
-                ContextWrapper.PACKAGE_NAME_PROPERTY to ContextWrapper.DEFAULT_APP_NAME,
+                ContextWrapper.PACKAGE_NAME_PROPERTY to PlatformConstants.APP_NAME,
                 ContextWrapper.DATA_ROOT_PROPERTY to File(root, "XyMusicData").absolutePath,
             ),
         )

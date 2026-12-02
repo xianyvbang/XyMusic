@@ -20,7 +20,6 @@ package cn.xybbz.entity.data.ext
 
 import cn.xybbz.api.client.subsonic.data.SongID3
 import cn.xybbz.api.client.subsonic.data.Songs
-import cn.xybbz.localdata.common.LocalConstants
 import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.platform.constants.PlatformConstants
 
@@ -58,11 +57,11 @@ fun SongID3.toXyMusic(pic: String?, downloadUrl: String, connectionId: Long): Xy
 }
 
 fun List<String>.joinToString(): String {
-    return this.joinToString(LocalConstants.ARTIST_DELIMITER)
+    return this.joinToString(PlatformConstants.ARTIST_DELIMITER)
 }
 
 fun <T> List<T>.joinToString(transform: ((T) -> CharSequence)): String {
-    return this.joinToString(LocalConstants.ARTIST_DELIMITER, transform = transform)
+    return this.joinToString(PlatformConstants.ARTIST_DELIMITER, transform = transform)
 }
 
 fun Songs?.toXyMusic(

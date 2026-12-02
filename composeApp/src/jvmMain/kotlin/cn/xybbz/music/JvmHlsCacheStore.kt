@@ -55,7 +55,7 @@ internal class JvmHlsCacheStore(
         rootDirectory.mkdirs()
         val directory = File(rootDirectory, "hls-$safeCacheKey").normalizedDirectory()
         directory.mkdirs()
-        val indexFile = File(directory, INDEX_FILE_NAME)
+        val indexFile = File(directory, CACHE_INDEX_FILE_NAME)
         // 索引读取失败时直接当作无缓存处理，避免坏索引影响播放。
         val loadedIndex = loadIndexOrNull(indexFile)
 
@@ -76,7 +76,7 @@ internal class JvmHlsCacheStore(
             HlsCacheIndex(
                 cacheKey = cacheKey,
                 playlistUrl = playlistUrl,
-                playlistContentType = DEFAULT_PLAYLIST_CONTENT_TYPE,
+                playlistContentType = HLS_PLAYLIST_CONTENT_TYPE,
                 resources = emptyList(),
                 lastAccessTime = System.currentTimeMillis(),
             )
@@ -381,7 +381,7 @@ internal class JvmHlsCacheStore(
             .orEmpty()
             .filter { file -> file.isDirectory }
             .mapNotNull { directory ->
-                val index = loadIndexOrNull(File(directory, INDEX_FILE_NAME)) ?: return@mapNotNull null
+                val index = loadIndexOrNull(File(directory, CACHE_INDEX_FILE_NAME)) ?: return@mapNotNull null
                 // 正在播放或被上层保护的条目不能淘汰。
                 if (index.cacheKey in protectedCacheKeys) {
                     return@mapNotNull null
@@ -525,13 +525,6 @@ internal class JvmHlsCacheStore(
         /** 最近访问时间，值越小越先被淘汰。 */
         val lastAccessTime: Long,
     )
-
-    private companion object {
-        /** 每个 HLS 缓存目录里的索引文件名。 */
-        private const val INDEX_FILE_NAME = "index.json"
-        /** 播放列表默认响应类型。 */
-        private const val DEFAULT_PLAYLIST_CONTENT_TYPE = "application/vnd.apple.mpegurl"
-    }
 }
 
 /**

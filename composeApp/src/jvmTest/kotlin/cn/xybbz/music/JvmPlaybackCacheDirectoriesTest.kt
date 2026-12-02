@@ -2,6 +2,7 @@ package cn.xybbz.music
 
 import cn.xybbz.platform.ContextWrapper
 import cn.xybbz.platform.PlatformCacheDirectoryNames
+import cn.xybbz.platform.constants.PlatformConstants
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -21,7 +22,7 @@ class JvmPlaybackCacheDirectoriesTest {
         val root = Files.createTempDirectory("xy-playback-cache-directory-test").toFile()
         val contextWrapper = ContextWrapper.createForTest(
             properties = mapOf(
-                ContextWrapper.PACKAGE_NAME_PROPERTY to ContextWrapper.DEFAULT_APP_NAME,
+                ContextWrapper.PACKAGE_NAME_PROPERTY to PlatformConstants.APP_NAME,
                 ContextWrapper.DATA_ROOT_PROPERTY to File(root, "XyMusicData").absolutePath,
             ),
         )

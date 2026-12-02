@@ -28,9 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import cn.xybbz.ui.common.UiConstants
 import cn.xybbz.ui.xy.ModalSideSheetExtendComponent
-
-private const val SortFilterSideSheetAnimationMillis = 220
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +53,7 @@ internal actual fun PlatformSortFilterSheet(
         sheetWidth = 380.dp,
         sheetMaxWidth = 480.dp,
         containerColor = containerColor,
-        animationDurationMillis = SortFilterSideSheetAnimationMillis,
+        animationDurationMillis = UiConstants.SideSheetAnimationMillis,
         useDialog = true,
         onIfDisplay = onIfDisplay,
         onClose = onClose,

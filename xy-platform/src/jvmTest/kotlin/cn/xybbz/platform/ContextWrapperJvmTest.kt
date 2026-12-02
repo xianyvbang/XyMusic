@@ -1,5 +1,6 @@
 package cn.xybbz.platform
 
+import cn.xybbz.platform.constants.PlatformConstants
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -80,7 +81,7 @@ class ContextWrapperJvmTest {
             properties = mapOf(ContextWrapper.PACKAGE_NAME_PROPERTY to " "),
         )
 
-        assertEquals(ContextWrapper.DEFAULT_APP_NAME, contextWrapper.appName)
+        assertEquals(PlatformConstants.APP_NAME, contextWrapper.appName)
         assertEquals("xymusic", contextWrapper.packageName)
     }
 

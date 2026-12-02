@@ -67,6 +67,7 @@ import cn.xybbz.router.Search
 import cn.xybbz.router.jvmTopRouterDataList
 import cn.xybbz.startup.AppSessionState
 import cn.xybbz.startup.SessionCoordinator
+import cn.xybbz.ui.common.UiConstants
 import cn.xybbz.ui.components.AlertDialogObject
 import cn.xybbz.ui.components.DesktopWindowTitleBar
 import cn.xybbz.ui.components.JvmRightClickDropdownMenuComponent
@@ -123,7 +124,6 @@ private val DesktopSidebarSearchHeight = 34.dp
 private val DesktopLoginStatusActionHeight = 72.dp
 private val DesktopLoginStatusErrorButtonSize = 44.dp
 private val DesktopLoginStatusSheetMaxHeight = 400.dp
-private const val DesktopLoginStatusSheetAnimationMillis = 220
 
 @Composable
 actual fun MainScreenScaffold(
@@ -582,7 +582,7 @@ private fun DesktopLoginErrorSideSheet(
         sheetWidth = 380.dp,
         sheetMaxWidth = 480.dp,
         containerColor = MaterialTheme.colorScheme.surface,
-        animationDurationMillis = DesktopLoginStatusSheetAnimationMillis,
+        animationDurationMillis = UiConstants.SideSheetAnimationMillis,
         useDialog = false,
         onIfDisplay = { show },
         onClose = { onClose() },

@@ -1,5 +1,6 @@
 package cn.xybbz.config.setting
 
+import cn.xybbz.platform.constants.PlatformConstants
 import java.io.File
 
 /**
@@ -12,9 +13,6 @@ object JvmAutoStartManager {
 
     /** 当前用户的开机启动注册表路径。 */
     private const val RUN_REGISTRY_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
-
-    /** 注册表值名称，固定后避免重复写入多条启动项。 */
-    private const val RUN_VALUE_NAME = "XyMusic"
 
     /** 当前系统是否支持开机自启配置。 */
     val isSupported: Boolean
@@ -34,14 +32,14 @@ object JvmAutoStartManager {
             val command = buildLaunchCommand() ?: return false
             runRegCommand(
                 "add", RUN_REGISTRY_KEY,
-                "/v", RUN_VALUE_NAME,
+                "/v", PlatformConstants.APP_NAME,
                 "/t", "REG_SZ",
                 "/d", command,
                 "/f",
             )
         } else {
             // 删除不存在的启动项时 reg 会返回非 0，这里再查询一次确认已关闭。
-            runRegCommand("delete", RUN_REGISTRY_KEY, "/v", RUN_VALUE_NAME, "/f") ||
+            runRegCommand("delete", RUN_REGISTRY_KEY, "/v", PlatformConstants.APP_NAME, "/f") ||
                 !isRegistryEntryPresent()
         }
     }
@@ -54,13 +52,13 @@ object JvmAutoStartManager {
             return false
         }
         val process = runCatching {
-            ProcessBuilder("reg", "query", RUN_REGISTRY_KEY, "/v", RUN_VALUE_NAME)
+            ProcessBuilder("reg", "query", RUN_REGISTRY_KEY, "/v", PlatformConstants.APP_NAME)
                 .redirectErrorStream(true)
                 .start()
         }.getOrNull() ?: return false
         val output = runCatching { process.inputStream.bufferedReader().readText() }.getOrDefault("")
         val exitCode = process.waitFor()
-        return exitCode == 0 && output.contains(RUN_VALUE_NAME)
+        return exitCode == 0 && output.contains(PlatformConstants.APP_NAME)
     }
 
     /**

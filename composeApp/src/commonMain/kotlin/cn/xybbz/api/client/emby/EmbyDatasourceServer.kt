@@ -52,7 +52,7 @@ import cn.xybbz.entity.data.SearchData
 import cn.xybbz.entity.data.ext.joinToString
 import cn.xybbz.entity.data.music.TranscodingAndMusicUrlData
 import cn.xybbz.entity.data.toSearchAndOrder
-import cn.xybbz.localdata.common.LocalConstants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.localdata.data.album.XyAlbum
 import cn.xybbz.localdata.data.artist.XyArtist
 import cn.xybbz.localdata.data.genre.XyGenre
@@ -909,7 +909,7 @@ class EmbyDatasourceServer(
                 ItemFields.MEDIA_SOURCES,
                 ItemFields.DATE_CREATED,
                 ItemFields.GENRES
-            ).joinToString(LocalConstants.ARTIST_DELIMITER)
+            ).joinToString(PlatformConstants.ARTIST_DELIMITER)
         )
         return transitionMusic(convertToMusicList(response.items))
     }

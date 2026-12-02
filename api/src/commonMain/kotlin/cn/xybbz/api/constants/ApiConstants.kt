@@ -85,11 +85,6 @@ object ApiConstants {
     const val EMBY_AUTHORIZATION_SCHEME: String = "Emby"
 
     /**
-     * 未授权
-     */
-    const val UNAUTHORIZED = 401
-
-    /**
      * okhttp超时时间
      */
     const val DEFAULT_TIMEOUT_MILLISECONDS = 10000L

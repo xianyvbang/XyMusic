@@ -100,7 +100,7 @@ private class IosConnectionCredentialStore(
         deleteByKey(key)
         val query = mutableMapOf<Any?, Any?>(
             kSecClass to kSecClassGenericPassword,
-            kSecAttrService to KEYCHAIN_SERVICE,
+            kSecAttrService to CONNECTION_CREDENTIALS_SERVICE,
             kSecAttrAccount to key,
             kSecValueData to passwordData,
             kSecAttrSynchronizable to if (synchronizable) kCFBooleanTrue else kCFBooleanFalse
@@ -120,7 +120,7 @@ private class IosConnectionCredentialStore(
         memScoped {
             val query = mutableMapOf<Any?, Any?>(
                 kSecClass to kSecClassGenericPassword,
-                kSecAttrService to KEYCHAIN_SERVICE,
+                kSecAttrService to CONNECTION_CREDENTIALS_SERVICE,
                 kSecAttrAccount to connectionConfig.currentPassword,
                 kSecReturnData to kCFBooleanTrue!!,
                 kSecMatchLimit to kSecMatchLimitOne,
@@ -146,7 +146,7 @@ private class IosConnectionCredentialStore(
     private fun deleteByKey(key: String) {
         val query = mutableMapOf<Any?, Any?>(
             kSecClass to kSecClassGenericPassword,
-            kSecAttrService to KEYCHAIN_SERVICE,
+            kSecAttrService to CONNECTION_CREDENTIALS_SERVICE,
             kSecAttrAccount to key,
             kSecAttrSynchronizable to kSecAttrSynchronizableAny
         )
@@ -168,7 +168,4 @@ private class IosConnectionCredentialStore(
         return byteArray
     }
 
-    private companion object {
-        const val KEYCHAIN_SERVICE = "cn.xybbz.connection.credentials"
-    }
 }

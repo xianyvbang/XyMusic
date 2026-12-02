@@ -97,7 +97,7 @@ private class AndroidConnectionCredentialStore(
     }
 
     private fun saveToPreferences(key: String, value: String?) {
-        val preferences = contextWrapper.context.getSharedPreferences(PREFERENCES_NAME, android.content.Context.MODE_PRIVATE)
+        val preferences = contextWrapper.context.getSharedPreferences(CONNECTION_CREDENTIALS_SERVICE, android.content.Context.MODE_PRIVATE)
         preferences.edit {
             if (value == null) {
                 remove(key)
@@ -108,14 +108,13 @@ private class AndroidConnectionCredentialStore(
     }
 
     private fun readFromPreferences(key: String): String? {
-        val preferences = contextWrapper.context.getSharedPreferences(PREFERENCES_NAME, android.content.Context.MODE_PRIVATE)
+        val preferences = contextWrapper.context.getSharedPreferences(CONNECTION_CREDENTIALS_SERVICE, android.content.Context.MODE_PRIVATE)
         return preferences.getString(key, null)
     }
 
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val MASTER_KEY_ALIAS = "cn.xybbz.connection.credential.master"
-        const val PREFERENCES_NAME = "cn.xybbz.connection.credentials"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
     }
 }
