@@ -63,12 +63,12 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import xymusic.composeapp.generated.resources.Res
+import xymusic.composeapp.generated.resources.add_24px
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.confirm_delete_connection
 import xymusic.composeapp.generated.resources.connection_settings_list
 import xymusic.composeapp.generated.resources.delete_connection
 import xymusic.composeapp.generated.resources.dialog_kicker_danger
-import xymusic.composeapp.generated.resources.library_add_24px
 import xymusic.composeapp.generated.resources.modify_connection
 import xymusic.composeapp.generated.resources.more_vert_24px
 import xymusic.composeapp.generated.resources.music_library
@@ -107,7 +107,8 @@ fun ConnectionManagement(
                 IconButton(onClick = {
                     navigator.navigate(Connection(connectionUiType = ConnectionUiType.ADD_CONNECTION))
                 }) {
-                    Icon(painter = painterResource(Res.drawable.library_add_24px), contentDescription = "")
+                    // 添加连接按钮，使用与桌面端一致的加号图标
+                    Icon(painter = painterResource(Res.drawable.add_24px), contentDescription = "")
                 }
             }, navigationIcon = {
                 IconButton(
