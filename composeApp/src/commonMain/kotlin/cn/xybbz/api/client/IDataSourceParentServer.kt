@@ -38,6 +38,7 @@ import cn.xybbz.common.enums.LoginStateType
 import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.platform.utils.CharUtils
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
@@ -161,7 +162,7 @@ abstract class IDataSourceParentServer(
     protected val libraryIds: List<String>?
         get() = connectionState.snapshot().libraryIds
 
-    private val _mediaLibraryIdFlow = MutableStateFlow<String?>(Constants.MINUS_ONE_INT.toString())
+    private val _mediaLibraryIdFlow = MutableStateFlow<String?>(PlatformConstants.INVALID_INDEX.toString())
     val mediaLibraryIdFlow: StateFlow<String?> = _mediaLibraryIdFlow.asStateFlow()
 
     /**

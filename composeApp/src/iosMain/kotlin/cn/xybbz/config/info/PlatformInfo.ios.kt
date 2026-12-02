@@ -1,9 +1,14 @@
 package cn.xybbz.config.info
 
-import cn.xybbz.common.constants.Constants
 import cn.xybbz.platform.ContextWrapper
+import cn.xybbz.platform.constants.PlatformConstants
 import platform.Foundation.NSBundle
 import platform.UIKit.UIDevice
+
+/**
+ * iOS 端属于移动端。
+ */
+internal actual val platformIsDesktop: Boolean = false
 
 actual fun getPlatformInfo(contextWrapper: ContextWrapper): PlatformInfo {
     val device = UIDevice.currentDevice
@@ -11,7 +16,7 @@ actual fun getPlatformInfo(contextWrapper: ContextWrapper): PlatformInfo {
 
     val appName = bundle.objectForInfoDictionaryKey("CFBundleDisplayName") as? String
         ?: bundle.objectForInfoDictionaryKey("CFBundleName") as? String
-        ?: Constants.APP_NAME
+        ?: PlatformConstants.APP_NAME
 
     val deviceName = device.name.ifBlank {
         device.model

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.common.enums.PlayStateEnum
+import cn.xybbz.config.info.PlatformInfo
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.PlaybackProgressReporter
 import cn.xybbz.config.security.ConnectionCredentialManager
@@ -91,7 +92,7 @@ class SettingsViewModel(
      * @return 目录不可用原因；返回 null 表示切换成功。
      */
     suspend fun changeDownloadDirectory(path: String): DownloadDirectoryIssue? {
-        if (!DownloadDirectorySupport.isCustomDirectorySupported()) {
+        if (!DownloadDirectorySupport.isCustomDirectorySupported(PlatformInfo.isDesktopPlatform)) {
             return DownloadDirectoryIssue.Unsupported
         }
         val issue = DownloadDirectorySupport.checkUsable(path)

@@ -20,6 +20,7 @@ package cn.xybbz.common.utils
 
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.HomeRefreshReason
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.remote.RemoteCurrent
 import kotlin.time.Clock
@@ -63,7 +64,7 @@ object DataRefreshEstimateUtils {
         db.remoteCurrentDao.insertOrReplace(
             RemoteCurrent(
                 id = key,
-                connectionId = connectionId ?: Constants.MINUS_ONE_INT.toLong(),
+                connectionId = connectionId ?: PlatformConstants.INVALID_INDEX.toLong(),
                 createTime = Clock.System.now().toEpochMilliseconds(),
                 refresh = false
             )

@@ -1,5 +1,6 @@
 package cn.xybbz.common.utils
 
+import cn.xybbz.config.info.PlatformInfo
 import cn.xybbz.platform.ContextWrapper
 
 /**
@@ -15,6 +16,7 @@ expect fun shareMusicResource(
 
 /**
  * 当前平台是否展示「分享歌曲」入口。
- * 桌面端暂无合适的系统分享能力，默认隐藏该入口。
+ * 桌面端暂无合适的系统分享能力，默认隐藏该入口，统一由平台开关派生。
  */
-internal expect val platformSupportsSongShare: Boolean
+internal val platformSupportsSongShare: Boolean
+    get() = !PlatformInfo.isDesktopPlatform

@@ -80,10 +80,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import cn.xybbz.api.client.FavoriteCoordinator
-import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.common.enums.SortTypeEnum
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.platform.utils.DateUtil
 import cn.xybbz.compositionLocal.LocalMainViewModel
 import cn.xybbz.compositionLocal.LocalNavigator
@@ -751,7 +751,7 @@ private fun JvmAlbumDesktopHero(
 ) {
     // 专辑艺术家文本由结构化列表按需拼接，避免名称中的斜杠参与数据拆分
     val albumArtistsText = album?.artists?.takeIf { it.isNotEmpty() }
-        ?.joinToString(separator = Constants.SLASH_DELIMITER)
+        ?.joinToString(separator = PlatformConstants.SLASH_DELIMITER)
         .orEmpty()
     val songsCountText = album?.musicCount?.takeIf { it > 0 }?.let {
         "$it${stringResource(Res.string.songs_count_suffix)}"

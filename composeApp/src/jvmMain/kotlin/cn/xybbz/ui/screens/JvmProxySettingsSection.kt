@@ -44,11 +44,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import cn.xybbz.common.constants.Constants
 import cn.xybbz.ui.components.JvmSettingSwitchRow
 import cn.xybbz.ui.components.JvmSettingWideGroup
 import cn.xybbz.ui.ext.jvmHoverDebounceClickable
 import cn.xybbz.ui.theme.XyTheme
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.ui.xy.XyEdit
 import cn.xybbz.ui.xy.XyText
 import cn.xybbz.viewmodel.ProxyConfigViewModel
@@ -136,7 +136,7 @@ private fun JvmProxyAddressEditor(
         onChange = { value ->
             proxyConfigViewModel.updateAddress(value)
         },
-        hint = Constants.DEFAULT_PROXY_ADDRESS,
+        hint = PlatformConstants.DEFAULT_PROXY_ADDRESS,
         // 输入框自带圆角底色，外层不再叠加内边距，保持与设置行一致的高度观感。
         paddingValues = PaddingValues(),
         backgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),

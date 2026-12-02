@@ -68,7 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cn.xybbz.common.constants.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
@@ -493,7 +493,7 @@ fun RowScope.HorizontalPagerSnackBar(
             //详见文档：https://developer.android.com/jetpack/compose/side-effects#snapshotFlow
             snapshotFlow { shouldLoadMore.value }.collect {
                 if (!it && basePage != horPagerState.currentPage
-                    && curOriginIndex != Constants.MINUS_ONE_INT
+                    && curOriginIndex != PlatformConstants.INVALID_INDEX
                 ) {
                     if (basePage > horPagerState.currentPage) {
                         Log.d("Pager", "向右滑动 ->")

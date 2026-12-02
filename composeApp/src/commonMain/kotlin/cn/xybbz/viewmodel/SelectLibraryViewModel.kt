@@ -26,7 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.common.constants.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.library.XyLibrary
 import kotlinx.coroutines.launch
@@ -47,7 +47,7 @@ class SelectLibraryViewModel(
     /**
      * 全部媒体库占位 ID。
      */
-    private val allLibraryId = Constants.MINUS_ONE_INT.toString()
+    private val allLibraryId = PlatformConstants.INVALID_INDEX.toString()
 
     /**
      * 进入页面时的媒体库选择，用于桌面端即时保存后的撤销。

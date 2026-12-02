@@ -1,10 +1,7 @@
 package cn.xybbz.viewmodel
 
-import cn.xybbz.common.constants.Constants
-
-actual val connectionUrlIndex: Int
-    get() = Constants.MINUS_ONE_INT
+import cn.xybbz.platform.constants.PlatformConstants
 
 /** JVM 端保持候选连接地址默认未选择。 */
 actual val connectionDefaultUrlIndex: Int
-    get() = Constants.MINUS_ONE_INT
+    get() = PlatformConstants.INVALID_INDEX

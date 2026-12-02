@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cn.xybbz.common.constants.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.config.image.rememberAlbumCoverUrls
 import cn.xybbz.config.image.rememberArtistCoverUrls
 import cn.xybbz.config.image.rememberMusicCoverUrls
@@ -172,7 +173,7 @@ fun MusicAlbumCardComponent(
         id = album?.itemId ?: "",
         name = album?.name ?: "",
         artistName = album?.artists?.takeIf { it.isNotEmpty() }
-            ?.joinToString(separator = Constants.SLASH_DELIMITER)
+            ?.joinToString(separator = PlatformConstants.SLASH_DELIMITER)
             ?: stringResource(Constants.UNKNOWN_ARTIST),
         imageSize = imageSize,
         model = coverUrls.primaryUrl,

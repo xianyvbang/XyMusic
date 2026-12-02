@@ -29,8 +29,11 @@ object DownloadDirectorySupport {
 
     /**
      * 当前平台是否支持自定义下载目录。
+     *
+     * @param isDesktopPlatform 当前是否为桌面端，由调用方从 PlatformInfo 传入。
+     * @return 桌面端支持自定义目录，移动端统一走系统媒体库不支持。
      */
-    fun isCustomDirectorySupported(): Boolean = platformSupportsCustomDownloadDirectory()
+    fun isCustomDirectorySupported(isDesktopPlatform: Boolean): Boolean = isDesktopPlatform
 
     /**
      * 校验目录是否可用于保存下载文件。
@@ -64,6 +67,3 @@ object DownloadDirectorySupport {
 
 // 各平台自行判断目录类型、写权限与可用空间；不支持自定义目录的平台直接返回 Unsupported。
 internal expect fun platformCheckDownloadDirectory(path: String): DownloadDirectoryIssue?
-
-// 各平台声明是否具备自定义下载目录能力；Android 下载落盘走 MediaStore，暂不支持。
-internal expect fun platformSupportsCustomDownloadDirectory(): Boolean

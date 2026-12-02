@@ -1,8 +1,13 @@
 package cn.xybbz.config.info
 
-import cn.xybbz.common.constants.Constants
 import cn.xybbz.platform.ContextWrapper
+import cn.xybbz.platform.constants.PlatformConstants
 import java.net.InetAddress
+
+/**
+ * JVM 端属于桌面端。
+ */
+internal actual val platformIsDesktop: Boolean = true
 
 private const val DESKTOP_PLATFORM_NAME = "Desktop"
 private const val UNKNOWN_DEVICE_NAME = "Unknown Device"
@@ -32,7 +37,7 @@ actual fun getPlatformInfo(contextWrapper: ContextWrapper): PlatformInfo {
         ?: ""
 
     return PlatformInfo(
-        appName = Constants.APP_NAME,
+        appName = PlatformConstants.APP_NAME,
         deviceName = deviceName,
         platformName = osName.ifBlank { DESKTOP_PLATFORM_NAME },
         platformVersion = appVersion

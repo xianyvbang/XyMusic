@@ -39,6 +39,7 @@ import cn.xybbz.api.exception.ConnectionException
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.platform.utils.CharUtils
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.LrcUtils
@@ -1868,7 +1869,7 @@ class PlexDatasourceServer(
             albumName = item.parentTitle,
             genreIds = item.genre?.map { it.tag },
             connectionId = getConnectionId(),
-            artists = item.originalTitle?.split(Constants.ARTIST_DELIMITER_SEMICOLON),
+            artists = item.originalTitle?.split(PlatformConstants.ARTIST_DELIMITER_SEMICOLON),
             artistIds = item.grandparentRatingKey?.let { listOf(it) },
             albumArtist = listOf(
                 item.grandparentTitle ?: getString(Constants.UNKNOWN_ARTIST)

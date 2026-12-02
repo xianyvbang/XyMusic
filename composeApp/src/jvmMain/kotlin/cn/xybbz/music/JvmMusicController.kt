@@ -1,6 +1,6 @@
 package cn.xybbz.music
 
-import cn.xybbz.common.constants.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.music.MusicCommonController
@@ -252,7 +252,7 @@ class JvmMusicController : MusicCommonController() {
         addMusicList(musicList)
         val originIndex = originMusicList.indexOfFirst { it.itemId == musicList.first().itemId }
         ensurePlaylistPrepared(musicList)
-        if (isPlayer == true && originIndex != Constants.MINUS_ONE_INT) {
+        if (isPlayer == true && originIndex != PlatformConstants.INVALID_INDEX) {
             seekToIndex(originIndex)
         }
         updateEvent(PlayerEvent.AddMusicList(artistId))
@@ -314,7 +314,7 @@ class JvmMusicController : MusicCommonController() {
      */
     override fun seekToNext() {
         val targetRealIndex = getNextPlayableIndex()
-            .takeIf { it != Constants.MINUS_ONE_INT }
+            .takeIf { it != PlatformConstants.INVALID_INDEX }
             ?: return
         playMusicAtRealIndex(targetRealIndex)
     }
@@ -340,7 +340,7 @@ class JvmMusicController : MusicCommonController() {
      */
     override fun seekToItemId(itemId: String) {
         val index = originMusicList.indexOfFirst { it.itemId == itemId }
-        if (index != Constants.MINUS_ONE_INT) {
+        if (index != PlatformConstants.INVALID_INDEX) {
             seekToIndex(index)
         }
     }
@@ -367,7 +367,7 @@ class JvmMusicController : MusicCommonController() {
 
             removingCurrent -> {
                 stopCurrentPlayback()
-                if (currentRealIndexBeforeRemove != Constants.MINUS_ONE_INT) {
+                if (currentRealIndexBeforeRemove != PlatformConstants.INVALID_INDEX) {
                     val targetRealIndex =
                         minOf(currentRealIndexBeforeRemove, playMusicList.lastIndex)
                     if (targetRealIndex in playMusicList.indices) {
@@ -410,12 +410,12 @@ class JvmMusicController : MusicCommonController() {
         }
 
         val existingOriginIndex = originMusicList.indexOfFirst { it.itemId == music.itemId }
-        if (existingOriginIndex != Constants.MINUS_ONE_INT &&
+        if (existingOriginIndex != PlatformConstants.INVALID_INDEX &&
             existingOriginIndex != curOriginIndex &&
             existingOriginIndex != curOriginIndex + 1
         ) {
             removeMusic(existingOriginIndex)
-            if (curOriginIndex != Constants.MINUS_ONE_INT && originMusicList.isNotEmpty()) {
+            if (curOriginIndex != PlatformConstants.INVALID_INDEX && originMusicList.isNotEmpty()) {
                 val adjustedOriginIndex = if (existingOriginIndex < curOriginIndex) {
                     curOriginIndex - 1
                 } else {
@@ -979,7 +979,7 @@ class JvmMusicController : MusicCommonController() {
         val targetRealIndex = when (playMode) {
             PlayerModeEnum.SINGLE_LOOP -> curRealIndex.takeIf { it in playMusicList.indices }
             PlayerModeEnum.SEQUENTIAL_PLAYBACK, PlayerModeEnum.RANDOM_PLAY -> getNextPlayableIndex().takeIf {
-                it != Constants.MINUS_ONE_INT
+                it != PlatformConstants.INVALID_INDEX
             }
         } ?: return
         playMusicAtRealIndex(targetRealIndex)

@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.common.constants.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.localdata.data.library.XyLibrary
 import cn.xybbz.ui.components.JvmPageHeader
 import cn.xybbz.ui.components.JvmSettingPageScaffold
@@ -153,7 +153,7 @@ fun JvmSelectLibraryScreen(
     } else {
         stringResource(Res.string.jvm_select_library_screen_text_02)
     }
-    val allLibrarySelected = selectedLibraryIds.contains(Constants.MINUS_ONE_INT.toString())
+    val allLibrarySelected = selectedLibraryIds.contains(PlatformConstants.INVALID_INDEX.toString())
     // 全部媒体库占位项不计入可切换数量，读数与设计稿保持「可见 / 可选」的比例。
     val selectableLibraryCount = libraryList.count { !it.isAllMediaLibrary() }
     val visibleLibraryCount = if (allLibrarySelected) {
@@ -723,5 +723,5 @@ private fun JvmSelectLibraryEmptyState() {
  * 判断当前媒体库是否为“全部媒体库”占位项。
  */
 private fun XyLibrary.isAllMediaLibrary(): Boolean {
-    return id == Constants.MINUS_ONE_INT.toString()
+    return id == PlatformConstants.INVALID_INDEX.toString()
 }

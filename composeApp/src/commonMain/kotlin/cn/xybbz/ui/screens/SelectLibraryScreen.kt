@@ -33,7 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import cn.xybbz.common.constants.Constants
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.ui.components.ScreenLazyColumn
 import cn.xybbz.ui.components.TopAppBarComponent
@@ -123,7 +123,7 @@ fun SelectLibraryScreen(
                             modifier = Modifier
                                 .semantics {
                                     contentDescription =
-                                        if (library.id == Constants.MINUS_ONE_INT.toString())
+                                        if (library.id == PlatformConstants.INVALID_INDEX.toString())
                                             allLibraryName
                                         else library.name
                                 }

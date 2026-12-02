@@ -43,6 +43,7 @@ import cn.xybbz.common.constants.Constants.MUSIC_PLAY_CUSTOM_COMMAND_TYPE_KEY
 import cn.xybbz.common.constants.Constants.MUSIC_POSITION_UPDATE_INTERVAL
 import cn.xybbz.common.constants.Constants.REMOVE_FROM_FAVORITES
 import cn.xybbz.common.constants.Constants.SAVE_TO_FAVORITES
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.config.image.CoverImageResolver
 import cn.xybbz.config.music.MusicCommonController
@@ -460,7 +461,7 @@ class MusicController(
 
         val existingOriginIndex = originMusicList.indexOfFirst { it.itemId == music.itemId }
 
-        if (existingOriginIndex != Constants.MINUS_ONE_INT &&
+        if (existingOriginIndex != PlatformConstants.INVALID_INDEX &&
             existingOriginIndex != curOriginIndex &&
             existingOriginIndex != curOriginIndex + 1
         ) {

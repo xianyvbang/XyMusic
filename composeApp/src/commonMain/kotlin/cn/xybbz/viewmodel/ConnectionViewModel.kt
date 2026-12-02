@@ -41,6 +41,7 @@ import cn.xybbz.localdata.enums.DataSourceType
 import cn.xybbz.startup.AppSessionState
 import cn.xybbz.startup.SessionCoordinator
 import cn.xybbz.platform.ContextWrapper
+import cn.xybbz.platform.constants.PlatformConstants
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -99,11 +100,11 @@ class ConnectionViewModel(
     var tmpAddress by mutableStateOf("")
         private set
 
-    var selectUrlIndex by mutableIntStateOf(connectionUrlIndex)
+    var selectUrlIndex by mutableIntStateOf(PlatformConstants.INVALID_INDEX)
         private set
 
     val hasSelectedResource: Boolean
-        get() = selectUrlIndex != connectionUrlIndex && tmpAddress.isNotBlank()
+        get() = selectUrlIndex != PlatformConstants.INVALID_INDEX && tmpAddress.isNotBlank()
 
     //加载状态
     var loading by mutableStateOf(false)
@@ -463,7 +464,7 @@ class ConnectionViewModel(
      * 清空资源选择。
      */
     private fun clearResourceSelection() {
-        this.selectUrlIndex = connectionUrlIndex
+        this.selectUrlIndex = PlatformConstants.INVALID_INDEX
         plexInfo = null
         tmpAddress = ""
         tmpPlexInfo = emptyList()
@@ -553,17 +554,10 @@ class ConnectionViewModel(
         return normalizeInputText(value).trimEnd('/')
     }
 
-     companion object {
-         /** 未选择资源时使用无效索引，避免与第一个候选地址或 Plex 资源的下标 0 冲突。 */
-         const val CHOOSE_INDEX = -1
+    companion object {
         val INVISIBLE_CHAR_REGEX = Regex("[\\u200B-\\u200D\\uFEFF]")
     }
 }
-
-/**
- * 默认连接地址选择索引，各平台均以 -1 表示尚未选择资源。
- */
-expect val connectionUrlIndex: Int
 
 /** 不同平台生成候选 URL 后默认选中的索引，-1 表示保持未选择。 */
 expect val connectionDefaultUrlIndex: Int

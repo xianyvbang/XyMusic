@@ -2,6 +2,7 @@ package cn.xybbz.config.music
 
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.PlayStateEnum
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.config.scope.IoScoped
 import cn.xybbz.localdata.data.music.XyPlayMusic
 import cn.xybbz.localdata.enums.MusicPlayTypeEnum
@@ -42,13 +43,13 @@ abstract class MusicCommonController : IoScoped(), KoinComponent {
         get() = musicCurrentPositionMapFlow.value
 
     // 当前播放歌曲在原始列表中的索引
-    private val _curOriginIndexFlow = MutableStateFlow(Constants.MINUS_ONE_INT)
+    private val _curOriginIndexFlow = MutableStateFlow(PlatformConstants.INVALID_INDEX)
     val curOriginIndexFlow = _curOriginIndexFlow.asStateFlow()
     val curOriginIndex: Int
         get() = curOriginIndexFlow.value
 
     // 当前播放歌曲在实际播放列表中的索引
-    private val _curRealIndexFlow = MutableStateFlow(Constants.MINUS_ONE_INT)
+    private val _curRealIndexFlow = MutableStateFlow(PlatformConstants.INVALID_INDEX)
     val curRealIndexFlow = _curRealIndexFlow.asStateFlow()
     val curRealIndex: Int
         get() = curRealIndexFlow.value
@@ -689,8 +690,8 @@ abstract class MusicCommonController : IoScoped(), KoinComponent {
     }
 
     private fun resetPlaybackSessionState() {
-        _curOriginIndexFlow.value = Constants.MINUS_ONE_INT
-        _curRealIndexFlow.value = Constants.MINUS_ONE_INT
+        _curOriginIndexFlow.value = PlatformConstants.INVALID_INDEX
+        _curRealIndexFlow.value = PlatformConstants.INVALID_INDEX
         _musicInfoFlow.value = null
         _durationFlow.value = Constants.ZERO.toLong()
         _stateFlow.value = PlayStateEnum.None

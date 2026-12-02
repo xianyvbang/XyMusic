@@ -20,9 +20,9 @@ package cn.xybbz.entity.data.ext
 
 import cn.xybbz.api.client.subsonic.data.SongID3
 import cn.xybbz.api.client.subsonic.data.Songs
-import cn.xybbz.common.constants.Constants
 import cn.xybbz.localdata.common.LocalConstants
 import cn.xybbz.localdata.data.music.XyMusic
+import cn.xybbz.platform.constants.PlatformConstants
 
 fun SongID3.toXyMusic(pic: String?, downloadUrl: String, connectionId: Long): XyMusic {
     return XyMusic(
@@ -34,7 +34,7 @@ fun SongID3.toXyMusic(pic: String?, downloadUrl: String, connectionId: Long): Xy
         albumName = this.album,
         genreIds = this.genre?.let { listOf(it) },
         connectionId = connectionId,
-        artists = this.artist?.split(Constants.ARTIST_DELIMITER_SEMICOLON),
+        artists = this.artist?.split(PlatformConstants.ARTIST_DELIMITER_SEMICOLON),
         artistIds = this.artistId?.let { listOf(it) },
         albumArtist = this.artist?.let { listOf(it) },
         albumArtistIds = this.artistId?.let { listOf(it) },

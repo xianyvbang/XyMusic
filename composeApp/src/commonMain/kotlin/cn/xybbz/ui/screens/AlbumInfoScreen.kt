@@ -73,10 +73,10 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import cn.xybbz.api.client.FavoriteCoordinator
-import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.common.enums.SortTypeEnum
+import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.compositionLocal.LocalMainViewModel
 import cn.xybbz.compositionLocal.LocalNavigator
@@ -748,7 +748,7 @@ private fun MusicAlbumInfoComponent(
                 )
                 Spacer(modifier = Modifier.height(XyTheme.dimens.contentPadding))
                 XyTextSub(
-                    text = onData()?.artists?.joinToString(separator = Constants.SLASH_DELIMITER) ?: "",
+                    text = onData()?.artists?.joinToString(separator = PlatformConstants.SLASH_DELIMITER) ?: "",
                     maxLines = 3,
                 )
             }

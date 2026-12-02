@@ -4,6 +4,11 @@ import android.os.Build
 import cn.xybbz.platform.ContextWrapper
 import kotlin.toString
 
+/**
+ * Android 端属于移动端。
+ */
+internal actual val platformIsDesktop: Boolean = false
+
 actual fun getPlatformInfo(contextWrapper: ContextWrapper): PlatformInfo {
 
     val deviceName = "${Build.BRAND} ${Build.MODEL}"
