@@ -46,9 +46,6 @@ class VersionApiClient : ApiFactory, DownloadFactory {
             install(DefaultRequest) {
                 url("${ApiConstants.HTTPS}api.github.com/")
             }
-            install(HttpRequestRetry) {
-                maxRetries = 2
-            }
 
             HttpResponseValidator {
                 validateResponse { response ->
