@@ -115,7 +115,7 @@ fun JvmSearchScreen(
 
 
     SideEffect {
-        Log.i("=====", "SearchScreen重载")
+        Log.i("Search", "SearchScreen重载")
     }
 
     XyColumnScreen {

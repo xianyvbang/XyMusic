@@ -27,6 +27,7 @@ import cn.xybbz.common.constants.Constants
 import cn.xybbz.database.withTransaction
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.remote.RemoteCurrent
+import cn.xybbz.platform.utils.Log
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.DurationUnit
 
@@ -92,7 +93,7 @@ abstract class DefaultRemoteMediator<T : Any, K : Any>(
                         || ((loadKey + 1) * state.config.pageSize) >= response.totalRecordCount
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(Constants.LOG_ERROR_PREFIX, "分页加载失败", e)
             MediatorResult.Error(e)
         }
     }

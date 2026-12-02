@@ -196,7 +196,7 @@ class SettingsManager(
     }
 
     suspend fun initSet() {
-        Log.i("=====", "开始存储设置")
+        Log.i("Settings", "开始存储设置")
         try {
             val currentSettings = getLatest()
             // 等设置流追平本次读取结果，保证门闩打开时 UI 读到的是真实设置而不是默认值。

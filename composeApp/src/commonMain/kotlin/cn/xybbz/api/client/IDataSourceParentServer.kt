@@ -325,7 +325,7 @@ abstract class IDataSourceParentServer(
             popTipHint?.dismiss()
             emitAll(loginAfter(tmpConfig))
         }.flowOn(Dispatchers.IO).catch {
-            it.printStackTrace()
+            Log.e(Constants.LOG_ERROR_PREFIX, "登录流程异常", it)
             popTipHint?.dismiss()
             sendLoginCompleted(LoginStateType.FAILURE)
             when (it) {
@@ -892,7 +892,7 @@ abstract class IDataSourceParentServer(
                 false
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w(Constants.LOG_ERROR_PREFIX, "保存专辑到本地失败", e)
             false
         }
 
@@ -1009,7 +1009,7 @@ abstract class IDataSourceParentServer(
                     genreId = genreId
                 )
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w(Constants.LOG_ERROR_PREFIX, "批量写入专辑失败", e)
             }
 
         }

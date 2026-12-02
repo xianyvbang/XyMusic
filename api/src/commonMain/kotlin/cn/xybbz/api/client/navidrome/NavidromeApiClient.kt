@@ -37,6 +37,7 @@ import cn.xybbz.api.enums.AudioCodecEnum
 import cn.xybbz.api.enums.subsonic.ResponseFormatType
 import cn.xybbz.api.exception.ConnectionException
 import cn.xybbz.api.exception.UnauthorizedException
+import cn.xybbz.platform.utils.Log
 import kotlinx.coroutines.CancellationException
 
 class NavidromeApiClient : DefaultParentApiClient() {
@@ -228,11 +229,11 @@ class NavidromeApiClient : DefaultParentApiClient() {
                 // 协程取消直接透传，避免被包装成登录失败。
                 is CancellationException -> throw e
                 !is UnauthorizedException -> {
-                    e.printStackTrace()
+                    Log.e("Navidrome", "登录失败", e)
                     throw ConnectionException()
                 }
                 else -> {
-                    e.printStackTrace()
+                    Log.e("Navidrome", "登录鉴权失败", e)
                     throw e
                 }
             }

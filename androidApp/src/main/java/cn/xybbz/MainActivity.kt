@@ -10,14 +10,6 @@ import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.init
 import org.koin.mp.KoinPlatform
 
-// this part should be configured only once in the app to use native android logging
-object Static {
-    init {
-        System.setProperty("kotlin-logging-to-android-native", "true")
-    }
-}
-private val static = Static
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()

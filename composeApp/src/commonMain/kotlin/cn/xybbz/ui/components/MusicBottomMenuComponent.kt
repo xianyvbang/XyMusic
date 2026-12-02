@@ -186,7 +186,7 @@ fun MusicBottomMenuComponent(
     val contextWrapper = koinInject<ContextWrapper>()
 
     SideEffect {
-        Log.i("=====", "MusicBottomMenuComponent重组一次")
+        Log.i("MusicBottomMenu", "MusicBottomMenuComponent重组一次")
     }
 
     val addToNextPlaySuccess = stringResource(Res.string.add_to_next_play_success)

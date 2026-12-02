@@ -19,9 +19,9 @@
 package cn.xybbz.music
 
 import android.os.Handler
-import android.util.Log
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
+import cn.xybbz.platform.utils.Log
 
 @UnstableApi
 class DownloadCacheProgressTicker(

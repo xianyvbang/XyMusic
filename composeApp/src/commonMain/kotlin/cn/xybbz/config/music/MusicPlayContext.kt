@@ -365,7 +365,7 @@ class MusicPlayContext(
                 pageSize = player.pageSize
             )
             player.playerType.let {
-                Log.i("=====", "当前的播放模式是${it}")
+                Log.i("PlayContext", "当前的播放模式是${it}")
                 musicController.setPlayTypeData(it)
             }
             musicOperate(
@@ -507,14 +507,14 @@ class MusicPlayContext(
                             musicPlayTypeEnum = musicPlayTypeEnum
                         )
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        Log.e(Constants.LOG_ERROR_PREFIX, "初始化播放列表失败", e)
                     }
                 } else {
                     MessageUtils.sendPopTip(Res.string.get_music_failed_cannot_play)
                 }
 
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e(Constants.LOG_ERROR_PREFIX, "播放音乐列表失败", e)
             }
         }
     }

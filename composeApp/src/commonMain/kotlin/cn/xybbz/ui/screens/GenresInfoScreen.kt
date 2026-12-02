@@ -38,7 +38,7 @@ fun GenresInfoScreen(
     }
 ) {
     SideEffect {
-        Log.d("=====", "MusicAudiobookInfoScreen重组一次")
+        Log.d("GenresInfo", "MusicAudiobookInfoScreen重组一次")
     }
     val navigator = LocalNavigator.current
     val albumListPage =

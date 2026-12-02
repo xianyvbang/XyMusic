@@ -74,6 +74,8 @@ kotlin {
                 implementation(libs.kotlin.ktor.content.negotiation)
                 implementation(libs.kotlin.ktor.json)
                 implementation(libs.kotlin.logging)
+                // 统一日志门面位于 xy-platform，api 层不再各自拼接日志实现。
+                implementation(projects.xyPlatform)
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.datetime)

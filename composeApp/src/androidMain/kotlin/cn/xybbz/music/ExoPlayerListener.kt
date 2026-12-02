@@ -18,7 +18,6 @@
 
 package cn.xybbz.music
 
-import android.util.Log
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Player.PlayWhenReadyChangeReason
@@ -26,6 +25,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.config.lrc.LrcServer
 import cn.xybbz.config.music.MusicCommonController
+import cn.xybbz.platform.utils.Log
 
 class ExoPlayerListener(
     private val musicController: MusicController,

@@ -21,7 +21,7 @@ fun RouterCompose(
     val navigator = LocalNavigator.current
     val routerAnimate = if (enableAnimations) RouterAnimate.DEFAULT else RouterAnimate.NONE
     SideEffect {
-        Log.d("=====", "RouterCompose重组一次")
+        Log.d("Router", "RouterCompose重组一次")
     }
     NavDisplay(
         modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding()),

@@ -30,6 +30,7 @@ import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.artist.XyArtistExt
 import cn.xybbz.localdata.data.remote.RemoteCurrent
 import cn.xybbz.localdata.enums.DataSourceType
+import cn.xybbz.platform.utils.Log
 import kotlinx.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.DurationUnit
@@ -106,10 +107,10 @@ class ArtistRemoteMediator(
                 endOfPaginationReached = true
             )
         } catch (e: IOException) {
-            e.printStackTrace()
+            Log.e(Constants.LOG_ERROR_PREFIX, "艺术家分页加载网络异常", e)
             MediatorResult.Error(e)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(Constants.LOG_ERROR_PREFIX, "艺术家分页加载失败", e)
             MediatorResult.Error(e)
         }
     }

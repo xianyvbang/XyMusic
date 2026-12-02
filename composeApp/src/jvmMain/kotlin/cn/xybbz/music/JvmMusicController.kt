@@ -921,7 +921,7 @@ class JvmMusicController : MusicCommonController() {
         val player = ensureMediaPlayer() ?: return
         val music = playMusicList.getOrNull(realIndex) ?: return
         val mediaSource = playbackSourceOf(music)
-        Log.i("=====", "音乐播放链接$mediaSource")
+        Log.i("MusicController", "音乐播放链接$mediaSource")
         playWhenReady = true
         updateState(PlayStateEnum.Loading)
         setCurrentPositionData(0L)

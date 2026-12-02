@@ -352,7 +352,7 @@ open class DataSourceManager(
     fun getLoginSateInfo(loginState: ClientLoginInfoState): LoginStateData {
         return when (loginState) {
             is ClientLoginInfoState.Connected -> {
-                Log.i("=====", "连接中")
+                Log.i("DataSourceManager", "连接中")
                 LoginStateData(loading = true)
             }
 
@@ -457,7 +457,7 @@ open class DataSourceManager(
             return
         }
         updateDataSourceType(dataSourceType)
-        Log.i("=====", "数据源开始切换")
+        Log.i("DataSourceManager", "数据源开始切换")
         // 记录切换前的旧服务，等新服务发布后再关闭，避免状态流出现短暂空窗。
         val previousServer = currentDataSourceServerOrNull()
         val newServer = getDataSourceServerByType(dataSourceType, false)
@@ -471,7 +471,7 @@ open class DataSourceManager(
         if (previousServer != null && previousServer !== newServer) {
             previousServer.close()
         }
-        Log.i("=====", "数据源切换完成")
+        Log.i("DataSourceManager", "数据源切换完成")
     }
 
     fun updateDataSourceType(type: DataSourceType) {
@@ -505,7 +505,7 @@ open class DataSourceManager(
         loginType: LoginType,
         connectionConfig: ConnectionConfig?
     ): Flow<ClientLoginInfoState> {
-        Log.i("=====", "开始登录.............")
+        Log.i("DataSourceManager", "开始登录.............")
         return requireDataSourceServer().autoLogin(loginType, connectionConfig)
     }
 
@@ -1460,7 +1460,7 @@ open class DataSourceManager(
             val bool = try {
                 requireDataSourceServer().removeByIds(musicIds)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w(Constants.LOG_ERROR_PREFIX, "批量删除音乐失败", e)
                 false
             }
             db.musicDao.removeByItemIds(musicIds)

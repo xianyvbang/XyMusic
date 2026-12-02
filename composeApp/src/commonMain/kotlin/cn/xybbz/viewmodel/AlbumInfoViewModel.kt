@@ -174,7 +174,7 @@ class AlbumInfoViewModel(
             db.progressDao.selectByAlbumIdFlowMap(itemId).distinctUntilChanged()
                 .collect {
                     if (it.isNotEmpty()) {
-                        Log.i("=====", "数据进度变化")
+                        Log.i("AlbumInfo", "数据进度变化")
                         albumPlayerHistoryProgressMap.clear()
                         albumPlayerHistoryProgressMap.putAll(it)
                     }

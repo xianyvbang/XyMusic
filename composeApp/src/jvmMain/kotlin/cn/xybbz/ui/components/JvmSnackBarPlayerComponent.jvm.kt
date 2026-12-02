@@ -44,6 +44,7 @@ import cn.xybbz.compositionLocal.LocalPlayerChromeState
 import cn.xybbz.config.volume.VolumeServer
 import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.localdata.enums.MusicDataTypeEnum
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.router.AlbumInfo
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.viewmodel.SnackBarPlayerViewModel
@@ -179,7 +180,7 @@ fun JvmSnackBarPlayerComponent(
                     }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("SnackBarPlayer", "移除播放项失败", e)
             }
         })
     Box(

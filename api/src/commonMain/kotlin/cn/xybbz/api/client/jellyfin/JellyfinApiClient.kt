@@ -38,6 +38,7 @@ import cn.xybbz.api.enums.jellyfin.ImageType
 import cn.xybbz.api.exception.ConnectionException
 import cn.xybbz.api.exception.UnauthorizedException
 import cn.xybbz.api.utils.ParameterUtils.buildParameter
+import cn.xybbz.platform.utils.Log
 import kotlinx.coroutines.CancellationException
 
 
@@ -251,12 +252,12 @@ class JellyfinApiClient : DefaultParentApiClient() {
                 // 协程取消直接透传，避免被包装成登录失败。
                 is CancellationException -> throw e
                 !is UnauthorizedException -> {
-                    e.printStackTrace()
+                    Log.e("Jellyfin", "登录失败", e)
                     throw ConnectionException()
                 }
 
                 else -> {
-                    e.printStackTrace()
+                    Log.e("Jellyfin", "登录鉴权失败", e)
                     throw e
                 }
             }

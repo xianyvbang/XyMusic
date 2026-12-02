@@ -150,7 +150,7 @@ class MusicPlayerViewModel (
 
     fun addNextPlayer(music: XyMusic) {
         viewModelScope.launch {
-            Log.i("=====", "添加到列表")
+            Log.i("MusicPlayer", "添加到列表")
             db.musicDao.save(music)
             MusicPlayAssembler.toPlayMusic(
                 music = music,

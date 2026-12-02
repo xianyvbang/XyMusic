@@ -37,6 +37,8 @@ kotlin {
         implementation(projects.composeApp)
         // Android 应用直接配置 API 模块的网络日志开关。
         implementation(projects.api)
+        // 统一日志门面位于 xy-platform，应用层崩溃日志同样走该门面。
+        implementation(projects.xyPlatform)
         implementation(libs.compose.uiToolingPreview)
         implementation(libs.androidx.activity.compose)
         implementation(libs.kotlin.ktor.android)

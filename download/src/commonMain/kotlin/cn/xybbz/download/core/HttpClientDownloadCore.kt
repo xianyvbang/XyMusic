@@ -173,7 +173,7 @@ class HttpClientDownloadCore : IDownloadCore {
             } catch (e: DownloadCancellationException) {
                 throw e
             } catch (e: Exception) {
-                e.printStackTrace()
+                DownloadLogger.e(DownloadConstants.LOG_TAG, "下载失败", e)
                 emit(DownloadState.Error("Download failed: ${e.message ?: "unknown error"}", e))
             }
         }

@@ -106,7 +106,7 @@ fun MainScreen(
     }
 
     SideEffect {
-        Log.d("=====", "MainScreen重组一次")
+        Log.d("MainScreen", "MainScreen重组一次")
     }
 
     CompositionLocalProvider(
@@ -124,29 +124,29 @@ fun MainScreen(
 
             LifecycleEffect(
                 onCreate = {
-                    Log.i("=====", "初始化")
+                    Log.i("MainScreen", "初始化")
                 },
                 onStart = {
-                    Log.i("=====", "创建")
+                    Log.i("MainScreen", "创建")
                     // 主壳进入前台时允许迷你播放条标题重新滚动一次。
                     playerChromeState.putMarqueeIterations(1)
                 }, onDestroy = {
-                    Log.i("=====", "onDestroy")
+                    Log.i("MainScreen", "onDestroy")
                     // 主壳销毁时停止迷你播放条标题跑马灯，避免后台继续触发页面表现状态。
                     playerChromeState.putMarqueeIterations(0)
 //                mainViewModel.clearRemoteCurrent()
                 }, onStop = {
                     //后台
-                    Log.i("=====", "创建1")
+                    Log.i("MainScreen", "创建1")
                     // 主壳进入后台时暂停迷你播放条标题跑马灯。
                     playerChromeState.putMarqueeIterations(0)
                 }, onPause = {
                     //后台
-                    Log.i("=====", "创建2")
+                    Log.i("MainScreen", "创建2")
 
                 }, onResume = {
                     //todo 这里准备一次重新登陆,做成有间隔时间的重新登陆,不能每次重新打开就登陆
-                    Log.i("=====", "创建3")
+                    Log.i("MainScreen", "创建3")
 
                 })
 

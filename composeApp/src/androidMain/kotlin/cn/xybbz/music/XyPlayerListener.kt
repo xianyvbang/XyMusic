@@ -18,7 +18,6 @@
 
 package cn.xybbz.music
 
-import android.util.Log
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
@@ -31,6 +30,7 @@ import androidx.media3.common.Player.MEDIA_ITEM_TRANSITION_REASON_SEEK
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.config.music.PlayerEvent
 import cn.xybbz.localdata.data.music.XyPlayMusic
+import cn.xybbz.platform.utils.Log
 
 class XyPlayerListener(
     private val onGetState: () -> PlayStateEnum,

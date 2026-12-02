@@ -183,7 +183,7 @@ fun AlbumInfoScreen(
 ) {
 
     SideEffect {
-        Log.d("=====", "MusicAudiobookInfoScreen recomposed")
+        Log.d("AlbumInfo", "MusicAudiobookInfoScreen recomposed")
     }
 
     val coroutineScope = rememberCoroutineScope()

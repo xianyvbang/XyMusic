@@ -22,6 +22,7 @@ import android.media.AudioTrack
 import android.media.VolumeShaper
 import cn.xybbz.config.music.AudioFadeController
 import cn.xybbz.config.scope.IoScoped
+import cn.xybbz.platform.utils.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -65,7 +66,7 @@ class AudioFadeAndroidController : IoScoped(),AudioFadeController {
 
                 volumeShaper?.apply(VolumeShaper.Operation.PLAY)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("AudioFade", "创建淡入音量曲线失败", e)
             }
         }
 
@@ -88,7 +89,7 @@ class AudioFadeAndroidController : IoScoped(),AudioFadeController {
                 try {
                     volumeShaper?.close()
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    Log.w("AudioFade", "关闭音量曲线失败", e)
                 }
 
                 volumeShaper = track.createVolumeShaper(
@@ -109,7 +110,7 @@ class AudioFadeAndroidController : IoScoped(),AudioFadeController {
                     }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("AudioFade", "淡出失败", e)
                 onEnd()
             }
     }

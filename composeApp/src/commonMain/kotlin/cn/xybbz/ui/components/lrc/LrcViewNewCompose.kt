@@ -158,7 +158,7 @@ fun LrcViewNewCompose(
 
 
     DisposableEffect(lrcState.lrcConfig?.lrcOffsetMs) {
-        Log.i("=====", "歌词偏移 ${lrcState.lrcConfig?.lrcOffsetMs}")
+        Log.i("Lrc", "歌词偏移 ${lrcState.lrcConfig?.lrcOffsetMs}")
         onDispose {
             fabMenuExpanded = false
         }

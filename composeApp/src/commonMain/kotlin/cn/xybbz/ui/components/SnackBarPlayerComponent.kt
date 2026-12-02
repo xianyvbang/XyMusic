@@ -177,7 +177,7 @@ fun SnackBarPlayerComponent(
             picByte,
             sheetStateR = playerSheetState,
             toNext = {
-                Log.i("=====", "数据调用SnackBarPlayerComponent")
+                Log.i("SnackBarPlayer", "数据调用SnackBarPlayerComponent")
                 snackBarPlayerViewModel.musicController.seekToNext()
             }, backNext = {
                 snackBarPlayerViewModel.musicController.seekToPrevious()
@@ -215,7 +215,7 @@ fun SnackBarPlayerComponent(
                     colorPurple = defaultSnackBarColor
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("SnackBarPlayer", "移除播放项失败", e)
             }
         })
     Box(
@@ -377,7 +377,7 @@ fun SnackBarPlayerComponent(
                         musicController = snackBarPlayerViewModel.musicController,
                         isDarkTheme = isDarkTheme,
                         onSetColor = {
-                            Log.i("=====", "加载图片成功1 ${it}")
+                            Log.i("SnackBarPlayer", "加载图片成功1 ${it}")
                             colorPurple = it
                                 ?.takeUnless { color -> color.alpha == 0f }
                                 ?: defaultSnackBarColor

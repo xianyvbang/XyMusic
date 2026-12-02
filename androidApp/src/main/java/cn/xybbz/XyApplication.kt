@@ -19,28 +19,38 @@
 package cn.xybbz
 
 import android.app.Application
-import android.util.Log
 import cn.xybbz.api.client.KtorClient
 import cn.xybbz.di.initKoin
+import cn.xybbz.platform.utils.Log
 import org.koin.android.ext.koin.androidContext
 
 class XyApplication : Application() {
 
-
     override fun onCreate() {
-        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-            // 在这里处理异常，可以进行日志记录或其他操作
-            throwable.printStackTrace()
-            Log.e("=====", "有异常" + throwable.message.toString())
-            // 退出应用程序
-//            exitProcess(1)
-        }
+        // kotlin-logging 必须在任何日志输出之前切换到 Android 原生后端，
+        // 否则 Log 门面会落到 Android 上无绑定的 SLF4J 实现，导致启动阶段日志丢失。
+        System.setProperty("kotlin-logging-to-android-native", "true")
+        installCrashHandler()
         super.onCreate()
         // 根据当前 APK 的构建类型自动控制 HTTP 请求日志，Release 包始终关闭。
         KtorClient.debug = BuildConfig.DEBUG
         initKoin {
             androidContext(applicationContext)
         }
+    }
 
+    /**
+     * 安装全局未捕获异常处理器：记录日志并把崩溃堆栈落盘，便于用户反馈后取回。
+     */
+    private fun installCrashHandler() {
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            Log.e(TAG, "未捕获异常, 线程: ${thread.name}", throwable)
+            CrashLogWriter.write(this, thread, throwable)
+        }
+    }
+
+    private companion object {
+        /** 全局异常与启动日志统一使用的 tag。 */
+        const val TAG = "App"
     }
 }

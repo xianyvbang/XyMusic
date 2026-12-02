@@ -23,7 +23,6 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Bundle
-import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.TrackSelectionParameters
@@ -55,6 +54,7 @@ import cn.xybbz.config.setting.OnSettingsChangeListener
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.download.DownloaderManager
 import cn.xybbz.media.MediaServer
+import cn.xybbz.platform.utils.Log
 import com.google.common.base.Preconditions
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures

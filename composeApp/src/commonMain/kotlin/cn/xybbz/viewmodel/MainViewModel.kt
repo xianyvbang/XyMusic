@@ -73,7 +73,7 @@ class MainViewModel(
 
 
     init {
-        Log.i("=====", "MainViewModel初始化")
+        Log.i("Main", "MainViewModel初始化")
         //初始化年代数据
         initEraData()
         //设置转码监听
@@ -91,7 +91,7 @@ class MainViewModel(
 
 
     fun setNowPlayerTypeData() {
-        Log.i("=====", "当前播放类型${musicController.playMode}")
+        Log.i("Main", "当前播放类型${musicController.playMode}")
 
         when (musicController.playMode) {
             PlayerModeEnum.RANDOM_PLAY -> musicController.setPlayTypeData(PlayerModeEnum.SINGLE_LOOP)
@@ -136,7 +136,7 @@ class MainViewModel(
 
                 }
                 db.eraItemDao.saveBatch(eraList)
-                Log.i("=====", "当前的年代: $era")
+                Log.i("Main", "当前的年代: $era")
             } else {
                 val earItem = db.eraItemDao.selectOneByEra(era)
                 if (earItem != null) {

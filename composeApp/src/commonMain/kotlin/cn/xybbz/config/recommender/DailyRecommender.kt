@@ -109,7 +109,7 @@ class DailyRecommender(
             recommendCount = config.recommendCount,
             explorationRate = config.explorationRate
         )
-        Log.i("=====", "推荐音乐获取大小:${result.size} ")
+        Log.i("Recommend", "推荐音乐获取大小:${result.size} ")
         // 更新 recentHistory（异步安全）
         recentHistory.addAll(
             result,

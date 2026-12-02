@@ -180,7 +180,7 @@ internal fun MobileHomeScreen(
     homeViewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
 ) {
     SideEffect {
-        Log.d("=====", "HomeScreen重组一次")
+        Log.d("Home", "HomeScreen重组一次")
     }
     val coroutineScope = rememberCoroutineScope()
     val mostPlayerMusicList by homeViewModel.homeDataRepository.mostPlayedMusic.collectAsStateWithLifecycle()

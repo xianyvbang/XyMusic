@@ -20,7 +20,6 @@ package cn.xybbz.music
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.util.Log
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -46,6 +45,7 @@ import cn.xybbz.config.setting.OnSettingsChangeListener
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.download.DownloaderManager
 import cn.xybbz.localdata.data.music.XyPlayMusic
+import cn.xybbz.platform.utils.Log
 import cn.xybbz.localdata.enums.CacheUpperLimitEnum
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

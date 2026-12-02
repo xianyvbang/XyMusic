@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import cn.xybbz.api.constants.ApiConstants
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.setting.SettingsManager
+import cn.xybbz.platform.utils.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -99,7 +100,7 @@ class CustomLyricsViewModel (
                 }
                 MessageUtils.sendPopTipSuccess(Res.string.save_success)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e("CustomLyrics", "保存自定义资源接口配置失败", e)
                 MessageUtils.sendPopTipError(Res.string.save_failed)
             }
         }

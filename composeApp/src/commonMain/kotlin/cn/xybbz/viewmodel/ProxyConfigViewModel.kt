@@ -14,6 +14,7 @@ import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.proxy.ProxyConfigServer
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.proxy.XyProxyConfig
+import cn.xybbz.platform.utils.Log
 import io.ktor.client.request.request
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpMethod
@@ -83,7 +84,7 @@ class ProxyConfigViewModel(
                 }
                 MessageUtils.sendPopTipSuccess(Res.string.save_success)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e("ProxyConfig", "保存代理配置失败", e)
                 MessageUtils.sendPopTipError(Res.string.save_failed)
             }
         }
@@ -117,7 +118,7 @@ class ProxyConfigViewModel(
             val proxyConfig = try {
                 getProxyConfig(proxyAddress) ?: return@withContext false
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("ProxyConfig", "解析代理配置失败", e)
                 return@withContext false
             }
 
@@ -127,7 +128,7 @@ class ProxyConfigViewModel(
                     followRedirects = true
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("ProxyConfig", "创建代理 HttpClient 失败", e)
                 return@withContext false
             }
 
@@ -137,7 +138,7 @@ class ProxyConfigViewModel(
                 }
                 response.status.isSuccess()
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("ProxyConfig", "代理连通性测试失败", e)
                 false
             } finally {
                 httpClient.close()
