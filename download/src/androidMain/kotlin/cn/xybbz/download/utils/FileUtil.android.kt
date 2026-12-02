@@ -9,6 +9,7 @@ import androidx.annotation.RequiresApi
 import cn.xybbz.download.core.DownloadIntegrityValidator
 import cn.xybbz.download.core.DownloadStorageGuard
 import cn.xybbz.platform.ContextWrapper
+import cn.xybbz.platform.constants.PlatformConstants
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.copyTo
 import io.github.vinceglb.filekit.delete
@@ -131,15 +132,11 @@ private fun calculateMediaStoreMd5(contextWrapper: ContextWrapper, uri: Uri): St
     }
 }
 
-// 公开下载目录子目录使用应用显示名，和旧实现保持一致。
+// 公开下载子目录固定使用技术标识，避免应用显示名修改后用户下载目录随之漂移。
 internal fun resolvePublicDownloadsSubdirectory(contextWrapper: ContextWrapper): String {
     val context = contextWrapper.context
-    val appName = context.packageManager
-        .getApplicationLabel(context.applicationInfo)
-        .toString()
-        .trim()
 
-    return appName
+    return PlatformConstants.APP_NAME
         .ifBlank { context.packageName }
         .replace('/', '_')
         .replace('\\', '_')
