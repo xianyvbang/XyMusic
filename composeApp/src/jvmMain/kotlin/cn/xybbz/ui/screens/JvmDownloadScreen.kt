@@ -21,7 +21,6 @@ package cn.xybbz.ui.screens
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +42,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProgressIndicatorDefaults
@@ -86,6 +86,7 @@ import cn.xybbz.ui.components.AlertDialogObject
 import cn.xybbz.ui.components.XyDialogIcon
 import cn.xybbz.ui.components.XyDialogTone
 import cn.xybbz.ui.components.JvmPageTitleBar
+import cn.xybbz.ui.components.JvmRightClickDropdownMenuBox
 import cn.xybbz.ui.components.JvmSelectionAnimatedVisibility
 import cn.xybbz.ui.components.JvmSelectionToggleButton
 import cn.xybbz.ui.components.ScreenLazyColumn
@@ -97,6 +98,8 @@ import cn.xybbz.ui.components.songTableItems
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.ext.jvmHoverDebounceClickable
 import cn.xybbz.ui.icons.folder_open_24px
+import cn.xybbz.ui.popup.MenuItemDefaultData
+import cn.xybbz.ui.popup.MenuItemEmphasis
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.XyImage
 import cn.xybbz.ui.xy.XyText
@@ -250,6 +253,24 @@ internal fun JvmLocalDownloadScreen(
             onDismissRequest = {},
         ).show()
     }
+    // 右键菜单删除单首本地歌曲：复用同一套危险弹窗，确认后只删除当前下载记录
+    val confirmDeleteSingleLocalMusic = stringResource(
+        Res.string.confirm_delete_local_music,
+        1
+    )
+    val showDeleteSingleLocalMusicDialog: (Long) -> Unit = { downloadId ->
+        AlertDialogObject(
+            title = removeLocalMusicTitle,
+            body = confirmDeleteSingleLocalMusic,
+            tone = XyDialogTone.Danger,
+            icon = XyDialogIcon.Trash,
+            kicker = Res.string.dialog_kicker_danger,
+            onConfirmation = {
+                localViewModel.deleteLocalMusicByIds(listOf(downloadId))
+            },
+            onDismissRequest = {},
+        ).show()
+    }
 
     // 打开文件所在位置：点击时再取实际生效的歌曲下载目录，保证设置变更后立即生效
     val openFolderFailedText = stringResource(Res.string.jvm_download_screen_text_10)
@@ -390,6 +411,12 @@ internal fun JvmLocalDownloadScreen(
                         onDownloadClick = {},
                         onMoreClick = { music ->
                             music.show()
+                        },
+                        // 右键菜单删除：按行下标取出对应下载记录 id，重复歌曲不会删错行
+                        onDeleteClick = { index, _ ->
+                            localSongRows.getOrNull(index)?.let { row ->
+                                showDeleteSingleLocalMusicDialog(row.downloadId)
+                            }
                         },
                         // 勾选列点击同样按行下标切换对应下载记录，支持批量选择删除
                         onSelectionClickAt = { index, _ ->
@@ -626,43 +653,75 @@ private fun JvmDownloadTableRow(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val rowBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = if (hovered) 0.78f else 0.54f)
+    // 整行点击行为与移动端下载列表保持一致：
+    // 下载中/排队中点击暂停，已暂停/失败点击继续下载，其余状态不响应
+    val rowClickAction: (() -> Unit)? = when (task.status) {
+        DownloadStatus.DOWNLOADING,
+        DownloadStatus.QUEUED -> onPause
 
-    Row(
-        modifier = Modifier
-            .height(JvmDownloadRowHeight)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(XyTheme.dimens.outerVerticalPadding / 2))
-            .background(rowBackgroundColor)
-            .jvmHoverDebounceClickable(
-                interactionSource = interactionSource,
-                indication = null,
+        DownloadStatus.PAUSED,
+        DownloadStatus.FAILED -> onResume
+
+        DownloadStatus.COMPLETED,
+        DownloadStatus.CANCEL -> null
+    }
+    // 右键菜单文案在组合作用域内解析，供非组合的条目构建 lambda 使用
+    val deleteText = stringResource(Res.string.delete_local_permanently)
+
+    // 下载行右键菜单：提供与行内删除按钮一致的删除能力
+    JvmRightClickDropdownMenuBox(
+        modifier = Modifier.fillMaxWidth(),
+        menuModifier = Modifier.width(180.dp),
+        itemDataList = {
+            listOf(
+                MenuItemDefaultData(
+                    title = deleteText,
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(Res.drawable.delete_24px),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = LocalContentColor.current,
+                        )
+                    },
+                    emphasis = MenuItemEmphasis.Danger,
+                    onClick = onDelete,
+                )
             )
-            .combinedClickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = {},
-                onLongClick = {},
-            )
-            .padding(
-                horizontal = XyTheme.dimens.innerHorizontalPadding,
-                vertical = XyTheme.dimens.outerVerticalPadding / 2,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
+        },
     ) {
-        JvmDownloadTitleCell(task = task)
-        JvmDownloadActionsCell(
-            task = task,
-            onPause = onPause,
-            onResume = onResume,
-            onDelete = onDelete,
-        )
-        JvmDownloadProgressCell(task = task)
-        JvmDownloadTableCell(
-            text = jvmDownloadSizeText(task),
-            width = JvmDownloadSizeColumnWidth,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.End,
-        )
+        Row(
+            modifier = Modifier
+                .height(JvmDownloadRowHeight)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(XyTheme.dimens.outerVerticalPadding / 2))
+                .background(rowBackgroundColor)
+                .jvmHoverDebounceClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = rowClickAction,
+                )
+                .padding(
+                    horizontal = XyTheme.dimens.innerHorizontalPadding,
+                    vertical = XyTheme.dimens.outerVerticalPadding / 2,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            JvmDownloadTitleCell(task = task)
+            JvmDownloadActionsCell(
+                task = task,
+                onPause = onPause,
+                onResume = onResume,
+                onDelete = onDelete,
+            )
+            JvmDownloadProgressCell(task = task)
+            JvmDownloadTableCell(
+                text = jvmDownloadSizeText(task),
+                width = JvmDownloadSizeColumnWidth,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+            )
+        }
     }
 }
 

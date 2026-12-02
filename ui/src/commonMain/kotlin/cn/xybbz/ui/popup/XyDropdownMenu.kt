@@ -136,9 +136,10 @@ fun XyDropdownMenu(
                 }
             }
 
-            // 强调色：主色只作用于文字与图标，不改变整行底色
+            // 强调色：只作用于文字与图标，不改变整行底色
             val emphasisColor = when (data.emphasis) {
                 MenuItemEmphasis.Primary -> MaterialTheme.colorScheme.primary
+                MenuItemEmphasis.Danger -> MaterialTheme.colorScheme.error
                 MenuItemEmphasis.Normal -> null
             }
             // 文字颜色：禁用保持次要色，强调条目常驻强调色，其余条目悬停转主色
@@ -210,7 +211,8 @@ fun XyDropdownMenu(
                             .width(2.dp)
                             .height((itemHeight ?: 34.dp) - 14.dp)
                             .background(
-                                color = MaterialTheme.colorScheme.primary,
+                                // 危险条目悬停导轨同样使用强调色，与文字、图标保持一致
+                                color = emphasisColor ?: MaterialTheme.colorScheme.primary,
                                 shape = RoundedCornerShape(2.dp),
                             ),
                     )
@@ -382,11 +384,12 @@ private fun Modifier.rememberMenuScrollbar(scrollState: ScrollState): Modifier {
 /**
  * 菜单条目强调级别。
  *
- * Normal 为普通正文色；Primary 用于提交类动作。
+ * Normal 为普通正文色；Primary 用于提交类动作；Danger 用于删除等危险动作。
  */
 enum class MenuItemEmphasis {
     Normal,
     Primary,
+    Danger,
 }
 
 @Immutable

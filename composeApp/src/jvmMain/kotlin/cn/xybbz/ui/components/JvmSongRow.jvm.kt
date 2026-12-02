@@ -61,6 +61,7 @@ import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.ext.jvmHoverDebounceClickable
 import cn.xybbz.ui.popup.MenuItemDefaultData
+import cn.xybbz.ui.popup.MenuItemEmphasis
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.theme.jvmCoverAccentPalette
 import cn.xybbz.ui.windows.DesktopTooltipBox
@@ -206,6 +207,8 @@ internal fun SongRow(
     onMoreClick: () -> Unit = {
         music.show()
     },
+    // 右键菜单中的删除回调，为空时不展示删除条目（仅本地歌曲等可删除场景传入）
+    onDeleteClick: (() -> Unit)? = null,
     onSelectionClick: (String) -> Unit = {},
     // 标题列宽度，由表头按当前列表最长歌名测量后传入，保证各行与表头对齐
     titleWidth: Dp = SongTableDefaults.titleWidth,
@@ -237,6 +240,7 @@ internal fun SongRow(
         onPlay = onClick,
         onOpenAlbum = onOpenAlbum,
         onOpenArtist = onOpenArtist,
+        onDelete = onDeleteClick,
         showViewArtistMenuItem = showViewArtistMenuItem,
         showViewAlbumMenuItem = showViewAlbumMenuItem,
     )
@@ -362,6 +366,8 @@ private fun rememberSongRowContextMenuItems(
     onPlay: () -> Unit,
     onOpenAlbum: () -> Unit,
     onOpenArtist: () -> Unit,
+    // 可空删除回调：仅本地歌曲行会传入，非空时在菜单末尾追加删除条目
+    onDelete: (() -> Unit)?,
     showViewArtistMenuItem: Boolean,
     showViewAlbumMenuItem: Boolean,
     dataSourceManager: DataSourceManager = koinInject(),
@@ -478,6 +484,15 @@ private fun rememberSongRowContextMenuItems(
             iconRes = Res.drawable.av_timer_24px,
             onClick = { music.show(MusicBottomMenuInitialAction.Timer) },
         ),
+        // 删除条目放在菜单末尾，使用危险色与其它操作区分
+        onDelete?.let { deleteAction ->
+            songContextMenuItem(
+                title = stringResource(Res.string.delete_local_permanently),
+                iconRes = Res.drawable.delete_24px,
+                emphasis = MenuItemEmphasis.Danger,
+                onClick = deleteAction,
+            )
+        },
     )
 }
 
@@ -490,6 +505,8 @@ private fun songContextMenuItem(
     subMenuModifier: Modifier = Modifier,
     subMenuOffset: DpOffset = DpOffset(180.dp, 0.dp),
     showLeadingIcon: Boolean = true,
+    // 条目强调级别，删除等危险操作传 Danger
+    emphasis: MenuItemEmphasis = MenuItemEmphasis.Normal,
     onClick: () -> Unit,
 ): MenuItemDefaultData {
     return MenuItemDefaultData(
@@ -501,6 +518,7 @@ private fun songContextMenuItem(
         subMenuModifier = subMenuModifier,
         subMenuOffset = subMenuOffset,
         showLeadingIcon = showLeadingIcon,
+        emphasis = emphasis,
         onClick = onClick,
     )
 }

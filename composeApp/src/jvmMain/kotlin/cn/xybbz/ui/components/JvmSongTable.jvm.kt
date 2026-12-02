@@ -95,6 +95,8 @@ internal fun LazyListScope.songTableItems(
         ).show()
     },
     onMoreClick: (XyMusic) -> Unit = { music -> music.show() },
+    // 右键菜单删除回调：按行下标回传，重复歌曲也能定位到具体行（如下载记录）
+    onDeleteClick: ((Int, XyMusic) -> Unit)? = null,
     onSelectionClick: (String) -> Unit = {},
     // 行级选择回调：同一首歌存在多行（如多条下载记录）时，用行下标区分具体行
     isSelectedAt: ((Int, XyMusic) -> Boolean)? = null,
@@ -134,6 +136,10 @@ internal fun LazyListScope.songTableItems(
             onDownloadClick = { onDownloadClick(music) },
             onAddToPlaylistClick = { onAddToPlaylistClick(music) },
             onMoreClick = { onMoreClick(music) },
+            // 只有传入删除回调的行才在右键菜单中展示删除条目
+            onDeleteClick = onDeleteClick?.let { callback ->
+                { callback(index, music) }
+            },
             onSelectionClick = { musicId ->
                 val rowSelectionClick = onSelectionClickAt
                 if (rowSelectionClick != null) {
