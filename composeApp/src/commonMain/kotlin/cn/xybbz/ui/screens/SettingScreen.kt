@@ -241,7 +241,7 @@ fun SettingScreen(
                                 onIfShowMenu = { ifShowMaxConcurrentDownloads },
                                 onSetIfShowMenu = { ifShowMaxConcurrentDownloads = it },
                                 modifier = Modifier
-                                    .width(200.dp),
+                                    .width(96.dp),
                                 itemDataList = listOf(
                                     MenuItemDefaultData(
                                         title = "1", leadingIcon = {
