@@ -23,10 +23,6 @@ import cn.xybbz.config.network.NetWorkMonitor
 import cn.xybbz.config.setting.LanguagePlatformManager
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.localdata.config.LocalDatabaseClient
-import cn.xybbz.localdata.data.setting.XySettings
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.runBlocking
 import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
@@ -43,15 +39,13 @@ class SettingsModule {
         netWorkMonitor: NetWorkMonitor,
         languagePlatformManager: LanguagePlatformManager
     ): SettingsManager {
-        val initialSettings = runBlocking(Dispatchers.IO) {
-            db.settingsDao.selectOneData() ?: XySettings()
-        }
+        // 构造期不再同步读库：首帧所需设置由 SettingsManager 在后台读取完成后再打开就绪门闩，
+        // 避免在 DI 解析时阻塞主线程打开数据库并执行迁移。
         return SettingsManager(
             db = db,
             audioFadeController = audioFadeController,
             netWorkMonitor = netWorkMonitor,
-            languagePlatformManager = languagePlatformManager,
-            initialSettings = initialSettings
+            languagePlatformManager = languagePlatformManager
         )
     }
 }

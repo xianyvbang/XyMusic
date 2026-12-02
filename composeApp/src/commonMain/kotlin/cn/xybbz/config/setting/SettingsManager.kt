@@ -46,6 +46,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
+
+/**
+ * 等待设置流追平首次数据库读取的超时时间，避免极端情况下卡住启动门闩。
+ */
+private const val SETTINGS_READY_TIMEOUT_MS = 1_000L
 
 class SettingsManager(
     private val db: LocalDatabaseClient,
@@ -63,6 +70,14 @@ class SettingsManager(
 
     val settings: StateFlow<XySettings> =
         settingsSource.stateIn(scope, SharingStarted.Eagerly, initialSettings)
+
+    /**
+     * 设置就绪标记。
+     * 首次从数据库读取并应用设置后置为 true，UI 以此作为启动门闩，
+     * 避免首帧出现错误的主题或首屏路由。
+     */
+    private val _settingsReady = MutableStateFlow(false)
+    val settingsReady: StateFlow<Boolean> = _settingsReady.asStateFlow()
 
     //i18n多语言
     val languageType = settings.map {
@@ -182,26 +197,34 @@ class SettingsManager(
 
     suspend fun initSet() {
         Log.i("=====", "开始存储设置")
-
-        val currentSettings = getLatest()
-        val connectionId = currentSettings.connectionId
-        val hasConnectionConfig = currentSettings.hasConnectionConfig
-        updateIfConnectionConfig(hasConnectionConfig)
-        if (connectionId != null) {
-            TokenServer.updateBaseUrl(db.connectionConfigDao.selectById(connectionId).address)
-        }
-        _ifEntryPage.value = hasConnectionConfig
-
-        Log.i("api", "动态设置数据--读取配置")
-        audioFadeController.updateFadeDurationMs(currentSettings.fadeDurationMs)
-        netWorkMonitor.addListener(object : OnNetworkChangeListener {
-            override fun onNetworkChange(isUnmeteredWifi: Boolean) {
-                this@SettingsManager.isUnmeteredWifi = isUnmeteredWifi
-                sengTranscodingEvent(TranscodingState.NetWorkChange)
+        try {
+            val currentSettings = getLatest()
+            // 等设置流追平本次读取结果，保证门闩打开时 UI 读到的是真实设置而不是默认值。
+            withTimeoutOrNull(SETTINGS_READY_TIMEOUT_MS.milliseconds) {
+                settings.first { it == currentSettings }
             }
-        })
-        netWorkMonitor.start()
-        this@SettingsManager.isUnmeteredWifi = netWorkMonitor.isUnmeteredWifi.value
+            val connectionId = currentSettings.connectionId
+            val hasConnectionConfig = currentSettings.hasConnectionConfig
+            updateIfConnectionConfig(hasConnectionConfig)
+            if (connectionId != null) {
+                TokenServer.updateBaseUrl(db.connectionConfigDao.selectById(connectionId).address)
+            }
+            _ifEntryPage.value = hasConnectionConfig
+
+            Log.i("api", "动态设置数据--读取配置")
+            audioFadeController.updateFadeDurationMs(currentSettings.fadeDurationMs)
+            netWorkMonitor.addListener(object : OnNetworkChangeListener {
+                override fun onNetworkChange(isUnmeteredWifi: Boolean) {
+                    this@SettingsManager.isUnmeteredWifi = isUnmeteredWifi
+                    sengTranscodingEvent(TranscodingState.NetWorkChange)
+                }
+            })
+            netWorkMonitor.start()
+            this@SettingsManager.isUnmeteredWifi = netWorkMonitor.isUnmeteredWifi.value
+        } finally {
+            // 无论读取是否成功都打开门闩，避免 UI 永久停留在启动页。
+            _settingsReady.value = true
+        }
     }
 
     /**

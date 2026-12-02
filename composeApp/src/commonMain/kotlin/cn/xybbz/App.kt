@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.xybbz.common.enums.ConnectionUiType
 import cn.xybbz.compositionLocal.LocalNavigator
+import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.localdata.enums.ThemeTypeEnum
 import cn.xybbz.router.Navigator
 import cn.xybbz.router.RootNavTransition
@@ -30,6 +31,7 @@ import cn.xybbz.ui.theme.XyConfigs
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.theme.xyBackgroundBrash
 import cn.xybbz.viewmodel.StartupViewModel
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -46,6 +48,19 @@ enum class AppStartupContent {
 fun App(
     windowContentPadding: PaddingValues = PaddingValues(),
 ) {
+    // 设置读取完成前只渲染主题背景，避免首帧出现错误的主题和首屏路由。
+    val settingsManager = koinInject<SettingsManager>()
+    val settingsReady = settingsManager.settingsReady.collectAsStateWithLifecycle().value
+    if (!settingsReady) {
+        XyTheme(xyConfigs = XyConfigs(isDarkTheme = isSystemInDarkTheme())) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {}
+        }
+        return
+    }
+
     // 启动状态单独由轻量 ViewModel 管理，避免首帧阶段提前创建 MainViewModel。
     val startupViewModel = koinViewModel<StartupViewModel>()
     // 主题读好再进入 APP，防止黑白背景闪烁。
