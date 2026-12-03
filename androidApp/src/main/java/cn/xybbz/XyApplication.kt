@@ -32,6 +32,8 @@ class XyApplication : Application() {
         System.setProperty("kotlin-logging-to-android-native", "true")
         installCrashHandler()
         super.onCreate()
+        // 注入运行日志落盘器，把 INFO 及以上日志写入应用私有 logs 目录，便于线上问题排查。
+        AppLogFileWriter.init(this)
         // 根据当前 APK 的构建类型自动控制 HTTP 请求日志，Release 包始终关闭。
         KtorClient.debug = BuildConfig.DEBUG
         initKoin {
@@ -40,12 +42,11 @@ class XyApplication : Application() {
     }
 
     /**
-     * 安装全局未捕获异常处理器：记录日志并把崩溃堆栈落盘，便于用户反馈后取回。
+     * 安装全局未捕获异常处理器：把崩溃堆栈交给日志门面，统一写入运行日志。
      */
     private fun installCrashHandler() {
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             Log.e(TAG, "未捕获异常, 线程: ${thread.name}", throwable)
-            CrashLogWriter.write(this, thread, throwable)
         }
     }
 
