@@ -73,6 +73,7 @@ import cn.xybbz.ui.xy.LazyColumnBottomSheetComponent
 import cn.xybbz.ui.xy.XyButton
 import cn.xybbz.ui.xy.XyEdit
 import cn.xybbz.ui.xy.XyItemIcon
+import cn.xybbz.ui.xy.downloadDoneIcon
 import cn.xybbz.ui.xy.XyItemReversal
 import cn.xybbz.ui.xy.XyItemSlider
 import cn.xybbz.ui.xy.XyItemSwitcher
@@ -219,6 +220,9 @@ fun MusicBottomMenuComponent(
             }
         }
 
+        // 已下载完成的歌曲展示“已下载”并禁用下载入口，避免重复下载
+        val isDownloaded = music.itemId in downloadMusicIds
+
         //是否显示头尾跳过时间
         var ifShowHeadAndTail by remember {
             mutableStateOf(false)
@@ -339,9 +343,18 @@ fun MusicBottomMenuComponent(
 
                 item {
                     XyItemIcon(
-                        painter = painterResource(XyIcons.download),
-                        enabled = musicBottomMenuViewModel.dataSourceManager.getCanDownload(),
-                        text = stringResource(Res.string.download),
+                        // 已下载完成时改用下载完成图标，与文字状态保持一致
+                        painter = painterResource(
+                            if (isDownloaded) downloadDoneIcon else XyIcons.download
+                        ),
+                        // 已下载完成时禁止再次点击下载
+                        enabled = musicBottomMenuViewModel.dataSourceManager.getCanDownload()
+                                && !isDownloaded,
+                        text = if (isDownloaded) {
+                            stringResource(XyStrings.downloaded)
+                        } else {
+                            stringResource(Res.string.download)
+                        },
                         onClick = {
                             permissionState.launchMultiplePermissionRequest()
                         })
