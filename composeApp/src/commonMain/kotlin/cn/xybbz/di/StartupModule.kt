@@ -7,6 +7,7 @@ import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.music.PlayerEventCoordinator
+import cn.xybbz.config.network.NetWorkMonitor
 import cn.xybbz.config.volume.VolumeServer
 import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
@@ -46,8 +47,9 @@ class StartupModule {
     @Singleton
     fun sessionCoordinator(
         dataSourceManager: DataSourceManager,
+        netWorkMonitor: NetWorkMonitor,
     ): SessionCoordinator {
-        return SessionCoordinator(dataSourceManager)
+        return SessionCoordinator(dataSourceManager, netWorkMonitor)
     }
 
     /**

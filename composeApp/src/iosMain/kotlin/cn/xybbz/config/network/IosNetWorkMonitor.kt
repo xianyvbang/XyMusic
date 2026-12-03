@@ -12,7 +12,6 @@ import platform.Network.nw_path_monitor_set_update_handler
 import platform.Network.nw_path_monitor_start
 import platform.Network.nw_path_monitor_t
 import platform.Network.nw_path_status_satisfied
-import platform.Network.nw_path_t
 import platform.Network.nw_path_uses_interface_type
 import platform.darwin.dispatch_queue_create
 import platform.darwin.dispatch_queue_t
@@ -32,7 +31,19 @@ class IosNetWorkMonitor : NetWorkMonitor() {
         nw_path_monitor_set_update_handler(pathMonitor) { path ->
             val forceDispatch = !hasDeliveredInitialState
             hasDeliveredInitialState = true
-            publishNetworkState(resolveState(path), force = forceDispatch)
+            val currentPath = path
+            val isOnline =
+                currentPath != null && nw_path_get_status(currentPath) == nw_path_status_satisfied
+            val isUnmeteredWifi = currentPath != null &&
+                isOnline &&
+                !nw_path_is_expensive(currentPath) &&
+                (nw_path_uses_interface_type(currentPath, nw_interface_type_wifi) ||
+                    nw_path_uses_interface_type(currentPath, nw_interface_type_wired))
+            publishNetworkState(
+                isOnline = isOnline,
+                isUnmeteredWifi = isUnmeteredWifi,
+                force = forceDispatch
+            )
         }
         nw_path_monitor_set_queue(pathMonitor, dispatchQueue)
         nw_path_monitor_start(pathMonitor)
@@ -46,19 +57,5 @@ class IosNetWorkMonitor : NetWorkMonitor() {
         monitor = null
         queue = null
         hasDeliveredInitialState = false
-    }
-
-    private fun resolveState(path: nw_path_t?): Boolean {
-        if (path == null) {
-            return false
-        }
-
-        val isSatisfied = nw_path_get_status(path) == nw_path_status_satisfied
-        if (!isSatisfied || nw_path_is_expensive(path)) {
-            return false
-        }
-
-        return nw_path_uses_interface_type(path, nw_interface_type_wifi) ||
-            nw_path_uses_interface_type(path, nw_interface_type_wired)
     }
 }

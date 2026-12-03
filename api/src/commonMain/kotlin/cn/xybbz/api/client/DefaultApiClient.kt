@@ -30,6 +30,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.DefaultRequest
+import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.defaultRequest
@@ -101,9 +102,10 @@ abstract class DefaultApiClient : ApiFactory, DownloadFactory {
                     )
                 }
             )
-            /*install(HttpRequestRetry) {
-//                maxRetries = 1
-            }*/
+            // 全局安装重试插件但默认不重试，需要重试的请求（如登录链路）用 retry {} 单独开启
+            install(HttpRequestRetry) {
+                noRetry()
+            }
             HttpResponseValidator {
                 handleResponseExceptionWithRequest { exception, request ->
                     // 请求上下文：即使响应体为空，日志里也能定位是哪个接口、什么状态码

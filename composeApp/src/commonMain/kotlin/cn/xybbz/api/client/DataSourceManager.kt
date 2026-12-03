@@ -380,7 +380,10 @@ open class DataSourceManager(
                     loading = false,
                     isError = true,
                     errorHint = Res.string.server_connection_error,
-                    errorMessage = loginState.error.message.toString()
+                    // 网络类异常信息会带出完整请求地址与认证参数，弹层只展示业务异常的自定义提示
+                    errorMessage = loginState.error.message
+                        .takeIf { loginState.error is ServiceException }
+                        .orEmpty()
                 )
             }
 

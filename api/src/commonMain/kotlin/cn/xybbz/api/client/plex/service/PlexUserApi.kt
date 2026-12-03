@@ -10,6 +10,7 @@ import cn.xybbz.api.constants.ApiConstants
 import cn.xybbz.api.enums.plex.PlayState
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.retry
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -27,6 +28,8 @@ class PlexUserApi(private val httpClient: HttpClient) : BaseApi {
         loginRequest: PlexLoginRequest
     ): PlexLoginResponse {
         return httpClient.post(fullUrl) {
+            // 登录请求单独开启一次重试，抵御息屏恢复后首次握手被重置
+            retry { maxRetries = 1 }
             postBlock { setBody(loginRequest) }
         }.body()
     }
@@ -37,14 +40,20 @@ class PlexUserApi(private val httpClient: HttpClient) : BaseApi {
      * @return [String]
      */
     suspend fun postPingSystem(): PlexPingSystemResponse {
-        return httpClient.get("/").body()
+        return httpClient.get("/") {
+            // 登录链路中的连通性校验，允许一次异常重试
+            retry { maxRetries = 1 }
+        }.body()
     }
 
     /**
      * 获得服务端信息
      */
     suspend fun getSystemInfo(fullUrl: String): List<PlexSystemInfoResponse> {
-        return httpClient.get(fullUrl).body()
+        return httpClient.get(fullUrl) {
+            // Plex 资源发现属于登录链路，允许一次异常重试
+            retry { maxRetries = 1 }
+        }.body()
     }
 
 

@@ -8,6 +8,7 @@ import cn.xybbz.api.client.subsonic.data.SubsonicUserResponse
 import cn.xybbz.api.utils.toListMap
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.retry
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.http.parameters
@@ -23,7 +24,10 @@ class SubsonicUserApi(private val httpClient: HttpClient) : BaseApi {
      * 这里改用 GET，兼容 Subsonic/OpenSubsonic 的常见部署。
      */
     suspend fun postPingSystem(): SubsonicResponse<SubsonicDefaultResponse> {
-        return httpClient.get("/rest/ping").body()
+        return httpClient.get("/rest/ping") {
+            // 登录链路中的连通性校验，允许一次异常重试
+            retry { maxRetries = 1 }
+        }.body()
     }
 
     /**
@@ -31,6 +35,8 @@ class SubsonicUserApi(private val httpClient: HttpClient) : BaseApi {
      */
     suspend fun getUser(username: String): SubsonicResponse<SubsonicUserResponse> {
         return httpClient.get("/rest/getUser") {
+            // 登录链路中的用户信息请求，允许一次异常重试
+            retry { maxRetries = 1 }
             parametersXy {
                 append("username", username)
             }

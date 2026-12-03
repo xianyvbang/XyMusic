@@ -4,6 +4,7 @@ import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.api.events.ReLoginEvent
 import cn.xybbz.api.state.ClientLoginInfoState
 import cn.xybbz.common.enums.LoginType
+import cn.xybbz.config.network.NetWorkMonitor
 import cn.xybbz.localdata.data.connection.ConnectionConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import kotlin.time.Clock
@@ -41,6 +44,7 @@ import xymusic.composeapp.generated.resources.empty_info
 @OptIn(ExperimentalAtomicApi::class, ExperimentalCoroutinesApi::class)
 class SessionCoordinator(
     private val dataSourceManager: DataSourceManager,
+    private val netWorkMonitor: NetWorkMonitor,
 ) : KoinComponent {
     /** 当前应用会话状态。 */
     private val _state = MutableStateFlow<AppSessionState>(AppSessionState.NoConnection)
@@ -90,6 +94,8 @@ class SessionCoordinator(
     private var loginEventBusStarted = false
     /** 应用上次进入后台的时间戳。 */
     private var appInactiveAtMs: Long? = null
+    /** 进入后台时是否中断了进行中的登录，回到前台后需要补一次登录。 */
+    private var loginInterruptedInBackground = false
 
     /** 在应用启动时开始一次连接恢复流程。 */
     fun start(scope: CoroutineScope) {
@@ -105,6 +111,51 @@ class SessionCoordinator(
 
     /** 重新登录当前连接，供首页重试按钮使用。 */
     fun retry() {
+        launchLogin(waitForNetwork = false)
+    }
+
+    /**
+     * 记录应用进入后台的时间；如果登录正在进行则中断请求。
+     * 后台期间网络会被系统挂起，请求解冻后会被按实际耗时判定为超时，
+     * 因此这里主动取消，等回到前台且网络恢复后再重新登录。
+     */
+    fun markAppInactive() {
+        appInactiveAtMs = Clock.System.now().toEpochMilliseconds()
+        val currentState = state.value
+        if (currentState !is AppSessionState.LoggingIn) {
+            return
+        }
+        sessionJob?.cancel()
+        loginInterruptedInBackground = true
+        // 回到“仅本地就绪”状态，页面继续展示缓存，不显示登录失败
+        _state.value = AppSessionState.OfflineReady(currentState.connection)
+    }
+
+    /**
+     * 应用从后台恢复时重新登录。
+     * 后台期间中断过登录，或后台时间较长时都会触发，并先等待网络恢复再发起请求。
+     */
+    fun requestReloginOnAppActive() {
+        val loginInterrupted = loginInterruptedInBackground
+        loginInterruptedInBackground = false
+
+        val inactiveAt = appInactiveAtMs
+        appInactiveAtMs = null
+        val inactiveTooLong = inactiveAt != null &&
+            Clock.System.now().toEpochMilliseconds() - inactiveAt >= ACTIVE_RELOGIN_INTERVAL_MS
+
+        // 上次登录如果是网络类失败，回到前台时也直接重试，避免停留在错误状态
+        if (!loginInterrupted && !inactiveTooLong && !isTransientLoginFailure()) {
+            return
+        }
+        launchLogin(waitForNetwork = true)
+    }
+
+    /**
+     * 启动一次登录任务。
+     * @param [waitForNetwork] 为 true 时先等待网络可用，避免刚从息屏恢复时立即请求失败
+     */
+    private fun launchLogin(waitForNetwork: Boolean) {
         val scope = appScope ?: return
         sessionJob?.cancel()
         sessionJob = scope.launch {
@@ -114,21 +165,33 @@ class SessionCoordinator(
                 _state.value = AppSessionState.NoConnection
                 return@launch
             }
+            if (waitForNetwork) {
+                waitForNetworkAvailable()
+            }
             sessionMutex.withLock { login(connection) }
         }
     }
 
-    /** 记录应用进入后台的时间，用于恢复前台时判断是否需要重登录。 */
-    fun markAppInactive() {
-        appInactiveAtMs = Clock.System.now().toEpochMilliseconds()
+    /** 判断上次登录失败是否属于网络类失败，这类失败回到前台后可以直接重新登录。 */
+    private fun isTransientLoginFailure(): Boolean {
+        val failedState = state.value as? AppSessionState.LoginFailed ?: return false
+        return when (failedState.loginState) {
+            is ClientLoginInfoState.ConnectError,
+            is ClientLoginInfoState.ServiceTimeOutState -> true
+
+            else -> false
+        }
     }
 
-    /** 应用从后台恢复较久时，通过当前会话统一重登录。 */
-    fun requestReloginOnAppActive() {
-        val inactiveAt = appInactiveAtMs ?: return
-        appInactiveAtMs = null
-        if (Clock.System.now().toEpochMilliseconds() - inactiveAt >= ACTIVE_RELOGIN_INTERVAL_MS) {
-            retry()
+    /**
+     * 等待网络恢复，最多等待固定时长；超时后仍尝试登录，由登录失败提示兜底。
+     */
+    private suspend fun waitForNetworkAvailable() {
+        if (netWorkMonitor.isOnline.value) {
+            return
+        }
+        withTimeoutOrNull(NETWORK_READY_TIMEOUT_MS) {
+            netWorkMonitor.isOnline.first { it }
         }
     }
 
@@ -262,5 +325,8 @@ class SessionCoordinator(
     private companion object {
         /** 应用在后台超过该时长后，恢复时重新验证连接。 */
         const val ACTIVE_RELOGIN_INTERVAL_MS = 5L * 60L * 1000L
+
+        /** 回到前台后等待网络恢复的最长时间，超时后仍尝试登录。 */
+        const val NETWORK_READY_TIMEOUT_MS = 5_000L
     }
 }

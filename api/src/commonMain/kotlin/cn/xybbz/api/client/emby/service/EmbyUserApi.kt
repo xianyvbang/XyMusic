@@ -7,6 +7,7 @@ import cn.xybbz.api.client.jellyfin.data.PlaybackStartInfo
 import cn.xybbz.api.client.jellyfin.data.SystemInfoResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.retry
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -20,6 +21,8 @@ class EmbyUserApi(private val httpClient: HttpClient) : BaseApi {
      */
     suspend fun authenticateByName(loginRequest: LoginRequest): AuthenticateResponse {
         return httpClient.post("/emby/Users/AuthenticateByName") {
+            // 登录请求单独开启一次重试，抵御息屏恢复后首次握手被重置
+            retry { maxRetries = 1 }
             postBlock { setBody(loginRequest) }
         }.body()
     }
@@ -31,6 +34,8 @@ class EmbyUserApi(private val httpClient: HttpClient) : BaseApi {
      */
     suspend fun postPingSystem(): String {
         return httpClient.post("/emby/System/Ping") {
+            // 登录链路中的连通性校验，允许一次异常重试
+            retry { maxRetries = 1 }
         }.body()
     }
 
@@ -38,7 +43,10 @@ class EmbyUserApi(private val httpClient: HttpClient) : BaseApi {
      * 获得服务端信息
      */
     suspend fun getSystemInfo(): SystemInfoResponse {
-        return httpClient.get("/emby/System/Info").body()
+        return httpClient.get("/emby/System/Info") {
+            // 登录链路中的服务端信息请求，允许一次异常重试
+            retry { maxRetries = 1 }
+        }.body()
     }
 
     /**

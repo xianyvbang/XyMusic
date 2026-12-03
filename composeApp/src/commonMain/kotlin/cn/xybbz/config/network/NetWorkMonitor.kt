@@ -26,9 +26,16 @@ abstract class NetWorkMonitor {
 
     private val listeners = mutableListOf<OnNetworkChangeListener>()
     private val _isUnmeteredWifi = MutableStateFlow(false)
+    private val _isOnline = MutableStateFlow(false)
     private var started = false
 
     val isUnmeteredWifi: StateFlow<Boolean> = _isUnmeteredWifi.asStateFlow()
+
+    /**
+     * 设备当前是否有可用网络（Wi-Fi 或移动数据）。
+     * 应用回到前台时用它判断能否立即发起登录，避免网络尚未恢复就请求导致失败。
+     */
+    val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
     fun addListener(listener: OnNetworkChangeListener) {
         listeners.add(listener)
@@ -66,7 +73,14 @@ abstract class NetWorkMonitor {
 
     protected abstract fun onStop()
 
+    /**
+     * 同时发布在线状态与 Wi-Fi 状态。
+     * @param [isOnline] 当前是否存在可用网络
+     * @param [isUnmeteredWifi] 当前是否为非计费 Wi-Fi
+     * @param [force] 是否强制通知监听者
+     */
     protected fun publishNetworkState(
+        isOnline: Boolean,
         isUnmeteredWifi: Boolean,
         force: Boolean = false
     ) {
@@ -74,6 +88,7 @@ abstract class NetWorkMonitor {
             return
         }
 
+        _isOnline.value = isOnline
         val changed = force || _isUnmeteredWifi.value != isUnmeteredWifi
         _isUnmeteredWifi.value = isUnmeteredWifi
         if (!changed) {

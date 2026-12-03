@@ -22,7 +22,7 @@ class AndroidNetWorkMonitor(
             network: Network,
             networkCapabilities: NetworkCapabilities
         ) {
-            publishNetworkState(resolveState(networkCapabilities))
+            publishState(networkCapabilities)
         }
 
         override fun onLost(network: Network) {
@@ -30,7 +30,7 @@ class AndroidNetWorkMonitor(
         }
 
         override fun onUnavailable() {
-            publishNetworkState(false)
+            publishState(null)
         }
     }
 
@@ -47,22 +47,31 @@ class AndroidNetWorkMonitor(
     }
 
     private fun publishCurrentState(force: Boolean = false) {
-        val activeNetwork = connectivityManager.activeNetwork
-        val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork)
-        publishNetworkState(resolveState(capabilities), force = force)
+        publishState(
+            capabilities = connectivityManager.getNetworkCapabilities(
+                connectivityManager.activeNetwork
+            ),
+            force = force
+        )
     }
 
-    private fun resolveState(capabilities: NetworkCapabilities?): Boolean {
-        if (capabilities == null) {
-            return false
-        }
-
-        val hasInternet =
+    /**
+     * 根据当前网络能力同时发布在线状态和非计费 Wi-Fi 状态。
+     * @param [capabilities] 当前网络能力，为空表示无网络
+     * @param [force] 是否强制通知监听者
+     */
+    private fun publishState(capabilities: NetworkCapabilities?, force: Boolean = false) {
+        val hasInternet = capabilities != null &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        val isUnmetered =
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        val isUnmeteredWifi = capabilities != null &&
+            hasInternet &&
             capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
 
-        return hasInternet && isUnmetered
+        publishNetworkState(
+            isOnline = hasInternet,
+            isUnmeteredWifi = isUnmeteredWifi,
+            force = force
+        )
     }
 }

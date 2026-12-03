@@ -85,6 +85,7 @@ import cn.xybbz.page.parent.GenresRemoteMediator
 import cn.xybbz.page.parent.MusicRemoteMediator
 import cn.xybbz.platform.ContextWrapper
 import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
@@ -103,6 +104,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.IOException
 import org.jetbrains.compose.resources.getString
 import org.koin.core.component.get
 import xymusic.composeapp.generated.resources.Res
@@ -333,6 +335,12 @@ abstract class IDataSourceParentServer(
                     emit(ClientLoginInfoState.ServiceTimeOutState)
                 }
 
+                // Ktor 的请求总超时异常（HttpTimeout 插件抛出），与 SocketTimeoutException 不是同一类型，
+                // 不单独映射会落到通用 ErrorState，把原始异常文本暴露给用户
+                is HttpRequestTimeoutException -> {
+                    emit(ClientLoginInfoState.ServiceTimeOutState)
+                }
+
                 is ConnectionException -> {
                     emit(ClientLoginInfoState.ConnectError)
                 }
@@ -343,6 +351,16 @@ abstract class IDataSourceParentServer(
 
                 is CredentialStoreException -> {
                     emit(ClientLoginInfoState.CredentialStoreUnavailableState(it.message.orEmpty()))
+                }
+
+                // 业务异常需要保留服务端提示，不能按网络异常处理
+                is ServiceException -> {
+                    emit(ClientLoginInfoState.ErrorState(it))
+                }
+
+                // 连接被重置、DNS 解析失败、TLS 握手中断等传输层异常统一归为连接错误
+                is IOException -> {
+                    emit(ClientLoginInfoState.ConnectError)
                 }
 
                 else -> {
@@ -475,12 +493,27 @@ abstract class IDataSourceParentServer(
                     emit(ClientLoginInfoState.ServiceTimeOutState)
                 }
 
+                // 自动登录同样需要把请求总超时归为超时状态，避免展示原始异常文本
+                is HttpRequestTimeoutException -> {
+                    emit(ClientLoginInfoState.ServiceTimeOutState)
+                }
+
                 is UnauthorizedException -> {
                     emit(ClientLoginInfoState.UnauthorizedErrorState(it.toLoginErrorDetail()))
                 }
 
                 is CredentialStoreException -> {
                     emit(ClientLoginInfoState.CredentialStoreUnavailableState(it.message.orEmpty()))
+                }
+
+                // 业务异常需要保留服务端提示，不能按网络异常处理
+                is ServiceException -> {
+                    emit(ClientLoginInfoState.ErrorState(it))
+                }
+
+                // 连接被重置、DNS 解析失败、TLS 握手中断等传输层异常统一归为连接错误
+                is IOException -> {
+                    emit(ClientLoginInfoState.ConnectError)
                 }
 
                 else -> {
