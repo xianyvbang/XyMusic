@@ -143,6 +143,8 @@ fun JvmSelectLibraryScreen(
     val pageTitle = stringResource(Res.string.music_library)
     val allLibraryName = stringResource(Res.string.all_media_libraries)
     val libraryList = selectLibraryViewModel.libraryList
+    // 媒体库列表首轮本地读取是否完成，未完成时不渲染空态，避免进入页面时闪一下。
+    val libraryListLoaded = selectLibraryViewModel.isLibraryListLoaded
     val selectedLibraryIds = selectLibraryViewModel.libraryIds
     val dataSourceType = dataSourceManager.dataSourceType
     val dataSourceLabel = dataSourceType?.title
@@ -211,6 +213,7 @@ fun JvmSelectLibraryScreen(
                     selectedLibraryIds = selectedLibraryIds,
                     allLibraryName = allLibraryName,
                     multiSelection = multiSelection,
+                    loaded = libraryListLoaded,
                     onLibraryClick = { library ->
                         selectLibraryViewModel.updateLibraryId(library.id)
                     },
@@ -344,6 +347,7 @@ private fun JvmSelectLibraryPickerHeader(
  * @param selectedLibraryIds 当前选中媒体库 ID 集合。
  * @param allLibraryName 全部媒体库本地化名称。
  * @param multiSelection 当前数据源是否支持多选。
+ * @param loaded 媒体库列表首轮本地读取是否完成。
  * @param onLibraryClick 点击媒体库回调。
  */
 @Composable
@@ -352,10 +356,14 @@ private fun JvmSelectLibraryList(
     selectedLibraryIds: Set<String>,
     allLibraryName: String,
     multiSelection: Boolean,
+    loaded: Boolean,
     onLibraryClick: (XyLibrary) -> Unit,
 ) {
     if (libraries.isEmpty()) {
-        JvmSelectLibraryEmptyState()
+        // 首次读取未完成时不渲染空态占位，避免页面先闪出空状态再被列表替换。
+        if (loaded) {
+            JvmSelectLibraryEmptyState()
+        }
         return
     }
 

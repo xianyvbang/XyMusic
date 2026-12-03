@@ -62,6 +62,15 @@ class SelectLibraryViewModel(
     //媒体库
     val libraryList = mutableStateListOf<XyLibrary>()
 
+    /**
+     * 媒体库列表是否已完成首次本地读取。
+     *
+     * 首次进入页面时列表还是空的，页面据此跳过空状态占位，
+     * 避免空态占位框一闪而过再被真实列表替换。
+     */
+    var isLibraryListLoaded by mutableStateOf(false)
+        private set
+
 
     //当前媒体库id
     val libraryIds = mutableStateSetOf<String>().apply {
@@ -93,9 +102,10 @@ class SelectLibraryViewModel(
                 applyLibraryIds(savedLibraryIds)
             }
             val libraryData = db.libraryDao.selectListByDataSourceType()
-            libraryList.clear()
+            // 先在局部构建完整列表，避免清空后逐条添加时出现空列表中间帧。
+            val nextLibraries = mutableListOf<XyLibrary>()
             if (dataSourceManager.dataSourceType?.ifAllMediaLibrary == true) {
-                libraryList.add(
+                nextLibraries.add(
                     XyLibrary(
                         id = allLibraryId,
                         name = getString(Res.string.all_media_libraries),
@@ -104,10 +114,12 @@ class SelectLibraryViewModel(
                     )
                 )
             }
+            nextLibraries.addAll(libraryData)
 
-            if (libraryData.isNotEmpty()) {
-                libraryList.addAll(libraryData)
-            }
+            libraryList.clear()
+            libraryList.addAll(nextLibraries)
+            // 本地读取完成后置位，页面据此在空态与列表之间切换展示。
+            isLibraryListLoaded = true
         }
     }
 
