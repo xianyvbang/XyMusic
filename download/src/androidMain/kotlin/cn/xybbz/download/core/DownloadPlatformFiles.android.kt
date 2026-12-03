@@ -27,9 +27,10 @@ internal actual fun createPlatformTempDownloadFilePath(
     contextWrapper: ContextWrapper,
     downloadDirectory: String,
 ): String {
-    // 临时文件与实际下载目录保持一致，避免跨盘移动和独立临时目录。
-    val directory = downloadDirectory.takeIf { it.isNotBlank() }?.let(::File)
-        ?: File(platformDefaultDownloadDirectoryPath(contextWrapper))
+    // Android 10+ 的分区存储不允许应用直接用 File 写公共 Downloads 目录，
+    // 临时文件统一放到应用私有外部目录，下载完成后再通过 MediaStore 复制到公开下载目录。
+    val directory = contextWrapper.context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+        ?: contextWrapper.context.filesDir
     // 父目录创建统一走 FileKit，平台层只负责 Android 临时文件命名。
     ensureDirectoryWithFileKit(directory.absolutePath)
     return File.createTempFile("download_", ".tmp", directory).absolutePath

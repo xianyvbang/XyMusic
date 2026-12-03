@@ -25,6 +25,9 @@ import kotlin.time.Clock
 class HttpClientDownloadCore : IDownloadCore {
     companion object {
         private const val UPDATE_PROGRESS_INTERVAL = 1000L
+
+        // 下载是长连接流式传输，普通接口的 10 秒读超时对弱网大文件过于苛刻，单独放宽。
+        private const val DOWNLOAD_SOCKET_TIMEOUT_MILLIS = 60_000L
     }
 
     override suspend fun download(
@@ -44,6 +47,7 @@ class HttpClientDownloadCore : IDownloadCore {
             // 下载是长时间流式传输，不能受普通接口 requestTimeout 总耗时限制影响。
             timeout {
                 requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                socketTimeoutMillis = DOWNLOAD_SOCKET_TIMEOUT_MILLIS
             }
             header("Range", "bytes=${downloadedBytes}-")
         }

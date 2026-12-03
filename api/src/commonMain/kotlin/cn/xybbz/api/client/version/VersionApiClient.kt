@@ -43,6 +43,10 @@ class VersionApiClient : ApiFactory, DownloadFactory {
 
     override fun createHttpClient(baseUrl: String, ifTmp: Boolean) {
         val newHttpClient = provideClient().config {
+            // GitHub 接口在限流或出错时会返回 {"message":...} 的错误 JSON，
+            // 关闭该开关会把错误体直接当成业务数据反序列化并抛出难以理解的 JsonConvertException，
+            // 因此开启后统一由 Ktor 抛出带状态码与响应体的请求异常。
+            expectSuccess = true
             install(DefaultRequest) {
                 url("${ApiConstants.HTTPS}api.github.com/")
             }

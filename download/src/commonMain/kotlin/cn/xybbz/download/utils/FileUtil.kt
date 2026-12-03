@@ -34,19 +34,24 @@ object FileUtil {
     ): String = withContext(Dispatchers.IO) {
         reservationMutex.withLock {
             val targetDirectory = PlatformFile(directory)
-            targetDirectory.createDirectories()
-
             val sanitizedName = normalizeReservedFileName(fileName)
+            // 公共下载目录在 Android 10+ 受分区存储保护，可能无法直接创建目录或占位文件。
+            // 这种情况仍返回文件名继续下载，重名冲突交给最终写入阶段（MediaStore）处理。
+            val directoryReady = runCatching { targetDirectory.createDirectories() }.isSuccess
+            if (!directoryReady) {
+                return@withLock sanitizedName
+            }
             val baseName = sanitizedName.substringBeforeLast('.', sanitizedName)
             val extension = sanitizedName.substringAfterLast('.', "")
 
             suspend fun reserve(candidate: String): String? {
                 // FileKit 暂无原子 createNewFile API，这里在外层互斥保护下用 sink 创建占位文件。
                 val file = PlatformFile(targetDirectory, candidate)
-                if (file.exists()) {
+                if (runCatching { file.exists() }.getOrDefault(false)) {
                     return null
                 }
-                file.writeEmptyFile()
+                // 占位文件创建失败时同样不阻断下载，由最终写入阶段处理同名冲突。
+                runCatching { file.writeEmptyFile() }
                 return candidate
             }
 

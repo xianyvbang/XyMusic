@@ -70,7 +70,7 @@ internal object DownloadPlatformFiles {
 // 默认下载目录依赖平台上下文，只返回路径，目录创建由 commonMain 统一交给 FileKit。
 internal expect fun platformDefaultDownloadDirectoryPath(contextWrapper: ContextWrapper): String
 
-// 临时文件创建需要平台生成唯一文件名；临时文件直接落在实际下载目录，父目录创建统一通过 FileKit 处理。
+// 临时文件创建需要平台生成唯一文件名；Android 因分区存储落在应用私有目录，其它平台直接落在实际下载目录。
 internal expect fun createPlatformTempDownloadFilePath(
     contextWrapper: ContextWrapper,
     downloadDirectory: String,

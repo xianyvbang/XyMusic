@@ -103,6 +103,13 @@ fun AppUpdateDialogContent(aboutViewModel: AboutViewModel) {
                     text = stringResource(Res.string.download_failed),
                     color = MaterialTheme.colorScheme.error,
                 )
+                // 补充展示下载核心返回的具体失败原因，便于区分网络超时、存储权限和磁盘空间问题。
+                downloadInfo.error?.takeIf { it.isNotBlank() }?.let { reason ->
+                    XyTextSubSmall(
+                        text = reason,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             } else if (downloadInfo.status == DownloadStatus.COMPLETED) {
                 XyTextSubSmall(text = stringResource(Res.string.download_completed))
             }
