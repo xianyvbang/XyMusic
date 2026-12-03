@@ -139,7 +139,8 @@ data class CacheMigrationProgress(
 abstract class DownloadCacheCommonController : IoScoped(), KoinComponent {
 
 
-    val settingsManager = get<SettingsManager>()
+    // 设置管理器改为延迟解析：构造缓存控制器时不再强依赖 Koin 容器，便于单测直接创建子类
+    val settingsManager: SettingsManager by lazy { get<SettingsManager>() }
 
     /**
      * 所有缓存大小

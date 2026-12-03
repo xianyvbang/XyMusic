@@ -1,6 +1,7 @@
 package cn.xybbz.di
 
 import cn.xybbz.config.music.AudioFadeController
+import cn.xybbz.config.music.DownloadCacheCommonController
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.music.MusicController
 import cn.xybbz.platform.ContextWrapper
@@ -17,7 +18,9 @@ actual class MusicControllerModule {
         return MusicController(
             wrapper.context,
             KoinPlatform.getKoin()
-                .get<AudioFadeController>() as cn.xybbz.music.AudioFadeAndroidController
+                .get<AudioFadeController>() as cn.xybbz.music.AudioFadeAndroidController,
+            // 下载缓存控制器从 Koin 容器解析后注入播放器控制器
+            KoinPlatform.getKoin().get<DownloadCacheCommonController>()
         )
     }
 

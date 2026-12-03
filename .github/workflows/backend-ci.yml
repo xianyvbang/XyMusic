@@ -1,9 +1,12 @@
-# KMP 单元测试工作流：仅在推送 tag（正式发布）和手动触发时验证核心 JVM 与 Android 本地单测。
+# KMP 单元测试工作流：在 PR、主分支推送、tag 发布和手动触发时验证核心 JVM 与 Android 本地单测。
 name: KMP 单元测试
 
 on:
-  # 普通分支提交和 PR 不再触发，避免每次提交都跑单测。
+  # PR 与主分支提交都执行单测，避免测试写完却从未被执行。
+  pull_request:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   # 保留手动触发，便于需要时单独执行一次单测。
@@ -38,7 +41,7 @@ jobs:
         shell: bash
         run: chmod +x ./gradlew
 
-      # 项目根任务聚合 api、composeApp、download 等核心业务模块的 JVM 单测。
+      # 项目根任务聚合 api、composeApp、download、localdata 等业务模块的 JVM 单测。
       - name: 运行核心 JVM 单元测试
         shell: bash
         run: ./gradlew --no-daemon xyCoreJvmTest --stacktrace
@@ -47,6 +50,11 @@ jobs:
       - name: 生成核心 JVM 覆盖率报告
         shell: bash
         run: ./gradlew --no-daemon xyCoreJvmCoverageReport --stacktrace
+
+      # 覆盖率低于基线时直接失败，防止覆盖率在无感知的情况下持续下滑。
+      - name: 校验核心 JVM 覆盖率门禁
+        shell: bash
+        run: ./gradlew --no-daemon xyCoreJvmCoverageVerify --stacktrace
 
       # 即使测试失败也上传报告，便于在 Actions 页面定位失败用例。
       - name: 上传 JVM 测试报告

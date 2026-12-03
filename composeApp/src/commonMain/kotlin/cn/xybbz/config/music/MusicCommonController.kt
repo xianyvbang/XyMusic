@@ -14,12 +14,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
-abstract class MusicCommonController : IoScoped(), KoinComponent {
-
+/**
+ * 播放控制器公共基类。
+ *
+ * 下载缓存控制器通过构造参数注入，业务基类不再直接依赖 Koin 容器，
+ * 便于在单元测试中替换为假实现。
+ */
+abstract class MusicCommonController(
     // 下载缓存控制器
-    val downloadCacheController: DownloadCacheCommonController = get()
+    val downloadCacheController: DownloadCacheCommonController
+) : IoScoped(), KoinComponent {
 
     // 原始歌曲列表的唯一响应式来源
     private val _originMusicListFlow = MutableStateFlow<List<XyPlayMusic>>(emptyList())

@@ -46,6 +46,7 @@ import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.config.image.CoverImageResolver
+import cn.xybbz.config.music.DownloadCacheCommonController
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.PlayerEvent
 import cn.xybbz.download.utils.playableDownloadFilePath
@@ -64,8 +65,10 @@ import org.koin.core.component.get
 @OptIn(UnstableApi::class)
 class MusicController(
     private val application: Context,
-    private val fadeController: AudioFadeAndroidController
-) : MusicCommonController() {
+    private val fadeController: AudioFadeAndroidController,
+    // 下载缓存控制器由 DI 层注入，避免基类直接访问 Koin 容器
+    downloadCacheController: DownloadCacheCommonController
+) : MusicCommonController(downloadCacheController) {
 
     private val coverImageResolver: CoverImageResolver = get()
 

@@ -3,6 +3,7 @@ package cn.xybbz.music
 import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.platform.utils.Log
+import cn.xybbz.config.music.DownloadCacheCommonController
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.PlayerEvent
 import cn.xybbz.download.utils.playableDownloadFilePath
@@ -28,7 +29,10 @@ import java.nio.file.Paths
 import java.util.Base64
 import uk.co.caprica.vlcj.media.MediaEventAdapter as VlcMediaEventAdapter
 
-class JvmMusicController : MusicCommonController() {
+class JvmMusicController(
+    // 下载缓存控制器由 DI 层注入，避免基类直接访问 Koin 容器
+    downloadCacheController: DownloadCacheCommonController
+) : MusicCommonController(downloadCacheController) {
 
     private var mediaPlayerFactory: MediaPlayerFactory? = null
     private var mediaPlayer: MediaPlayer? = null
