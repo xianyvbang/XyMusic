@@ -44,7 +44,7 @@ class JvmMusicController(
     private var playWhenReady = false
 
     private val nativeLogListener = LogEventListener { level, module, file, line, name, header, id, message ->
-        if (level == LogLevel.ERROR || level == LogLevel.WARNING) {
+        if ((level == LogLevel.ERROR || level == LogLevel.WARNING) && !isExpectedTrimmedRuntimeLog(message)) {
             Log.e(
                 "vlc-native",
                 formatNativeLogMessage(
@@ -59,6 +59,20 @@ class JvmMusicController(
                 )
             )
         }
+    }
+
+    /**
+     * 裁剪版 VLC 运行时缺少部分可选插件时，启动阶段会打印“配置项不存在”或“没有可用视频输出”的预期日志。
+     * 这里只过滤这两类裁剪噪音，其他 VLC 错误继续输出，避免掩盖真实播放问题。
+     */
+    private fun isExpectedTrimmedRuntimeLog(message: String?): Boolean {
+        val text = message?.trim().orEmpty()
+        if (text.isEmpty()) {
+            return false
+        }
+        val missingOption = text.startsWith("option ", ignoreCase = true) &&
+            text.endsWith(" does not exist", ignoreCase = true)
+        return missingOption || text.contains("no suitable vout module", ignoreCase = true)
     }
 
     private val playerListener = object : MediaPlayerEventAdapter() {
@@ -1005,7 +1019,9 @@ class JvmMusicController(
         private val VLC_FACTORY_ARGUMENTS = arrayOf(
             "--intf=dummy",
             "--ignore-config",
-            "--no-media-library"
+            "--no-media-library",
+            // 桌面端只播放音频，显式关闭视频输出，避免触发已裁剪的 vout 链路。
+            "--no-video"
         )
 
         /**

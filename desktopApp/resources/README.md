@@ -17,6 +17,10 @@ Expected runtime contents:
 `control` 与 `video_output` 只保留 `libdummy_plugin.dll`、`libvdummy_plugin.dll` 两个占位插件，
 保证 `--intf=dummy` 和无视频输出场景仍能正常初始化。
 
+`libvmem_plugin.dll` 已移除。vlcj 初始化视频回调时会查询 `vmem-*` 配置项，缺失时会产生
+`option vmem-chroma/width/height/pitch does not exist` 报错；这属于裁剪运行时的预期噪音，
+已由 `JvmMusicController` 的原生日志过滤统一屏蔽，不影响音频播放。
+
 升级 VLC 运行时不要直接整体覆盖为完整目录，否则会重新带回约 45 MB 未使用插件；
 如后续确需视频、字幕或串流能力，再按需恢复对应目录。
 
