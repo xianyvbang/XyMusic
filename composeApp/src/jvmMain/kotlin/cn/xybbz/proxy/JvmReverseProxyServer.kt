@@ -56,6 +56,7 @@ import io.ktor.utils.io.copyTo
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.koin.core.component.KoinComponent
@@ -68,12 +69,15 @@ import java.util.Base64
 
 /**
  * JVM 端本地反向代理服务。
- * 该服务固定监听 127.0.0.1:19180，并将应用内携带访问令牌的请求按原始方法、头信息与请求体转发到目标地址。
+ * 该服务监听 127.0.0.1 上由操作系统动态分配的空闲端口，并将应用内携带访问令牌的请求按原始方法、头信息与请求体转发到目标地址。
  */
 object JvmReverseProxyServer : KoinComponent {
 
     private const val PROXY_HOST = "127.0.0.1"
-    private const val PROXY_PORT = 19180
+    /**
+     * 端口传 0 时由操作系统分配空闲端口，避免固定端口被其他进程占用导致服务无法启动。
+     */
+    private const val PROXY_DYNAMIC_PORT = 0
     private const val ACCESS_TOKEN_PARAMETER = "xy_proxy_token"
     private const val ACCESS_TOKEN_BYTES = 32
     /**
@@ -127,6 +131,13 @@ object JvmReverseProxyServer : KoinComponent {
     private var proxyEngine: EmbeddedServer<*, *>? = null
 
     /**
+     * 代理实际监听的端口。
+     * 启动成功后回写为操作系统分配的真实端口；值为 0 表示服务尚未启动。
+     */
+    @Volatile
+    private var proxyPort: Int = 0
+
+    /**
      * 启动本地反向代理服务。
      * 若服务已经启动，则直接复用现有实例，避免重复占用端口。
      */
@@ -137,7 +148,7 @@ object JvmReverseProxyServer : KoinComponent {
         }
 
         try {
-            proxyEngine = embeddedServer(
+            val server = embeddedServer(
                 Netty,
                 environment = applicationEnvironment(),
                 configure = {
@@ -147,7 +158,7 @@ object JvmReverseProxyServer : KoinComponent {
                     runningLimit = proxyRunningRequestLimit
                     connector {
                         host = PROXY_HOST
-                        port = PROXY_PORT
+                        port = PROXY_DYNAMIC_PORT
                     }
                 },
                 module = {
@@ -157,8 +168,22 @@ object JvmReverseProxyServer : KoinComponent {
                     installHlsPlaybackRoutes()
                 }
             ).start(wait = false)
+
+            // 端口 0 由操作系统分配，启动完成后读取真实监听端口并回写，后续代理地址都基于该端口拼接。
+            val resolvedPort = runBlocking {
+                server.engine.resolvedConnectors().firstOrNull()?.port
+            }
+            if (resolvedPort == null || resolvedPort <= 0) {
+                // 端口解析失败时立即关闭已启动的引擎，避免留下不可用的监听服务。
+                server.stop(gracePeriodMillis = 0, timeoutMillis = 500)
+                logger.error { "本地反向代理服务启动后未能解析监听端口" }
+                return
+            }
+
+            proxyEngine = server
+            proxyPort = resolvedPort
             logger.info {
-                "本地反向代理服务已启动：${ApiConstants.HTTP}$PROXY_HOST:$PROXY_PORT/proxy，" +
+                "本地反向代理服务已启动：${ApiConstants.HTTP}$PROXY_HOST:$proxyPort/proxy，" +
                         "worker=$proxyWorkerThreadCount，call=$proxyCallThreadCount，" +
                         "runningLimit=$proxyRunningRequestLimit"
             }
@@ -173,8 +198,12 @@ object JvmReverseProxyServer : KoinComponent {
      */
     @Synchronized
     fun stop() {
-        proxyEngine?.stop(gracePeriodMillis = 1_000, timeoutMillis = 3_000)
+        // 退出应用时不需要长时间等待在途请求：短暂宽限期后立即中止，
+        // 避免关闭窗口被 Netty 线程池回收拖慢。
+        proxyEngine?.stop(gracePeriodMillis = 200, timeoutMillis = 1_500)
         proxyEngine = null
+        // 端口随服务一起释放，下次启动会重新分配新的空闲端口。
+        proxyPort = 0
     }
 
     /**
@@ -718,8 +747,22 @@ object JvmReverseProxyServer : KoinComponent {
     }
 
     private fun localProxyUrl(pathAndQuery: String): String {
+        val port = ensureProxyPort()
         val separator = if ('?' in pathAndQuery) "&" else "?"
-        return "${ApiConstants.HTTP}$PROXY_HOST:$PROXY_PORT$pathAndQuery$separator$ACCESS_TOKEN_PARAMETER=$accessToken"
+        return "${ApiConstants.HTTP}$PROXY_HOST:$port$pathAndQuery$separator$ACCESS_TOKEN_PARAMETER=$accessToken"
+    }
+
+    /**
+     * 获取代理实际监听的端口。
+     * 服务尚未启动时先启动服务，保证返回的地址端口一定是可用的。
+     */
+    private fun ensureProxyPort(): Int {
+        val currentPort = proxyPort
+        if (currentPort > 0) {
+            return currentPort
+        }
+        start()
+        return proxyPort
     }
 
     internal fun isValidAccessToken(token: String?): Boolean {
@@ -750,9 +793,12 @@ object JvmReverseProxyServer : KoinComponent {
                 normalizedHost == "127.0.0.1" ||
                 normalizedHost == "::1"
         val targetPort = if (targetUrl.port > 0) targetUrl.port else targetUrl.protocol.defaultPort
+        // 端口未分配时说明代理服务尚未启动，此时不存在指向当前代理入口的递归风险。
+        val currentProxyPort = proxyPort
 
-        return isLocalHost &&
-                targetPort == PROXY_PORT &&
+        return currentProxyPort > 0 &&
+                isLocalHost &&
+                targetPort == currentProxyPort &&
                 targetUrl.encodedPath in setOf("/proxy", "/cache-play", "/hls-play")
     }
 

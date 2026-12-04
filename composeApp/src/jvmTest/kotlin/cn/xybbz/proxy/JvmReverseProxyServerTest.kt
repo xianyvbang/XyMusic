@@ -17,8 +17,14 @@ class JvmReverseProxyServerTest {
     fun wrappedProxyUrlUsesLoopbackHostAndAccessToken() {
         val proxyUrl = JvmReverseProxyServer.wrapTargetUrl("${ApiConstants.HTTPS}example.test/song.mp3")
         val accessToken = extractAccessToken(proxyUrl)
+        // 端口由操作系统动态分配，这里只校验回环地址、动态端口和代理路径。
+        val port = proxyUrl
+            .removePrefix("${ApiConstants.HTTP}127.0.0.1:")
+            .substringBefore('/')
+            .toIntOrNull()
 
-        assertTrue(proxyUrl.startsWith("${ApiConstants.HTTP}127.0.0.1:19180/proxy?"))
+        assertTrue(port != null && port > 0)
+        assertTrue(proxyUrl.contains("/proxy?"))
         assertTrue(accessToken.isNotBlank())
         assertTrue(JvmReverseProxyServer.isValidAccessToken(accessToken))
     }
