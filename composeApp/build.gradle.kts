@@ -133,6 +133,8 @@ kotlin {
             implementation(libs.jna.platform)
             // JVM 本地音频标签读取，用于桌面端解析内嵌歌词。
             implementation(libs.jvm.jaudiotagger)
+            // 桌面端窗口状态（位置/尺寸/最大化）使用 DataStore Preferences 持久化。
+            implementation(libs.androidx.datastore.preferences)
             //拼音相关
             implementation(libs.tinypinyin)
         }

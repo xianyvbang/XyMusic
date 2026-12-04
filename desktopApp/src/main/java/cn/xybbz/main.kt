@@ -9,17 +9,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import cn.xybbz.config.setting.JvmAutoStartManager
+import cn.xybbz.config.window.JvmWindowStateStore
+import cn.xybbz.config.window.SavedWindowState
 import cn.xybbz.common.enums.PlayStateEnum
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.di.initKoin
 import cn.xybbz.proxy.JvmReverseProxyServer
+import cn.xybbz.ui.windows.DesktopWindowChromeController
 import cn.xybbz.ui.windows.DesktopWindowDecorators
 import cn.xybbz.ui.windows.DesktopWindowFrameState
 import cn.xybbz.ui.windows.DesktopWindowTitleBarHitTestOwner
@@ -31,14 +39,20 @@ import cn.xybbz.ui.windows.rememberWindowsWindowChromeController
 import cn.xybbz.ui.xy.LocalModalSideSheetContent
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.EventQueue
+import java.awt.GraphicsEnvironment
+import java.awt.Rectangle
 import java.awt.TrayIcon
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
 import javax.swing.JFrame
+import kotlin.math.roundToInt
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.app_name
 import xymusic.composeapp.generated.resources.logo_new
@@ -58,11 +72,18 @@ fun main() {
     // 托盘菜单需要直接控制播放，这里拿到全局播放控制器。
     val musicController = koinApplication.koin.get<MusicCommonController>()
 
+    // 启动阶段同步读取一次上次窗口状态；DataStore 是异步 API，这里只阻塞这一次读取。
+    val savedWindowState = runCatching {
+        runBlocking { JvmWindowStateStore.load() }
+    }.getOrNull()
+
     // 防止多个窗口关闭入口重复释放同一批应用级资源。
     var isClosing = false
     // 主窗口与托盘图标需要在关闭回调与托盘菜单之间共享。
     var mainWindow: ComposeWindow? = null
     var trayIcon: TrayIcon? = null
+    // 窗口关闭前同步保存最后一次状态，避免防抖窗口内的变化丢失。
+    var flushWindowState: (() -> Unit)? = null
 
     application {
         // 真正退出应用：先立即隐藏窗口给出反馈，再在后台线程释放原生资源，
@@ -128,6 +149,8 @@ fun main() {
         // 托盘图标与菜单不受该设置影响，始终常驻。
         val requestCloseWindow: () -> Unit = {
             if (!isClosing) {
+                // 关闭/隐藏到托盘前先把当前窗口状态落盘。
+                flushWindowState?.invoke()
                 val window = mainWindow
                 val minimizeToTray = settingsManager.get().ifMinimizeToTray
                 if (window != null && minimizeToTray && trayIcon != null) {
@@ -138,7 +161,25 @@ fun main() {
             }
         }
 
-        val windowState = rememberWindowState(width = 1280.dp, height = 720.dp)
+        // 恢复上次窗口位置与尺寸；坐标缺失、或窗口已远离当前桌面时使用系统默认位置。
+        // 远离桌面的判断由 isWindowAreaTooFarOffScreen 完成。
+        val restoredPosition = run {
+            val saved = savedWindowState
+            val xDp = saved?.xDp
+            val yDp = saved?.yDp
+            if (saved != null && xDp != null && yDp != null && !isWindowAreaTooFarOffScreen(saved)) {
+                WindowPosition(xDp.dp, yDp.dp)
+            } else {
+                // 没有位置记录或位置超出桌面太多时，交给系统决定（PlatformDefault）。
+                WindowPosition.PlatformDefault
+            }
+        }
+        // 上次最大化时先按正常状态创建窗口，等原生窗口控制器安装后再最大化，确保任务栏避让生效。
+        val windowState = rememberWindowState(
+            position = restoredPosition,
+            size = savedWindowState?.let { DpSize(it.widthDp.dp, it.heightDp.dp) }
+                ?: DpSize(1280.dp, 720.dp),
+        )
 
         Window(
             onCloseRequest = requestCloseWindow,
@@ -189,6 +230,28 @@ fun main() {
                 window = window,
                 onCloseRequest = requestCloseWindow
             )
+
+            LaunchedEffect(chromeController) {
+                // 上次保存的位置远离当前桌面（例如副屏被移除）时，清除已存坐标，
+                // 后续统一按 WindowPosition.PlatformDefault 启动。
+                val saved = savedWindowState
+                if (saved != null && saved.xDp != null && isWindowAreaTooFarOffScreen(saved)) {
+                    JvmWindowStateStore.save(saved.copy(xDp = null, yDp = null))
+                }
+                // 原生窗口控制器安装后再最大化，保证 WM_GETMINMAXINFO 的任务栏避让已生效。
+                if (saved?.maximized == true) {
+                    windowState.placement = WindowPlacement.Maximized
+                }
+            }
+
+            // 监听位置、尺寸、最大化状态并防抖写入 DataStore，同时向关闭流程暴露同步刷盘入口。
+            WindowStatePersistence(
+                windowState = windowState,
+                chromeController = chromeController,
+                savedWindowState = savedWindowState,
+                onFlushHandlerReady = { flushWindowState = it },
+            )
+
             var isWindowFocused by remember(window) {
                 mutableStateOf(window.isFocused)
             }
@@ -259,4 +322,140 @@ fun main() {
             }
         }
     }
+}
+
+/** 窗口状态保存防抖间隔（毫秒），避免拖动/缩放过程中高频写盘。 */
+private const val WINDOW_STATE_SAVE_DEBOUNCE_MS = 300L
+
+/** 窗口至少要有该比例的面积落在桌面上，否则视为位置失效。 */
+private const val MIN_WINDOW_VISIBLE_AREA_RATIO = 0.5f
+
+/**
+ * 监听窗口状态变化并写入 DataStore。
+ * 最大化/最小化时保留最近一次浮动状态，避免用最大化尺寸覆盖正常尺寸。
+ */
+@Composable
+private fun WindowStatePersistence(
+    windowState: WindowState,
+    chromeController: DesktopWindowChromeController,
+    savedWindowState: SavedWindowState?,
+    onFlushHandlerReady: (() -> Unit) -> Unit,
+) {
+    // 最近一次“正常浮动”状态，最大化/最小化期间不更新。
+    val lastNormalState = remember {
+        mutableStateOf(savedWindowState?.copy(maximized = false))
+    }
+
+    LaunchedEffect(windowState, chromeController) {
+        snapshotFlow {
+            WindowSnapshot(
+                size = windowState.size,
+                position = windowState.position,
+                maximized = chromeController.isMaximized,
+                minimized = windowState.isMinimized,
+            )
+        }.collectLatest { snapshot ->
+            // 手动防抖：新状态到来时取消上一次等待，只保存最后一次。
+            delay(WINDOW_STATE_SAVE_DEBOUNCE_MS)
+            if (!snapshot.maximized && !snapshot.minimized) {
+                lastNormalState.value = snapshot.toSavedWindowState(maximized = false)
+            }
+            val state = lastNormalState.value
+                ?.copy(maximized = snapshot.maximized)
+                ?: snapshot.toSavedWindowState(snapshot.maximized)
+            JvmWindowStateStore.save(state)
+        }
+    }
+
+    val flush: () -> Unit = remember {
+        {
+            val maximized = chromeController.isMaximized
+            val snapshot = WindowSnapshot(
+                size = windowState.size,
+                position = windowState.position,
+                maximized = maximized,
+                minimized = windowState.isMinimized,
+            )
+            val state = if (!maximized && !snapshot.minimized) {
+                snapshot.toSavedWindowState(maximized = false)
+            } else {
+                lastNormalState.value?.copy(maximized = maximized)
+                    ?: snapshot.toSavedWindowState(maximized)
+            }
+            // 关闭流程需要同步落盘，防止进程退出时异步写入被取消。
+            runBlocking { JvmWindowStateStore.save(state) }
+        }
+    }
+    DisposableEffect(flush) {
+        onFlushHandlerReady(flush)
+        onDispose { }
+    }
+}
+
+/** 窗口状态快照，供持久化逻辑在 dp 单位下读取。 */
+private data class WindowSnapshot(
+    val size: DpSize,
+    val position: WindowPosition,
+    val maximized: Boolean,
+    val minimized: Boolean,
+)
+
+/**
+ * 把窗口快照转换为可持久化模型。
+ * 当前窗口位置若已远离桌面，则清除坐标（null），下次启动改用 WindowPosition.PlatformDefault。
+ */
+private fun WindowSnapshot.toSavedWindowState(maximized: Boolean): SavedWindowState {
+    val absolute = position as? WindowPosition.Absolute
+    val xDp = absolute?.x?.value
+    val yDp = absolute?.y?.value
+    val offScreen = xDp == null || yDp == null || isWindowAreaTooFarOffScreen(
+        xDp = xDp,
+        yDp = yDp,
+        widthDp = size.width.value,
+        heightDp = size.height.value,
+    )
+    return SavedWindowState(
+        xDp = if (offScreen) null else xDp,
+        yDp = if (offScreen) null else yDp,
+        widthDp = size.width.value,
+        heightDp = size.height.value,
+        maximized = maximized,
+    )
+}
+
+/**
+ * 判断保存的窗口是否远离桌面。
+ * 通过窗口矩形与所有显示器矩形的交集面积占窗口面积的比例判断，
+ * 低于阈值（例如窗口大部分在屏幕外）时视为位置失效。
+ */
+private fun isWindowAreaTooFarOffScreen(state: SavedWindowState): Boolean {
+    val x = state.xDp ?: return true
+    val y = state.yDp ?: return true
+    return isWindowAreaTooFarOffScreen(x, y, state.widthDp, state.heightDp)
+}
+
+/**
+ * 判断窗口矩形是否远离桌面：
+ * 与所有显示器矩形交集的总面积占窗口面积的比例低于阈值时返回 true。
+ */
+private fun isWindowAreaTooFarOffScreen(
+    xDp: Float,
+    yDp: Float,
+    widthDp: Float,
+    heightDp: Float,
+): Boolean {
+    val windowRect = Rectangle(
+        xDp.roundToInt(),
+        yDp.roundToInt(),
+        widthDp.roundToInt(),
+        heightDp.roundToInt(),
+    )
+    val windowArea = windowRect.width.toLong() * windowRect.height.toLong()
+    if (windowArea <= 0L) return true
+    val visibleArea = GraphicsEnvironment.getLocalGraphicsEnvironment()
+        .screenDevices
+        .map { windowRect.intersection(it.defaultConfiguration.bounds) }
+        .filterNot { it.isEmpty }
+        .sumOf { it.width.toLong() * it.height.toLong() }
+    return visibleArea.toDouble() / windowArea.toDouble() < MIN_WINDOW_VISIBLE_AREA_RATIO
 }
