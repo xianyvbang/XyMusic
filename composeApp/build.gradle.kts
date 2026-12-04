@@ -124,7 +124,6 @@ kotlin {
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutinesSwing)
-            implementation(libs.kotlin.ktor.apache)
             implementation(libs.kotlin.ktor.server.core)
             implementation(libs.kotlin.ktor.server.netty)
             implementation(libs.jvm.vlcj)

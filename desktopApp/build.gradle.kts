@@ -25,7 +25,6 @@ kotlin {
         // 桌面入口负责初始化 FileKit，并向 composeApp 注入原生弹窗 parent window。
         implementation(libs.filekit.dialogs.compose)
         implementation(libs.kotlinx.coroutinesSwing)
-        implementation(libs.kotlin.ktor.apache)
         implementation(project.dependencies.platform(libs.koin.bom))
         implementation(libs.koin.core)
         // 托盘右键菜单通过 JNA 调用 Win32 原生菜单。
