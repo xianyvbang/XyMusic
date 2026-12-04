@@ -114,13 +114,17 @@ class SessionCoordinator(
         launchLogin(waitForNetwork = false)
     }
 
-    /**
-     * 记录应用进入后台的时间；如果登录正在进行则中断请求。
-     * 后台期间网络会被系统挂起，请求解冻后会被按实际耗时判定为超时，
-     * 因此这里主动取消，等回到前台且网络恢复后再重新登录。
-     */
+    /** 记录应用进入后台的时间，用于恢复前台时判断是否需要重登录。 */
     fun markAppInactive() {
         appInactiveAtMs = Clock.System.now().toEpochMilliseconds()
+    }
+
+    /**
+     * 移动端进入后台时中断进行中的登录。
+     * 移动端后台会冻结进程和网络，请求解冻后会被按实际耗时判定为超时，因此主动取消；
+     * 桌面端不存在该问题，不要调用此方法。
+     */
+    fun interruptLoginOnMobileBackground() {
         val currentState = state.value
         if (currentState !is AppSessionState.LoggingIn) {
             return
@@ -131,11 +135,20 @@ class SessionCoordinator(
         _state.value = AppSessionState.OfflineReady(currentState.connection)
     }
 
-    /**
-     * 应用从后台恢复时重新登录。
-     * 后台期间中断过登录，或后台时间较长时都会触发，并先等待网络恢复再发起请求。
-     */
+    /** 应用从后台恢复较久时，通过当前会话统一重登录。 */
     fun requestReloginOnAppActive() {
+        val inactiveAt = appInactiveAtMs ?: return
+        appInactiveAtMs = null
+        if (Clock.System.now().toEpochMilliseconds() - inactiveAt >= ACTIVE_RELOGIN_INTERVAL_MS) {
+            retry()
+        }
+    }
+
+    /**
+     * 移动端回到前台时重新登录。
+     * 后台期间中断过登录、后台时间较长，或上次登录是网络类失败时都会触发，并先等待网络恢复。
+     */
+    fun requestReloginOnMobileAppActive() {
         val loginInterrupted = loginInterruptedInBackground
         loginInterruptedInBackground = false
 
@@ -144,7 +157,6 @@ class SessionCoordinator(
         val inactiveTooLong = inactiveAt != null &&
             Clock.System.now().toEpochMilliseconds() - inactiveAt >= ACTIVE_RELOGIN_INTERVAL_MS
 
-        // 上次登录如果是网络类失败，回到前台时也直接重试，避免停留在错误状态
         if (!loginInterrupted && !inactiveTooLong && !isTransientLoginFailure()) {
             return
         }
