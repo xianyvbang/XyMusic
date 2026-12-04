@@ -23,8 +23,8 @@ import xymusic.composeapp.generated.resources.Res
 /**
  * 桌面端系统托盘图标。
  *
- * 在“关闭窗口最小化到托盘”开启时提供托盘入口，
- * 通过菜单恢复主窗口或真正退出应用。
+ * 应用启动后常驻显示，右键菜单提供播放控制、恢复主窗口与退出。
+ * “关闭窗口最小化到托盘”设置只决定关闭窗口时是否隐藏窗口，不影响托盘图标的安装。
  */
 internal object DesktopTray {
 

@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import java.awt.EventQueue
 import java.awt.TrayIcon
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
@@ -64,21 +65,29 @@ fun main() {
     var trayIcon: TrayIcon? = null
 
     application {
-        // 真正退出应用：停止代理服务、释放 Koin 单例并结束桌面事件循环。
+        // 真正退出应用：先立即隐藏窗口给出反馈，再在后台线程释放原生资源，
+        // 最后回到 AWT 事件线程结束桌面事件循环。
+        // 若在事件线程上同步做托盘移除、Netty 停服和 Koin 析构，界面会冻结一两秒。
         val exitApplicationSafely: () -> Unit = {
             if (!isClosing) {
                 isClosing = true
-                DesktopTray.dispose(trayIcon)
-                trayIcon = null
-                try {
-                    JvmReverseProxyServer.stop()
-                } finally {
+                // 立刻隐藏窗口：视觉上关闭动作即时完成，不再等待后台清理。
+                // 关闭流程可能被多个入口触发，窗口先被销毁时忽略异常。
+                runCatching { mainWindow?.isVisible = false }
+                Thread({
                     try {
-                        koinApplication.close()
+                        DesktopTray.dispose(trayIcon)
+                        trayIcon = null
+                        try {
+                            JvmReverseProxyServer.stop()
+                        } finally {
+                            koinApplication.close()
+                        }
                     } finally {
-                        exitApplication()
+                        // 结束事件循环必须在 AWT 线程执行，避免 Compose 状态被跨线程修改。
+                        EventQueue.invokeLater { exitApplication() }
                     }
-                }
+                }, "app-exit").apply { isDaemon = true }.start()
             }
         }
 
@@ -94,36 +103,35 @@ fun main() {
             }
         }
 
+        // 托盘图标在应用启动后常驻安装，右键菜单始终可用，与“关闭窗口最小化到托盘”设置解耦。
+        val installTrayIfNeeded: () -> Unit = {
+            if (trayIcon == null && DesktopTray.isSupported()) {
+                trayIcon = DesktopTray.install(
+                    onShowWindow = showMainWindow,
+                    onExit = exitApplicationSafely,
+                    // 播放/暂停：正在播放或加载中则暂停，否则在存在当前歌曲时继续播放。
+                    onPlayPause = {
+                        val playState = musicController.state
+                        if (playState == PlayStateEnum.Playing || playState == PlayStateEnum.Loading) {
+                            musicController.pause()
+                        } else if (musicController.musicInfo != null) {
+                            musicController.resume()
+                        }
+                    },
+                    onPrevious = musicController::seekToPrevious,
+                    onNext = musicController::seekToNext,
+                )
+            }
+        }
+
         // 关闭窗口：开启“最小化到托盘”时隐藏窗口，否则直接退出应用。
+        // 托盘图标与菜单不受该设置影响，始终常驻。
         val requestCloseWindow: () -> Unit = {
             if (!isClosing) {
                 val window = mainWindow
                 val minimizeToTray = settingsManager.get().ifMinimizeToTray
-                if (window != null && minimizeToTray && DesktopTray.isSupported()) {
-                    // 托盘图标按需安装，避免未开启该设置时常驻托盘。
-                    if (trayIcon == null) {
-                        trayIcon = DesktopTray.install(
-                            onShowWindow = showMainWindow,
-                            onExit = exitApplicationSafely,
-                            // 播放/暂停：正在播放或加载中则暂停，否则在存在当前歌曲时继续播放。
-                            onPlayPause = {
-                                val playState = musicController.state
-                                if (playState == PlayStateEnum.Playing || playState == PlayStateEnum.Loading) {
-                                    musicController.pause()
-                                } else if (musicController.musicInfo != null) {
-                                    musicController.resume()
-                                }
-                            },
-                            onPrevious = musicController::seekToPrevious,
-                            onNext = musicController::seekToNext,
-                        )
-                    }
-                    if (trayIcon != null) {
-                        window.isVisible = false
-                    } else {
-                        // 托盘安装失败时回退为正常退出，避免窗口隐藏后无法找回。
-                        exitApplicationSafely()
-                    }
+                if (window != null && minimizeToTray && trayIcon != null) {
+                    window.isVisible = false
                 } else {
                     exitApplicationSafely()
                 }
@@ -142,15 +150,6 @@ fun main() {
             icon = painterResource(Res.drawable.logo_new),
 //            alwaysOnTop = true,
         ) {
-            // 设置页关闭“最小化到托盘”后，及时移除已经安装的托盘图标。
-            val minimizeToTray by settingsManager.ifMinimizeToTray.collectAsState()
-            LaunchedEffect(minimizeToTray) {
-                if (!minimizeToTray) {
-                    DesktopTray.dispose(trayIcon)
-                    trayIcon = null
-                }
-            }
-
             // 应用名称，暂停时作为窗口标题的展示内容
             val appName = stringResource(Res.string.app_name)
             // 播放状态与当前歌曲，用于实时刷新窗口标题
@@ -212,6 +211,8 @@ fun main() {
             }
 
             LaunchedEffect(Unit) {
+                // 托盘图标在应用启动时即安装并常驻，保证右键菜单始终可用。
+                installTrayIfNeeded()
                 // 窗口首帧先渲染，再后台拉起本地代理服务，避免代理绑定端口阻塞桌面窗口显示。
                 withContext(Dispatchers.IO) {
                     JvmReverseProxyServer.start()
