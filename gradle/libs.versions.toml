@@ -21,7 +21,7 @@ kotlin = "2.3.20"
 kotlinx-coroutines = "1.10.2"
 # Kotlin 覆盖率插件版本，用于生成 JVM/Android 本机单元测试覆盖率报告。
 kover = "0.9.8"
-jna = "5.16.0"
+jna = "5.18.1"
 material3 = "1.10.0-alpha05"
 kotlinStdlib = "2.3.20"
 runner = "1.7.0"
@@ -83,8 +83,8 @@ compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-previ
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
-jna-platform = { module = "net.java.dev.jna:jna-platform-jpms", version.ref = "jna" }
-jna = { module = "net.java.dev.jna:jna-jpms", version.ref = "jna" }
+jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlinStdlib" }
 androidx-runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
 androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }

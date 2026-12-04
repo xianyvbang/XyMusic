@@ -126,7 +126,11 @@ kotlin {
             implementation(libs.kotlinx.coroutinesSwing)
             implementation(libs.kotlin.ktor.server.core)
             implementation(libs.kotlin.ktor.server.netty)
+            // vlcj 只需要 JNA 的类；其自带的 jpms 变体在下方统一排除，改用普通变体。
             implementation(libs.jvm.vlcj)
+            // 显式声明统一后的 JNA，保证 vlcj、FileKit 与 Windows 原生调用共用同一套实现。
+            implementation(libs.jna)
+            implementation(libs.jna.platform)
             // JVM 本地音频标签读取，用于桌面端解析内嵌歌词。
             implementation(libs.jvm.jaudiotagger)
             //拼音相关
@@ -145,6 +149,13 @@ compose.resources {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+}
+
+// 统一排除未使用或重复的传递依赖，避免 Ktor Java 引擎和两套 JNA 被打进安装包。
+configurations.configureEach {
+    exclude(group = "io.ktor", module = "ktor-client-java")
+    exclude(group = "net.java.dev.jna", module = "jna-jpms")
+    exclude(group = "net.java.dev.jna", module = "jna-platform-jpms")
 }
 
 

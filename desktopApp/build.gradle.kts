@@ -33,6 +33,13 @@ kotlin {
     }
 }
 
+// 打包模块统一排除未使用的传递依赖，确保最终 MSI 不含 Ktor Java 引擎和重复的 JNA。
+configurations.configureEach {
+    exclude(group = "io.ktor", module = "ktor-client-java")
+    exclude(group = "net.java.dev.jna", module = "jna-jpms")
+    exclude(group = "net.java.dev.jna", module = "jna-platform-jpms")
+}
+
 tasks.withType<JavaExec>().configureEach {
     systemProperty("compose.application.resources.dir", project.layout.projectDirectory.dir("resources/windows-x64"))
     systemProperty("cn.xybbz.packageVersion", appVersionName)

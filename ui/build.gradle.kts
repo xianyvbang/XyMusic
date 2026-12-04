@@ -129,3 +129,8 @@ kotlin {
     }
 
 }
+
+// 排除 Sketch 传递引入但未被使用的 Ktor Java 引擎。
+configurations.configureEach {
+    exclude(group = "io.ktor", module = "ktor-client-java")
+}
