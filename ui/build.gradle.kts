@@ -124,6 +124,8 @@ kotlin {
         jvmMain {
             dependencies {
                 implementation(libs.jna.platform)
+                // JVM 窗口边界诊断使用项目统一的日志门面。
+                implementation(projects.xyPlatform)
             }
         }
     }

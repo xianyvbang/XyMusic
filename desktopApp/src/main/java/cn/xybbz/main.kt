@@ -31,6 +31,7 @@ import cn.xybbz.ui.windows.DesktopWindowChromeController
 import cn.xybbz.ui.windows.DesktopWindowDecorators
 import cn.xybbz.ui.windows.DesktopWindowFrameState
 import cn.xybbz.ui.windows.DesktopWindowTitleBarHitTestOwner
+import cn.xybbz.ui.windows.configureWindowsDpiAwareness
 import cn.xybbz.ui.windows.LocalDesktopParentWindow
 import cn.xybbz.ui.windows.LocalDesktopWindowChromeController
 import cn.xybbz.ui.windows.LocalDesktopWindowDecorators
@@ -63,6 +64,8 @@ import xymusic.composeapp.generated.resources.window_title_playing
  * JVM 桌面端应用入口。
  */
 fun main() {
+    // 在初始化 AWT、Compose 窗口和文件选择器之前设置 Windows DPI 感知。
+    configureWindowsDpiAwareness()
     // FileKit 需要在桌面应用启动前初始化 appId，用于解析平台目录和原生文件弹窗能力。
     FileKit.init(appId = "cn.xybbz")
     // Koin 只注册依赖，真正的启动初始化在 App/StartupViewModel 内异步执行。
@@ -311,7 +314,12 @@ fun main() {
                         chromeController.minimize()
                     },
                     onToggleMaximize = {
-                        chromeController.toggleMaximize()
+                        // 最大化状态由 Compose WindowState 驱动，避免与 AWT 窗口 placement 脱节。
+                        windowState.placement = if (windowState.placement == WindowPlacement.Maximized) {
+                            WindowPlacement.Floating
+                        } else {
+                            WindowPlacement.Maximized
+                        }
                     },
                     onClose = {
                         chromeController.close()

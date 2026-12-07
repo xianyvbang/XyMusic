@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.geometry.Rect
+import cn.xybbz.platform.utils.Log
 import com.sun.jna.CallbackReference
 import com.sun.jna.Native
 import com.sun.jna.Pointer
@@ -16,11 +17,17 @@ import com.sun.jna.platform.win32.WinDef.LRESULT
 import com.sun.jna.platform.win32.WinDef.RECT
 import com.sun.jna.platform.win32.WinDef.WPARAM
 import com.sun.jna.platform.win32.WinUser
+import org.jetbrains.skiko.GraphicsApi
 import org.jetbrains.skiko.SkiaLayer
+import java.awt.BorderLayout
 import java.awt.Container
+import java.awt.EventQueue
 import java.awt.Frame
 import javax.swing.JComponent
 import kotlin.math.max
+
+/** Windows 窗口边界和最大化状态的日志标签。 */
+private const val WINDOWS_WINDOW_TAG = "WindowsWindow"
 
 internal class WindowsWindowChromeController(
     private val window: ComposeWindow,
@@ -39,6 +46,8 @@ internal class WindowsWindowChromeController(
     private var maximizeButtonBounds: Rect = Rect.Zero
     private var closeButtonBounds: Rect = Rect.Zero
     private var maximizedState by mutableStateOf(false)
+    /** 最近一次已记录的最大化输入，避免 WM_GETMINMAXINFO 高频刷屏。 */
+    private var lastLoggedMaximizeBounds: String? = null
 
     override val isMaximized: Boolean
         get() = maximizedState
@@ -100,12 +109,20 @@ internal class WindowsWindowChromeController(
             }
             WindowsChromeConstants.WM_NCHITTEST -> LRESULT(hitTest(lParam).toLong())
             WindowsChromeConstants.WM_GETMINMAXINFO -> {
-                updateMinMaxInfo(hwnd, lParam)
-                LRESULT(0)
+                if (updateMinMaxInfo(hwnd, lParam)) {
+                    LRESULT(0)
+                } else {
+                    callOriginal(hwnd, uMsg, wParam, lParam)
+                }
             }
             WinUser.WM_SIZE -> {
+                val wasMaximized = maximizedState
                 syncMaximizedState()
-                callOriginal(hwnd, uMsg, wParam, lParam)
+                val result = callOriginal(hwnd, uMsg, wParam, lParam)
+                if (wasMaximized != maximizedState) {
+                    logWindowBoundsAfterSizeChange(hwnd)
+                }
+                result
             }
             WinUser.WM_SYSCOMMAND -> {
                 if ((wParam.toInt() and 0xFFF0) == WindowsChromeConstants.SC_CLOSE) {
@@ -282,25 +299,97 @@ internal class WindowsWindowChromeController(
         }
     }
 
-    private fun updateMinMaxInfo(nativeHwnd: HWND, lParam: LPARAM) {
-        val monitor = user32.MonitorFromWindow(nativeHwnd, WinUser.MONITOR_DEFAULTTONEAREST)
-            ?: return
-        val monitorInfo = WinUser.MONITORINFO()
-        if (!user32.GetMonitorInfo(monitor, monitorInfo).booleanValue()) {
+    private fun updateMinMaxInfo(nativeHwnd: HWND, lParam: LPARAM): Boolean {
+        return runCatching {
+            val monitor = user32.MonitorFromWindow(nativeHwnd, WinUser.MONITOR_DEFAULTTONEAREST)
+                ?: run {
+                    Log.w(WINDOWS_WINDOW_TAG, "无法获取窗口所在显示器，WM_GETMINMAXINFO 将交由原窗口过程处理")
+                    return@runCatching false
+                }
+            val monitorInfo = WinUser.MONITORINFO()
+            if (!user32.GetMonitorInfo(monitor, monitorInfo).booleanValue()) {
+                Log.w(WINDOWS_WINDOW_TAG, "无法读取显示器工作区，WM_GETMINMAXINFO 将交由原窗口过程处理")
+                return@runCatching false
+            }
+
+            val monitorRect = monitorInfo.rcMonitor
+            val workRect = monitorInfo.rcWork
+            // LPARAM.toPointer() creates an opaque constant pointer; Structure needs a shareable pointer.
+            val minMaxInfo = MinMaxInfo(Pointer(lParam.toLong())).apply { read() }
+            minMaxInfo.ptMaxPosition.x = workRect.left - monitorRect.left
+            minMaxInfo.ptMaxPosition.y = workRect.top - monitorRect.top
+            minMaxInfo.ptMaxSize.x = workRect.right - workRect.left
+            minMaxInfo.ptMaxSize.y = workRect.bottom - workRect.top
+            minMaxInfo.ptMaxTrackSize.x = minMaxInfo.ptMaxSize.x
+            minMaxInfo.ptMaxTrackSize.y = minMaxInfo.ptMaxSize.y
+            minMaxInfo.write()
+            logMinMaxInfo(nativeHwnd, monitorRect, workRect, minMaxInfo)
+            true
+        }.onFailure { error ->
+            Log.w(WINDOWS_WINDOW_TAG, "读取或写入最大化边界失败，WM_GETMINMAXINFO 将交由原窗口过程处理", error)
+        }.getOrElse { false }
+    }
+
+    /** 记录最大化计算输入、输出和 JVM 可见的 DPI 坐标信息。 */
+    private fun logMinMaxInfo(
+        nativeHwnd: HWND,
+        monitorRect: RECT,
+        workRect: RECT,
+        minMaxInfo: MinMaxInfo,
+    ) {
+        val graphicsConfiguration = runCatching { window.graphicsConfiguration }.getOrNull()
+        val transform = graphicsConfiguration?.defaultTransform
+        val dpi = queryWindowsWindowDpi(nativeHwnd)
+        val monitorBounds = monitorRect.toBoundsText()
+        val workBounds = workRect.toBoundsText()
+        val graphicsBounds = graphicsConfiguration?.bounds?.toString() ?: "unknown"
+        val awtScale = transform?.let { "${it.scaleX}x${it.scaleY}" } ?: "unknown"
+        val signature = "$monitorBounds|$workBounds|$dpi|$graphicsBounds|$awtScale"
+        if (signature == lastLoggedMaximizeBounds) {
             return
         }
+        lastLoggedMaximizeBounds = signature
 
-        val monitorRect = monitorInfo.rcMonitor
-        val workRect = monitorInfo.rcWork
-        // LPARAM.toPointer() creates an opaque constant pointer; Structure needs a shareable pointer.
-        val minMaxInfo = MinMaxInfo(Pointer(lParam.toLong())).apply { read() }
-        minMaxInfo.ptMaxPosition.x = workRect.left - monitorRect.left
-        minMaxInfo.ptMaxPosition.y = workRect.top - monitorRect.top
-        minMaxInfo.ptMaxSize.x = workRect.right - workRect.left
-        minMaxInfo.ptMaxSize.y = workRect.bottom - workRect.top
-        minMaxInfo.ptMaxTrackSize.x = minMaxInfo.ptMaxSize.x
-        minMaxInfo.ptMaxTrackSize.y = minMaxInfo.ptMaxSize.y
-        minMaxInfo.write()
+        val nativeRect = RECT()
+        val nativeBounds = if (user32.GetWindowRect(nativeHwnd, nativeRect)) {
+            nativeRect.toBoundsText()
+        } else {
+            "unknown"
+        }
+        Log.i(
+            WINDOWS_WINDOW_TAG,
+            "WM_GETMINMAXINFO 最大化边界 monitor=$monitorBounds work=$workBounds " +
+                "nativeWindow=$nativeBounds windowDpi=${dpi ?: "unknown"} " +
+                "awtBounds=$graphicsBounds awtScale=$awtScale " +
+                "maxPosition=${minMaxInfo.ptMaxPosition.x},${minMaxInfo.ptMaxPosition.y} " +
+                "maxSize=${minMaxInfo.ptMaxSize.x}x${minMaxInfo.ptMaxSize.y} " +
+                "maxTrackSize=${minMaxInfo.ptMaxTrackSize.x}x${minMaxInfo.ptMaxTrackSize.y}"
+        )
+    }
+
+    /** 记录 Windows 完成最大化或还原后的原生窗口矩形。 */
+    private fun logWindowBoundsAfterSizeChange(nativeHwnd: HWND) {
+        val nativeRect = RECT()
+        val nativeBounds = if (user32.GetWindowRect(nativeHwnd, nativeRect)) {
+            nativeRect.toBoundsText()
+        } else {
+            "unknown"
+        }
+        val graphicsConfiguration = runCatching { window.graphicsConfiguration }.getOrNull()
+        val transform = graphicsConfiguration?.defaultTransform
+        val dpi = queryWindowsWindowDpi(nativeHwnd)
+        Log.i(
+            WINDOWS_WINDOW_TAG,
+            "窗口最大化状态变化 maximized=$maximizedState nativeWindow=$nativeBounds " +
+                "awtWindow=${window.x},${window.y},${window.width}x${window.height} " +
+                "windowDpi=${dpi ?: "unknown"} " +
+                "awtScale=${transform?.let { "${it.scaleX}x${it.scaleY}" } ?: "unknown"}"
+        )
+    }
+
+    /** 将 Win32 矩形格式化为左、上、右、下坐标。 */
+    private fun RECT.toBoundsText(): String {
+        return "[$left,$top,$right,$bottom]"
     }
 
     private fun callOriginal(
@@ -349,7 +438,8 @@ internal class WindowsWindowChromeController(
 }
 
 private class SkiaLayerWindowProcedure(
-    skiaLayer: SkiaLayer,
+    /** 安装和卸载原生消息处理及画布布局的绘图层。 */
+    private val skiaLayer: SkiaLayer,
     private val hitTest: (LPARAM) -> Int,
 ) : WinUser.WindowProc {
     private val user32 = User32.INSTANCE
@@ -358,8 +448,34 @@ private class SkiaLayerWindowProcedure(
         user32.GetWindowLongPtr(contentHwnd, WinUser.GWL_WNDPROC).toPointer()
     private val callbackPointer: Pointer = CallbackReference.getFunctionPointer(this)
     private var installed = false
+    /**
+     * Skiko 0.9.37.4 的 Direct3D 后端会在 reshape 中先绘制，再验证子画布布局。
+     * AWT 在 reshape 内写入新宽高后同步通知布局失效，此时可以先让 Skia 更新画布和场景尺寸。
+     */
+    private val resizeLayout = object : BorderLayout() {
+        /** 记录绘图层的逻辑尺寸，子画布在分数缩放时可能多占一个像素。 */
+        private var lastSize = skiaLayer.size
+
+        /** 在事件线程按新尺寸布局，让 Direct3D 随后的首次绘制覆盖整个窗口。 */
+        override fun invalidateLayout(target: Container) {
+            if (!EventQueue.isDispatchThread() || !skiaLayer.isShowing ||
+                skiaLayer.renderApi != GraphicsApi.DIRECT3D
+            ) {
+                return
+            }
+            // 先缓存新尺寸，防止子画布调整边界时再次触发父层布局。
+            val size = target.size
+            if (size == lastSize) return
+            lastSize = size
+            skiaLayer.doLayout()
+        }
+    }
 
     init {
+        // SkiaLayer 自己实现 doLayout，仅在没有布局管理器时接入失效通知。
+        if (skiaLayer.layout == null) {
+            skiaLayer.layout = resizeLayout
+        }
         user32.SetWindowLongPtr(contentHwnd, WinUser.GWL_WNDPROC, callbackPointer)
         installed = true
     }
@@ -384,6 +500,9 @@ private class SkiaLayerWindowProcedure(
     }
 
     fun dispose() {
+        if (skiaLayer.layout === resizeLayout) {
+            skiaLayer.layout = null
+        }
         val previousWndProc = originalWndProc
         if (installed && previousWndProc != null) {
             user32.SetWindowLongPtr(contentHwnd, WinUser.GWL_WNDPROC, previousWndProc)
