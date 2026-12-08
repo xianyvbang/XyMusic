@@ -6,30 +6,34 @@ import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.WString
 import java.awt.EventQueue
-import java.awt.RenderingHints
-import java.awt.SystemTray
 import java.awt.TrayIcon
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
-import java.awt.geom.RoundRectangle2D
-import java.awt.image.BufferedImage
-import java.io.ByteArrayInputStream
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
-import javax.imageio.ImageIO
-import kotlinx.coroutines.runBlocking
-import xymusic.composeapp.generated.resources.Res
+
+/** 托盘右键菜单文案，由 Compose 资源在组合中解析后传入，避免硬编码中文。 */
+internal data class TrayMenuLabels(
+    /** 播放/暂停。 */
+    val playPause: String,
+    /** 上一曲。 */
+    val previous: String,
+    /** 下一曲。 */
+    val next: String,
+    /** 显示主界面。 */
+    val showWindow: String,
+    /** 退出。 */
+    val exit: String,
+)
 
 /**
- * 桌面端系统托盘图标。
+ * 桌面端托盘右键菜单。
  *
- * 应用启动后常驻显示，右键菜单提供播放控制、恢复主窗口与退出。
- * “关闭窗口最小化到托盘”设置只决定关闭窗口时是否隐藏窗口，不影响托盘图标的安装。
+ * 使用 Win32 原生 TrackPopupMenu 绘制：AWT 托盘菜单在本机 JDK 21 + Windows 11 下
+ * 中文会显示成方块，实测设置菜单项字体无效，因此菜单改由系统绘制。
+ * 托盘图标仍由 Compose 的 Tray() 提供，这里只负责右键菜单。
  */
-internal object DesktopTray {
-
-    /** 托盘图标像素尺寸，Windows 会按任务栏缩放比例自动适配。 */
-    private const val TRAY_ICON_SIZE = 32
+internal object TrayContextMenu {
 
     /** 弹出菜单的防抖间隔（毫秒），避免按下与释放都触发弹窗时重复弹出。 */
     private const val MENU_DEBOUNCE_MILLIS = 300L
@@ -98,74 +102,15 @@ internal object DesktopTray {
     @Volatile
     private var isMenuThreadStarted = false
 
-    /** user32 动态库代理，延迟加载，避免未使用托盘时也加载本地库。 */
+    /** user32 动态库代理，延迟加载，避免未使用菜单时也加载本地库。 */
     private val user32: User32Library by lazy { Native.load("user32", User32Library::class.java) }
 
     /** kernel32 动态库代理，用于获取线程 ID。 */
     private val kernel32: Kernel32Library by lazy { Native.load("kernel32", Kernel32Library::class.java) }
 
-    /** 当前系统是否支持系统托盘。 */
-    fun isSupported(): Boolean = SystemTray.isSupported()
-
-    /**
-     * 安装托盘图标。
-     *
-     * @param onShowWindow 点击“显示主界面”或双击托盘图标时回调。
-     * @param onExit 点击“退出”时回调。
-     * @param onPlayPause 点击“播放/暂停”时回调。
-     * @param onPrevious 点击“上一曲”时回调。
-     * @param onNext 点击“下一曲”时回调。
-     * @return 安装成功返回托盘图标对象，失败返回 null。
-     */
-    fun install(
-        onShowWindow: () -> Unit,
-        onExit: () -> Unit,
-        onPlayPause: () -> Unit,
-        onPrevious: () -> Unit,
-        onNext: () -> Unit,
-    ): TrayIcon? {
-        if (!SystemTray.isSupported()) {
-            return null
-        }
-        return runCatching {
-            val trayIcon = TrayIcon(createTrayImage(), "XyMusic").apply {
-                isImageAutoSize = true
-                addMouseListener(object : MouseAdapter() {
-                    override fun mousePressed(event: MouseEvent) {
-                        // 部分环境在按下时就标记为弹出菜单触发。
-                        if (event.isPopupTrigger) {
-                            showMenuSafely(onShowWindow, onExit, onPlayPause, onPrevious, onNext)
-                        }
-                    }
-
-                    override fun mouseReleased(event: MouseEvent) {
-                        // Windows 托盘右键菜单在释放时触发。
-                        if (event.isPopupTrigger) {
-                            showMenuSafely(onShowWindow, onExit, onPlayPause, onPrevious, onNext)
-                        }
-                    }
-
-                    override fun mouseClicked(event: MouseEvent) {
-                        // 双击托盘图标恢复主窗口，符合 Windows 托盘常见交互。
-                        if (event.clickCount >= 2) {
-                            onShowWindow()
-                        }
-                    }
-                })
-            }
-            SystemTray.getSystemTray().add(trayIcon)
-            trayIcon
-        }.getOrNull()
-    }
-
-    /** 从系统托盘移除图标。 */
-    fun dispose(trayIcon: TrayIcon?) {
-        if (trayIcon == null) return
-        runCatching { SystemTray.getSystemTray().remove(trayIcon) }
-    }
-
     /** 带防抖地把菜单请求投递给菜单线程。 */
-    private fun showMenuSafely(
+    fun show(
+        labels: TrayMenuLabels,
         onShowWindow: () -> Unit,
         onExit: () -> Unit,
         onPlayPause: () -> Unit,
@@ -178,7 +123,9 @@ internal object DesktopTray {
         }
         lastMenuShownAt = now
         ensureMenuThreadStarted()
-        menuRequests.offer(MenuRequest(onShowWindow, onExit, onPlayPause, onPrevious, onNext))
+        menuRequests.offer(
+            MenuRequest(labels, onShowWindow, onExit, onPlayPause, onPrevious, onNext)
+        )
     }
 
     /** 保证菜单线程已经启动。 */
@@ -232,7 +179,7 @@ internal object DesktopTray {
                 if (request == null) continue
                 // 先清空上一次菜单可能残留的消息，避免新菜单被立刻取消。
                 pumpMessages(message)
-                val command = runCatching { showNativeMenu(owner) }.getOrDefault(0)
+                val command = runCatching { showNativeMenu(owner, request.labels) }.getOrDefault(0)
                 // 菜单回调统一回到 AWT 事件线程，保证窗口与播放器操作线程安全。
                 val callback = when (command) {
                     COMMAND_SHOW_WINDOW -> request.onShowWindow
@@ -262,15 +209,13 @@ internal object DesktopTray {
     /**
      * 弹出 Windows 原生托盘菜单。
      *
-     * 这里直接调用 Win32 的 TrackPopupMenu，菜单完全由系统绘制与管理。
-     * 不使用 AWT 的 PopupMenu：本机 JDK 21 + Windows 11 下它的中文会显示成方块，
-     * 实测设置字体、切换编码都无效；直接走 Win32 则中文显示正常。
+     * 直接调用 Win32 的 TrackPopupMenu，菜单完全由系统绘制与管理，中文显示正常。
      *
      * @return 被选中的命令 ID，菜单被取消时返回 0。
      */
-    private fun showNativeMenu(owner: Pointer): Int {
+    private fun showNativeMenu(owner: Pointer, labels: TrayMenuLabels): Int {
         bringToForeground(owner)
-        val command = trackPopupMenu(owner)
+        val command = trackPopupMenu(owner, labels)
         // 菜单关闭后补发空消息，让宿主窗口退出菜单模式。
         user32.PostMessageW(owner, WM_NULL, 0L, 0L)
         return command
@@ -295,17 +240,17 @@ internal object DesktopTray {
     }
 
     /** 创建并跟踪弹出菜单，返回被选中的命令 ID。 */
-    private fun trackPopupMenu(owner: Pointer): Int {
+    private fun trackPopupMenu(owner: Pointer, labels: TrayMenuLabels): Int {
         val menu = user32.CreatePopupMenu() ?: return 0
         try {
             // 播放控制放在最上方，其次是窗口与退出。
-            user32.AppendMenuW(menu, MF_STRING, COMMAND_PLAY_PAUSE.toLong(), WString("播放/暂停"))
-            user32.AppendMenuW(menu, MF_STRING, COMMAND_PREVIOUS.toLong(), WString("上一曲"))
-            user32.AppendMenuW(menu, MF_STRING, COMMAND_NEXT.toLong(), WString("下一曲"))
+            user32.AppendMenuW(menu, MF_STRING, COMMAND_PLAY_PAUSE.toLong(), WString(labels.playPause))
+            user32.AppendMenuW(menu, MF_STRING, COMMAND_PREVIOUS.toLong(), WString(labels.previous))
+            user32.AppendMenuW(menu, MF_STRING, COMMAND_NEXT.toLong(), WString(labels.next))
             user32.AppendMenuW(menu, MF_SEPARATOR, 0L, null)
-            user32.AppendMenuW(menu, MF_STRING, COMMAND_SHOW_WINDOW.toLong(), WString("显示主界面"))
+            user32.AppendMenuW(menu, MF_STRING, COMMAND_SHOW_WINDOW.toLong(), WString(labels.showWindow))
             user32.AppendMenuW(menu, MF_SEPARATOR, 0L, null)
-            user32.AppendMenuW(menu, MF_STRING, COMMAND_EXIT.toLong(), WString("退出"))
+            user32.AppendMenuW(menu, MF_STRING, COMMAND_EXIT.toLong(), WString(labels.exit))
 
             // 使用 Win32 光标坐标（物理像素），避免高分屏下 AWT 逻辑坐标与系统坐标不一致。
             val cursor = Memory(8)
@@ -324,45 +269,10 @@ internal object DesktopTray {
         }
     }
 
-    /**
-     * 使用应用 logo 生成托盘图标。
-     *
-     * logo 自带白色背景，这里裁剪成圆角，保证在深浅色任务栏下都清晰可见。
-     */
-    private fun createTrayImage(): BufferedImage {
-        val logo = loadLogoImage()
-        val image = BufferedImage(TRAY_ICON_SIZE, TRAY_ICON_SIZE, BufferedImage.TYPE_INT_ARGB)
-        val graphics = image.createGraphics()
-        try {
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-            graphics.setRenderingHint(
-                RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BICUBIC,
-            )
-            val radius = TRAY_ICON_SIZE * 0.28f
-            graphics.clip = RoundRectangle2D.Float(
-                0f,
-                0f,
-                TRAY_ICON_SIZE.toFloat(),
-                TRAY_ICON_SIZE.toFloat(),
-                radius,
-                radius,
-            )
-            graphics.drawImage(logo, 0, 0, TRAY_ICON_SIZE, TRAY_ICON_SIZE, null)
-        } finally {
-            graphics.dispose()
-        }
-        return image
-    }
-
-    /** 从 compose 资源中读取打包的应用 logo。 */
-    private fun loadLogoImage(): BufferedImage {
-        val bytes = runBlocking { Res.readBytes("drawable/logo_new.png") }
-        return requireNotNull(ImageIO.read(ByteArrayInputStream(bytes))) { "无法解析托盘图标资源" }
-    }
-
-    /** 一次托盘菜单请求，携带菜单选中后要执行的回调。 */
+    /** 一次托盘菜单请求，携带菜单文案与选中后要执行的回调。 */
     private class MenuRequest(
+        /** 菜单文案。 */
+        val labels: TrayMenuLabels,
         /** 恢复主窗口回调。 */
         val onShowWindow: () -> Unit,
         /** 退出应用回调。 */
@@ -452,4 +362,37 @@ internal object DesktopTray {
         /** 获取当前线程 ID。 */
         fun GetCurrentThreadId(): Int
     }
+}
+
+/**
+ * 把 Win32 原生右键菜单挂到 Compose Tray 创建的托盘图标上。
+ *
+ * Compose Tray 自带的 AWT 菜单在当前 JDK/Windows 下中文显示为方块，
+ * 这里清空其弹窗菜单，改为右键时弹出系统原生菜单。
+ */
+internal fun TrayIcon.attachNativePopupMenu(
+    labels: TrayMenuLabels,
+    onShowWindow: () -> Unit,
+    onExit: () -> Unit,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) {
+    // 移除 Compose Tray 设置的 AWT 弹窗菜单，避免与原生菜单同时弹出。
+    popupMenu = null
+    addMouseListener(object : MouseAdapter() {
+        override fun mousePressed(event: MouseEvent) {
+            // 部分环境在按下时就标记为弹出菜单触发。
+            if (event.isPopupTrigger) {
+                TrayContextMenu.show(labels, onShowWindow, onExit, onPlayPause, onPrevious, onNext)
+            }
+        }
+
+        override fun mouseReleased(event: MouseEvent) {
+            // Windows 托盘右键菜单在释放时触发。
+            if (event.isPopupTrigger) {
+                TrayContextMenu.show(labels, onShowWindow, onExit, onPlayPause, onPrevious, onNext)
+            }
+        }
+    })
 }

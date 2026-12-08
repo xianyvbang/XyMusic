@@ -21,6 +21,12 @@
     <!--桌面端窗口标题前缀-->
     <string name="window_title_playing">正在播放</string>
     <string name="window_title_paused">已暂停</string>
+    <!--桌面端系统托盘右键菜单-->
+    <string name="tray_menu_play_pause">播放/暂停</string>
+    <string name="tray_menu_previous">上一曲</string>
+    <string name="tray_menu_next">下一曲</string>
+    <string name="tray_menu_show_window">显示主界面</string>
+    <string name="tray_menu_exit">退出</string>
     <string name="home">首页</string>
     <string name="music">音乐</string>
     <string name="genres">流派</string>
