@@ -9,7 +9,8 @@ import java.io.File
  */
 class ComposeResourcesDiscoveryDirectoryProvider : DiscoveryDirectoryProvider {
 
-    override fun priority(): Int = DiscoveryProviderPriority.USER_DIR
+    // 随包的 VLC 目录优先于系统安装目录，显式设置的环境变量优先级更高。
+    override fun priority(): Int = DiscoveryProviderPriority.APP_DIR
 
     override fun directories(): Array<String> {
         val path = System.getProperty("compose.application.resources.dir")
