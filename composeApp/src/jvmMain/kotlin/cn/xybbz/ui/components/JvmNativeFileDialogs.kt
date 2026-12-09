@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import cn.xybbz.ui.windows.LocalDesktopParentWindow
 import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.FileKitDialogParent
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
 import java.io.File
 
@@ -19,9 +20,10 @@ internal actual fun rememberFileKitDialogSettings(title: String): FileKitDialogS
     val parentWindow = LocalDesktopParentWindow.current
 
     return remember(title, parentWindow) {
+        // FileKit 0.15 起 parentWindow 参数改为 FileKitDialogParent，需要用 awt 包装主窗口。
         FileKitDialogSettings(
             title = title,
-            parentWindow = parentWindow,
+            parent = parentWindow?.let(FileKitDialogParent::awt),
         )
     }
 }

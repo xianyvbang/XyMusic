@@ -60,7 +60,7 @@ kotlin {
             implementation(libs.androidx.media3.inspector)
             implementation(libs.androidx.media3.workmanager)
             //拼音相关
-            implementation(libs.tinypinyin)
+            implementation(libs.tiny.pinyin)
             //多语种适配框架
             implementation(libs.multi.languages)
         }
@@ -129,14 +129,14 @@ kotlin {
             // vlcj 只需要 JNA 的类；其自带的 jpms 变体在下方统一排除，改用普通变体。
             implementation(libs.jvm.vlcj)
             // 显式声明统一后的 JNA，保证 vlcj、FileKit 与 Windows 原生调用共用同一套实现。
-            implementation(libs.jna)
+            implementation(libs.jna.core)
             implementation(libs.jna.platform)
             // JVM 本地音频标签读取，用于桌面端解析内嵌歌词。
             implementation(libs.jvm.jaudiotagger)
             // 桌面端窗口状态（位置/尺寸/最大化）使用 DataStore Preferences 持久化。
             implementation(libs.androidx.datastore.preferences)
             //拼音相关
-            implementation(libs.tinypinyin)
+            implementation(libs.tiny.pinyin)
         }
     }
 }

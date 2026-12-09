@@ -28,7 +28,7 @@ kotlin {
         implementation(project.dependencies.platform(libs.koin.bom))
         implementation(libs.koin.core)
         // 托盘右键菜单通过 JNA 调用 Win32 原生菜单。
-        implementation(libs.jna)
+        implementation(libs.jna.core)
         runtimeOnly(libs.logback.classic)
     }
 }
