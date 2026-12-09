@@ -250,7 +250,7 @@ internal fun SongTableHeader(
                 horizontal = XyTheme.dimens.innerHorizontalPadding,
                 vertical = XyTheme.dimens.outerVerticalPadding
             ),
-            horizontalArrangement = Arrangement.spacedBy(SongTableDefaults.columnSpacing),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             // 标题列表头与行内标题一致，按占比宽度
             Box(
