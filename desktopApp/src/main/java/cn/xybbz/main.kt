@@ -72,6 +72,11 @@ import xymusic.composeapp.generated.resources.window_title_playing
  * JVM 桌面端应用入口。
  */
 fun main() {
+    // Windows 下 Direct3D 默认异步渲染，拖动窗口边缘时会把上一帧拉伸铺满新窗口。
+    // 开启同步缩放；IDE 直接运行 main() 时不会带上 build.gradle.kts 的 jvmArgs，这里兜底设置。
+    if (System.getProperty("os.name").contains("Windows", ignoreCase = true)) {
+        System.setProperty("skiko.rendering.windows.direct3DSynchronousLiveResize", "true")
+    }
     // 在初始化 AWT、Compose 窗口和文件选择器之前设置 Windows DPI 感知。
     configureWindowsDpiAwareness()
     // FileKit 需要在桌面应用启动前初始化 appId，用于解析平台目录和原生文件弹窗能力。

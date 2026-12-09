@@ -38,6 +38,8 @@ internal class WindowsWindowChromeController(
     private var originalWndProc: Pointer? = null
     private var callbackPointer: Pointer? = null
     private var skiaLayerProcedure: SkiaLayerWindowProcedure? = null
+    /** 缓存的绘图图层，用于在窗口尺寸变化消息内同步渲染。 */
+    private var skiaLayer: SkiaLayer? = null
     private var installed = false
 
     private var titleBarBounds: Rect = Rect.Zero
@@ -82,6 +84,7 @@ internal class WindowsWindowChromeController(
         val previousWndProc = originalWndProc
         skiaLayerProcedure?.dispose()
         skiaLayerProcedure = null
+        skiaLayer = null
         if (installed && nativeHwnd != null && previousWndProc != null) {
             user32.SetWindowLongPtr(nativeHwnd, WinUser.GWL_WNDPROC, previousWndProc)
         }
@@ -122,6 +125,8 @@ internal class WindowsWindowChromeController(
                 if (wasMaximized != maximizedState) {
                     logWindowBoundsAfterSizeChange(hwnd)
                 }
+                // 在同一个尺寸消息内完成布局和渲染，避免 Direct3D 把上一帧拉伸铺满新窗口。
+                syncSkiaLayerRenderNow()
                 result
             }
             WinUser.WM_SYSCOMMAND -> {
@@ -224,11 +229,30 @@ internal class WindowsWindowChromeController(
 
     private fun installSkiaLayerProcedureIfNeeded() {
         if (skiaLayerProcedure != null) return
-        skiaLayerProcedure = window.findSkiaLayer()?.let { skiaLayer ->
-            SkiaLayerWindowProcedure(
-                skiaLayer = skiaLayer,
-                hitTest = ::hitTest
-            )
+        val layer = window.findSkiaLayer() ?: return
+        skiaLayer = layer
+        skiaLayerProcedure = SkiaLayerWindowProcedure(
+            skiaLayer = layer,
+            hitTest = ::hitTest
+        )
+    }
+
+    /**
+     * 在当前窗口尺寸消息内同步布局并渲染一帧。
+     * 平台原生同步缩放已生效时由系统驱动出帧，这里直接跳过，避免两端互相等待。
+     */
+    private fun syncSkiaLayerRenderNow() {
+        if (!EventQueue.isDispatchThread()) return
+        val layer = skiaLayer ?: return
+        if (!layer.isShowing || layer.renderApi != GraphicsApi.DIRECT3D) return
+        if (layer.isPlatformDrivingFrames()) return
+        runCatching {
+            // 强制内容面板按新尺寸完成布局，再让 Skia 画布与场景尺寸对齐并立即出帧。
+            window.validate()
+            layer.doLayout()
+            layer.renderImmediately()
+        }.onFailure { error ->
+            Log.w(WINDOWS_WINDOW_TAG, "窗口尺寸变化时同步渲染失败", error)
         }
     }
 
@@ -449,24 +473,36 @@ private class SkiaLayerWindowProcedure(
     private val callbackPointer: Pointer = CallbackReference.getFunctionPointer(this)
     private var installed = false
     /**
-     * Skiko 0.9.37.4 的 Direct3D 后端会在 reshape 中先绘制，再验证子画布布局。
-     * AWT 在 reshape 内写入新宽高后同步通知布局失效，此时可以先让 Skia 更新画布和场景尺寸。
+     * AWT 在 reshape 内写入新宽高后同步通知布局失效，此时先让 Skia 更新画布尺寸，
+     * 随后的同帧渲染由窗口尺寸消息里的同步渲染完成。
      */
     private val resizeLayout = object : BorderLayout() {
         /** 记录绘图层的逻辑尺寸，子画布在分数缩放时可能多占一个像素。 */
         private var lastSize = skiaLayer.size
+        /** 是否已输出过一次缩放渲染状态，避免拖动窗口时高频打印。 */
+        private var loggedResizeState = false
 
-        /** 在事件线程按新尺寸布局，让 Direct3D 随后的首次绘制覆盖整个窗口。 */
+        /** 在事件线程按新尺寸更新画布，实际出帧由窗口尺寸消息里的同步渲染完成。 */
         override fun invalidateLayout(target: Container) {
-            if (!EventQueue.isDispatchThread() || !skiaLayer.isShowing ||
-                skiaLayer.renderApi != GraphicsApi.DIRECT3D
-            ) {
+            if (!EventQueue.isDispatchThread() || !skiaLayer.isShowing) {
                 return
             }
             // 先缓存新尺寸，防止子画布调整边界时再次触发父层布局。
             val size = target.size
             if (size == lastSize) return
             lastSize = size
+            val platformDriving = skiaLayer.isPlatformDrivingFrames()
+            if (!loggedResizeState) {
+                loggedResizeState = true
+                Log.i(
+                    WINDOWS_WINDOW_TAG,
+                    "窗口缩放渲染状态 renderApi=${skiaLayer.renderApi} " +
+                        "synchronousLiveResizeProperty=" +
+                        "${System.getProperty("skiko.rendering.windows.direct3DSynchronousLiveResize")} " +
+                        "platformDrivingFrames=$platformDriving"
+                )
+            }
+            if (skiaLayer.renderApi != GraphicsApi.DIRECT3D) return
             skiaLayer.doLayout()
         }
     }
@@ -475,6 +511,8 @@ private class SkiaLayerWindowProcedure(
         // SkiaLayer 自己实现 doLayout，仅在没有布局管理器时接入失效通知。
         if (skiaLayer.layout == null) {
             skiaLayer.layout = resizeLayout
+        } else {
+            Log.w(WINDOWS_WINDOW_TAG, "SkiaLayer 已有布局管理器，跳过窗口缩放布局接入")
         }
         user32.SetWindowLongPtr(contentHwnd, WinUser.GWL_WNDPROC, callbackPointer)
         installed = true
@@ -542,4 +580,21 @@ private fun <T : JComponent> Container.findComponent(klass: Class<T>): T? {
         }
         .map { component -> klass.cast(component) }
         .firstOrNull()
+}
+
+/**
+ * 判断 Skiko 当前是否由平台原生缩放钩子驱动出帧。
+ * 该状态是 Skiko 内部字段，只能通过反射读取；读取失败时按未启用处理。
+ */
+private fun SkiaLayer.isPlatformDrivingFrames(): Boolean {
+    return runCatching {
+        val frameDriverMethod = SkiaLayer::class.java.getDeclaredMethod(
+            "getFrameDriver\$org_jetbrains_skiko_skiko"
+        )
+        frameDriverMethod.isAccessible = true
+        val frameDriver = frameDriverMethod.invoke(this) ?: return false
+        val platformDrivingField = frameDriver.javaClass.getDeclaredField("isPlatformDrivingFrames")
+        platformDrivingField.isAccessible = true
+        platformDrivingField.getBoolean(frameDriver)
+    }.getOrDefault(false)
 }
