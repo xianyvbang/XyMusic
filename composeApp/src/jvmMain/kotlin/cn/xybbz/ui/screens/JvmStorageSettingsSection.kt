@@ -328,7 +328,7 @@ private fun JvmStorageLocationGroup(
             ),
             onDismissRequest = {},
         )
-        dialog?.show()
+        dialog.show()
     }
 
     // 打开系统目录选择器：用户取消时返回 null，此时不修改当前缓存目录。
