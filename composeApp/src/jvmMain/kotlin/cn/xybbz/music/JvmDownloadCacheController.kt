@@ -1,6 +1,7 @@
 package cn.xybbz.music
 
 import cn.xybbz.api.client.DataSourceManager
+import cn.xybbz.api.constants.ApiConstants.DEFAULT_TIMEOUT_MILLISECONDS
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.music.CacheDirectoryChangeFailure
 import cn.xybbz.config.music.CacheDirectoryChangeResult
@@ -39,6 +40,7 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * JVM 端播放缓存控制器。
@@ -633,7 +635,7 @@ class JvmDownloadCacheController(
             return true
         }
         if (needsPlaybackReadiness(session)) {
-            withTimeoutOrNull(MEDIA_INFO_WAIT_TIMEOUT_MS) {
+            withTimeoutOrNull(DEFAULT_TIMEOUT_MILLISECONDS.milliseconds * 2) {
                 resolveSessionMediaInfo(session)
             }
         }
@@ -1978,11 +1980,6 @@ class JvmDownloadCacheController(
          * 小 span 能让 index 更快可用，也避免预取任务长时间占住一个大请求。
          */
         private const val PREFETCH_SPAN_BYTES = 512 * 1024L
-
-        /**
-         * 本地代理返回缓存播放响应头前，等待上游真实媒体信息的最长时间，单位是毫秒。
-         */
-        private const val MEDIA_INFO_WAIT_TIMEOUT_MS = 1_000L
 
         /**
          * 缓存进度日志最小间隔，单位是毫秒。
