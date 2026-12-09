@@ -38,9 +38,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -130,41 +130,60 @@ internal data class SongTableColumns(
 /**
  * 歌曲表格使用的固定宽度常量。
  * 统一放在这里，避免表头和行内容出现对不齐。
- * 标题列宽度按当前列表最长歌名测量后与所有行共享，不再用 weight 强占剩余空间；
- * 剩余空间交给专辑列吸收，其余固定列在保证内容可读的前提下尽量收窄。
+ * 标题列、专辑列与收藏列按应用窗口宽度占比计算，其余列使用固定宽度，不再按内容动态测量。
  */
 internal object SongTableDefaults {
-    // 列表为空或尚未测量完成时的标题列默认宽度
-    val titleWidth = 400.dp
+    // 标题列宽度占应用窗口宽度的比例，随窗口宽度自适应
+    const val titleWidthFraction = 0.34f
 
-    // 标题列最小宽度，保证封面和少量歌名可读
-    val titleMinWidth = 220.dp
+    // 专辑列宽度占应用窗口宽度的比例，随窗口宽度自适应
+    const val albumWidthFraction = 0.23f
 
-    // 标题列最大宽度，避免极长歌名把整张表撑开
-    val titleMaxWidth = 480.dp
+    // 收藏列宽度占应用窗口宽度的比例，随窗口宽度自适应
+    const val favoriteWidthFraction = 0.03f
 
-    // 专辑列默认宽度，未测量完成时使用
-    val albumWidth = 180.dp
-
-    // 专辑列最小宽度，保证少量专辑名可读
-    val albumMinWidth = 140.dp
-
-    // 专辑列最大宽度，避免专辑名过长时挤占悬浮操作列
-    val albumMaxWidth = 240.dp
-
-    val favoriteWidth = 40.dp
-    val actionsWidth = 100.dp
+    // 操作列宽度按 3 个与收藏按钮同尺寸的图标按钮加间距预留
+    val actionsWidth = 148.dp
     val metaWidth = 120.dp
     val durationWidth = 60.dp
     val selectionWidth = 48.dp
     val coverSize = 40.dp
-    val actionButtonSize = 28.dp
     val actionIconSize = 22.dp
-    val actionButtonSpacing = 6.dp
+    val actionButtonSpacing = 1.dp
     val columnSpacing = 12.dp
+}
 
-    // 标题列测量时额外预留的余量，避免歌名刚好压线被省略号截断
-    val titleExtraPadding = 8.dp
+/**
+ * 歌曲表格的列宽。
+ *
+ * @property titleWidth 标题列宽度。
+ * @property albumWidth 专辑列宽度。
+ * @property favoriteWidth 收藏列宽度。
+ */
+internal data class SongTableColumnWidths(
+    val titleWidth: Dp,
+    val albumWidth: Dp,
+    val favoriteWidth: Dp,
+)
+
+/**
+ * 按应用窗口宽度计算标题列与专辑列宽度。
+ *
+ * 直接读取窗口容器宽度，表头与所有行共享同一份计算结果，避免每个列表行
+ * 包裹 BoxWithConstraints 带来额外的子组合与布局开销；仅在窗口宽度变化时重新计算。
+ */
+@Composable
+internal fun rememberSongTableColumnWidths(): SongTableColumnWidths {
+    val density = LocalDensity.current
+    val containerWidth = LocalWindowInfo.current.containerSize.width
+    return remember(containerWidth, density) {
+        val windowWidth = with(density) { containerWidth.toDp() }
+        SongTableColumnWidths(
+            titleWidth = windowWidth * SongTableDefaults.titleWidthFraction,
+            albumWidth = windowWidth * SongTableDefaults.albumWidthFraction,
+            favoriteWidth = windowWidth * SongTableDefaults.favoriteWidthFraction,
+        )
+    }
 }
 
 /**
@@ -210,13 +229,11 @@ internal fun SongRow(
     // 右键菜单中的删除回调，为空时不展示删除条目（仅本地歌曲等可删除场景传入）
     onDeleteClick: (() -> Unit)? = null,
     onSelectionClick: (String) -> Unit = {},
-    // 标题列宽度，由表头按当前列表最长歌名测量后传入，保证各行与表头对齐
-    titleWidth: Dp = SongTableDefaults.titleWidth,
-    // 专辑列宽度，同样由表头按当前列表最长专辑名测量后传入
-    albumWidth: Dp = SongTableDefaults.albumWidth,
     showViewArtistMenuItem: Boolean = true,
     showViewAlbumMenuItem: Boolean = true,
 ) {
+    // 按应用窗口宽度计算标题列与专辑列宽度，避免每行单独包裹 BoxWithConstraints
+    val columnWidths = rememberSongTableColumnWidths()
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val coverUrls = rememberMusicCoverUrls(music)
@@ -275,7 +292,7 @@ internal fun SongRow(
                 horizontal = XyTheme.dimens.innerHorizontalPadding,
                 vertical = XyTheme.dimens.outerVerticalPadding + XyTheme.dimens.outerVerticalPadding / 2
             ),
-            horizontalArrangement = Arrangement.spacedBy(SongTableDefaults.columnSpacing),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SongTitleCell(
@@ -286,35 +303,39 @@ internal fun SongRow(
                 ifPlay = rowIfPlay,
                 isDownloaded = isDownloaded,
                 onOpenArtist = onOpenArtist,
-                // 标题列按测量出的内容宽度固定，不再强占剩余空间
-                modifier = Modifier.width(titleWidth),
+                // 标题列按应用宽度的比例固定
+                modifier = Modifier.width(columnWidths.titleWidth),
             )
-            if (columns.showFavoriteColumn) {
-                SongFavoriteCell(
-                    isFavorite = ifFavorite,
-                    onClick = onFavoriteClick,
-                )
+            // 收藏按钮与悬浮操作按钮合并为一个整体，按钮间距保持一致
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(SongTableDefaults.actionButtonSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (columns.showFavoriteColumn) {
+                    SongFavoriteCell(
+                        isFavorite = ifFavorite,
+                        // 收藏列按应用宽度的比例固定
+                        width = columnWidths.favoriteWidth,
+                        onClick = onFavoriteClick,
+                    )
+                }
+                if (columns.showInlineActions) {
+                    SongInlineActions(
+                        hovered = hovered,
+                        showDownloadButton = columns.showInlineDownloadButton,
+                        isDownloaded = isDownloaded,
+                        onDownloadClick = onDownloadClick,
+                        onAddToPlaylistClick = onAddToPlaylistClick,
+                        onMoreClick = onMoreClick,
+                    )
+                }
             }
-            // 收藏列之后的弹性空白
-            Spacer(modifier = Modifier.weight(1f))
-            if (columns.showInlineActions) {
-                SongInlineActions(
-                    hovered = hovered,
-                    showDownloadButton = columns.showInlineDownloadButton,
-                    isDownloaded = isDownloaded,
-                    onDownloadClick = onDownloadClick,
-                    onAddToPlaylistClick = onAddToPlaylistClick,
-                    onMoreClick = onMoreClick,
-                )
-            }
-            // 操作列之后的弹性空白：与前一处分摊剩余空间，使操作列居中于收藏列与专辑列之间
-            Spacer(modifier = Modifier.weight(1f))
             if (columns.showAlbumColumn) {
                 SongAlbumCell(
                     text = albumText,
                     onClick = onOpenAlbum,
-                    // 专辑列使用测量后的固定宽度
-                    modifier = Modifier.width(albumWidth),
+                    // 专辑列按应用宽度的比例固定
+                    modifier = Modifier.width(columnWidths.albumWidth),
                 )
             }
             if (columns.showMetaColumn) {
@@ -706,14 +727,17 @@ private fun SongTitleCell(
 
 /**
  * 收藏状态按钮列。
+ *
+ * @param width 收藏列宽度，由表头与行按应用宽度比例统一计算。
  */
 @Composable
 private fun SongFavoriteCell(
     isFavorite: Boolean,
     onClick: () -> Unit,
+    width: Dp,
 ) {
     Box(
-        modifier = Modifier.width(SongTableDefaults.favoriteWidth),
+        modifier = Modifier.width(width),
         contentAlignment = Alignment.Center,
     ) {
         FavoriteIconButton(
@@ -759,21 +783,19 @@ private fun SongInlineActions(
     onAddToPlaylistClick: () -> Unit,
     onMoreClick: () -> Unit,
 ) {
+    // 始终保留操作区宽度，避免悬停显隐时整行布局跳动
     Box(
         modifier = Modifier.width(SongTableDefaults.actionsWidth),
-        contentAlignment = Alignment.Center,
     ) {
         AnimatedVisibility(
             visible = hovered,
             enter = fadeIn(),
             exit = fadeOut(),
+            // 显示时从操作区左端开始排列，保证与收藏按钮之间的间距一致
+            modifier = Modifier.align(Alignment.CenterStart),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    SongTableDefaults.actionButtonSpacing,
-                    Alignment.CenterHorizontally
-                ),
+                horizontalArrangement = Arrangement.spacedBy(SongTableDefaults.actionButtonSpacing),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (showDownloadButton) {
@@ -825,7 +847,6 @@ private fun HoverActionIcon(
         tooltip = tooltip,
         onClick = composeClick { onClick() },
         enabled = enabled,
-        modifier = Modifier.size(SongTableDefaults.actionButtonSize),
     ) {
         Icon(
             painter = painterResource(iconRes),
@@ -958,83 +979,6 @@ internal fun SongTableCell(
 @Composable
 internal fun SongTableSpacer(width: Dp) {
     Spacer(modifier = Modifier.width(width))
-}
-
-/**
- * 按当前歌曲列表中最长的歌名计算标题列宽度。
- *
- * 只用列表前 200 首做测量，避免超长分页列表每次刷新都全量测量；
- * 宽度限制在 [SongTableDefaults.titleMinWidth] 与 [SongTableDefaults.titleMaxWidth] 之间，
- * 既保证歌名尽量完整显示，又不会因为个别超长歌名把整张表撑开。
- *
- * @param songs 当前表格已加载的歌曲列表。
- */
-@Composable
-internal fun rememberSongTableTitleWidth(songs: List<XyMusic>): Dp {
-    val textMeasurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    // 与标题文本保持一致的字号和字重，避免测量结果偏窄导致省略号截断
-    val titleTextStyle = MaterialTheme.typography.bodyMedium.copy(
-        fontSize = 16.sp,
-        fontWeight = FontWeight.Medium,
-    )
-    val coverSpacing = XyTheme.dimens.innerVerticalPadding
-    // 用最长歌名的文本做缓存 key，列表变化但最长歌名不变时无需重复测量
-    val longestName = remember(songs) {
-        songs.take(200).maxByOrNull { music -> music.name.length }?.name.orEmpty()
-    }
-    return remember(longestName, textMeasurer, density, titleTextStyle, coverSpacing) {
-        if (longestName.isBlank()) {
-            return@remember SongTableDefaults.titleWidth
-        }
-        val textWidth = textMeasurer.measure(
-            text = longestName,
-            style = titleTextStyle,
-            maxLines = 1,
-        ).size.width
-        with(density) {
-            val width = textWidth.toDp() +
-                SongTableDefaults.coverSize +
-                coverSpacing +
-                SongTableDefaults.titleExtraPadding
-            width.coerceIn(SongTableDefaults.titleMinWidth, SongTableDefaults.titleMaxWidth)
-        }
-    }
-}
-
-/**
- * 按当前歌曲列表中最长的专辑名称计算专辑列宽度。
- *
- * 同样只测量前 200 首，并在 [SongTableDefaults.albumMinWidth] 与
- * [SongTableDefaults.albumMaxWidth] 之间夹紧，避免专辑名过长时挤占悬浮操作列；
- * 超出列宽的专辑名仍可通过鼠标悬停提示查看完整内容。
- *
- * @param albumNames 当前表格已加载歌曲的专辑名称列表。
- */
-@Composable
-internal fun rememberSongTableAlbumWidth(albumNames: List<String>): Dp {
-    val textMeasurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    // 与专辑单元格文本保持一致的字号
-    val albumTextStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp)
-    // 用最长专辑名做缓存 key，列表变化但最长专辑名不变时无需重复测量
-    val longestAlbumName = remember(albumNames) {
-        albumNames.take(200).maxByOrNull { name -> name.length }.orEmpty()
-    }
-    return remember(longestAlbumName, textMeasurer, density, albumTextStyle) {
-        if (longestAlbumName.isBlank()) {
-            return@remember SongTableDefaults.albumWidth
-        }
-        val textWidth = textMeasurer.measure(
-            text = longestAlbumName,
-            style = albumTextStyle,
-            maxLines = 1,
-        ).size.width
-        with(density) {
-            val width = textWidth.toDp() + SongTableDefaults.titleExtraPadding
-            width.coerceIn(SongTableDefaults.albumMinWidth, SongTableDefaults.albumMaxWidth)
-        }
-    }
 }
 
 internal fun defaultSongAccentColor(

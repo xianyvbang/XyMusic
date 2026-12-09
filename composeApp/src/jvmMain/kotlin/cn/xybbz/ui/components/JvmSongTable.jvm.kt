@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
@@ -14,16 +14,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
@@ -36,31 +31,6 @@ import cn.xybbz.ui.xy.XyText
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
 import xymusic.composeapp.generated.resources.*
-
-
-/**
- * 歌曲表格的列宽配置，由表头测量后同步给所有行。
- *
- * @property titleWidth 标题列宽度。
- * @property albumWidth 专辑列宽度。
- */
-private data class SongTableColumnWidths(
-    val titleWidth: Dp = SongTableDefaults.titleWidth,
-    val albumWidth: Dp = SongTableDefaults.albumWidth,
-)
-
-/**
- * 各歌曲表格的列宽缓存。
- * 表头测量一次后写入，所有行读取同一个状态，保证列宽与表头严格对齐；
- * 使用 tableKey 区分不同页面/分区的表格，切换筛选或分页加载后自动更新。
- */
-private val songTableColumnWidthStates = mutableMapOf<String, MutableState<SongTableColumnWidths>>()
-
-/**
- * 获取指定表格的列宽状态，不存在时按默认宽度创建。
- */
-private fun songTableColumnWidthState(tableKey: String): MutableState<SongTableColumnWidths> =
-    songTableColumnWidthStates.getOrPut(tableKey) { mutableStateOf(SongTableColumnWidths()) }
 
 
 /**
@@ -105,13 +75,10 @@ internal fun LazyListScope.songTableItems(
     showViewAlbumMenuItem: Boolean = true,
     stickyTableHeader: Boolean = false,
 ) {
-    val columnWidths = songTableColumnWidthState(tableKey).value
     songTableHeaderItem(
         tableKey = tableKey,
         columns = columns,
         sticky = stickyTableHeader,
-        songsProvider = { songs },
-        albumTextProvider = albumText,
     )
     itemsIndexed(
         items = songs,
@@ -150,8 +117,6 @@ internal fun LazyListScope.songTableItems(
             },
             showViewArtistMenuItem = showViewArtistMenuItem,
             showViewAlbumMenuItem = showViewAlbumMenuItem,
-            titleWidth = columnWidths.titleWidth,
-            albumWidth = columnWidths.albumWidth,
         )
     }
 }
@@ -193,13 +158,10 @@ internal fun LazyListScope.songTableItems(
     showViewAlbumMenuItem: Boolean = true,
     stickyTableHeader: Boolean = false,
 ) {
-    val columnWidths = songTableColumnWidthState(tableKey).value
     songTableHeaderItem(
         tableKey = tableKey,
         columns = columns,
         sticky = stickyTableHeader,
-        songsProvider = { pagingItems.itemSnapshotList.items },
-        albumTextProvider = albumText,
     )
     items(
         count = pagingItems.itemCount,
@@ -229,8 +191,6 @@ internal fun LazyListScope.songTableItems(
                 onSelectionClick = onSelectionClick,
                 showViewArtistMenuItem = showViewArtistMenuItem,
                 showViewAlbumMenuItem = showViewAlbumMenuItem,
-                titleWidth = columnWidths.titleWidth,
-                albumWidth = columnWidths.albumWidth,
             )
         }
     }
@@ -245,32 +205,17 @@ internal fun LazyListScope.songTableItems(
  * @param tableKey 表格标识，用于生成稳定的 key。
  * @param columns 列开关配置。
  * @param sticky 是否吸附在列表顶部。
- * @param songsProvider 提供当前表格已加载的歌曲列表，用于测量标题列宽度。
- * @param albumTextProvider 提供歌曲对应的专辑文本，用于测量专辑列宽度。
  */
 @OptIn(ExperimentalFoundationApi::class)
 internal fun LazyListScope.songTableHeaderItem(
     tableKey: String,
     columns: SongTableColumns,
     sticky: Boolean,
-    songsProvider: () -> List<XyMusic>,
-    albumTextProvider: (XyMusic) -> String,
 ) {
-    // 表头负责测量标题列与专辑列宽度，并同步给同一张表的所有行
+    // 表头与所有行统一使用固定列宽
     val headerContent: @Composable (Modifier) -> Unit = { headerModifier ->
-        val songs = songsProvider()
-        val titleWidth = rememberSongTableTitleWidth(songs)
-        val albumWidth = rememberSongTableAlbumWidth(songs.map(albumTextProvider))
-        LaunchedEffect(titleWidth, albumWidth) {
-            songTableColumnWidthState(tableKey).value = SongTableColumnWidths(
-                titleWidth = titleWidth,
-                albumWidth = albumWidth,
-            )
-        }
         SongTableHeader(
             columns = columns,
-            titleWidth = titleWidth,
-            albumWidth = albumWidth,
             modifier = headerModifier,
         )
     }
@@ -290,17 +235,15 @@ internal fun LazyListScope.songTableHeaderItem(
  * 根据列配置决定显示哪些标题，以及哪些列只保留占位。
  *
  * @param columns 列开关配置。
- * @param titleWidth 标题列宽度，与行内标题列保持一致。
- * @param albumWidth 专辑列宽度，与行内专辑列保持一致。
  * @param modifier 外层修饰符，吸附场景下用于补充不透明背景。
  */
 @Composable
 internal fun SongTableHeader(
     columns: SongTableColumns = SongTableColumns(),
-    titleWidth: Dp = SongTableDefaults.titleWidth,
-    albumWidth: Dp = SongTableDefaults.albumWidth,
     modifier: Modifier = Modifier,
 ) {
+    // 表头与行共用按应用窗口宽度计算的列宽，保证严格对齐
+    val columnWidths = rememberSongTableColumnWidths()
     Column(modifier = modifier.fillMaxWidth()) {
         XyRow(
             paddingValues = PaddingValues(
@@ -309,9 +252,9 @@ internal fun SongTableHeader(
             ),
             horizontalArrangement = Arrangement.spacedBy(SongTableDefaults.columnSpacing),
         ) {
-            // 标题列表头与行内标题一致，使用测量出的固定宽度
+            // 标题列表头与行内标题一致，按占比宽度
             Box(
-                modifier = Modifier.width(titleWidth),
+                modifier = Modifier.width(columnWidths.titleWidth),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 XyText(
@@ -323,21 +266,23 @@ internal fun SongTableHeader(
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                 )
             }
-            if (columns.showFavoriteColumn) {
-                SongTableSpacer(SongTableDefaults.favoriteWidth)
+            // 收藏与操作占位合并为一个整体，间距与行内一致
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(SongTableDefaults.actionButtonSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (columns.showFavoriteColumn) {
+                    SongTableSpacer(columnWidths.favoriteWidth)
+                }
+                if (columns.showInlineActions) {
+                    SongTableSpacer(SongTableDefaults.actionsWidth)
+                }
             }
-            // 与行内一致：收藏列之后的弹性空白
-            Spacer(modifier = Modifier.weight(1f))
-            if (columns.showInlineActions) {
-                SongTableSpacer(SongTableDefaults.actionsWidth)
-            }
-            // 与行内一致：操作列之后的弹性空白，使操作列居中于收藏列与专辑列之间
-            Spacer(modifier = Modifier.weight(1f))
             if (columns.showAlbumColumn) {
-                // 专辑列表头与行内一致，使用测量后的固定宽度
+                // 专辑列表头与行内一致，按占比宽度
                 SongTableCell(
                     text = stringResource(Res.string.album),
-                    width = albumWidth,
+                    width = columnWidths.albumWidth,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
