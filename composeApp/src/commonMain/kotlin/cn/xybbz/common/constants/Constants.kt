@@ -67,6 +67,11 @@ object Constants {
     const val UI_PREFETCH_DISTANCE = 5
 
     /**
+     * 底部加载页脚延迟展示时长，避免数据加载过快时页脚一闪而过
+     */
+    const val BOTTOM_LOADING_FOOTER_DELAY_MILLIS = 150L
+
+    /**
      * 专辑音乐的分页大小
      */
     const val ALBUM_MUSIC_LIST_PAGE = 500

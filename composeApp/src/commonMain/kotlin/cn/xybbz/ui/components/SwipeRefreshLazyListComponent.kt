@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
+import cn.xybbz.common.constants.Constants
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.LazyColumnNotComponent
 import cn.xybbz.ui.xy.XyTextSubSmall
@@ -267,9 +268,6 @@ fun ErrorContent(retry: () -> Unit) {
     }
 }
 
-/** 底部加载页脚延迟展示时长，避免数据加载过快时页脚一闪而过。 */
-private const val BottomLoadingFooterDelayMillis = 150L
-
 /**
  * 延迟展示加载状态。
  *
@@ -279,7 +277,7 @@ private const val BottomLoadingFooterDelayMillis = 150L
 @Composable
 internal fun rememberDelayedBottomLoading(
     isLoading: Boolean,
-    delayMillis: Long = BottomLoadingFooterDelayMillis,
+    delayMillis: Long = Constants.BOTTOM_LOADING_FOOTER_DELAY_MILLIS,
 ): Boolean {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(isLoading) {
