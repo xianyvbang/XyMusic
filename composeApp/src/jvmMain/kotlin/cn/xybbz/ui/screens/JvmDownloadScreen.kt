@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -53,7 +54,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,6 +97,7 @@ import cn.xybbz.ui.components.SongTableColumns
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
 import cn.xybbz.ui.components.show
+import cn.xybbz.ui.components.manualPagingFooter
 import cn.xybbz.ui.components.songTableItems
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.ext.jvmHoverDebounceClickable
@@ -108,6 +112,7 @@ import cn.xybbz.ui.xy.rememberXyTextHoverColor
 import cn.xybbz.viewmodel.DownloadViewModel
 import cn.xybbz.viewmodel.LocalViewModel
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -181,11 +186,16 @@ internal fun JvmLocalDownloadScreen(
         artistList = artistInfoLoader.artistList,
         onLoadArtistInfos = artistInfoLoader.loadArtistInfos,
     )
-    val allDownloadTasks by downloadViewModel.musicDownloadInfo.collectAsStateWithLifecycle()
     val favoriteSet by localViewModel.favoriteSet.collectAsStateWithLifecycle(emptyList())
-    val activeDownloadTasks = remember(allDownloadTasks) {
-        allDownloadTasks.filter(::isActiveDownloadTask)
-    }
+    // 本地歌曲手写游标分页状态：只包含当前已加载的行
+    val localPageState by localViewModel.localMusicPager.state.collectAsStateWithLifecycle()
+    // 下载中任务手写游标分页状态
+    val activePageState by downloadViewModel.activeTasksPager.state.collectAsStateWithLifecycle()
+    // 进度/状态内存覆盖表，避免进度更新触发数据库查询
+    val taskUpdateMap by downloadViewModel.taskUpdateMap.collectAsStateWithLifecycle()
+    // 本地已完成歌曲总数与下载中任务总数
+    val localMusicCount by localViewModel.localMusicCount.collectAsStateWithLifecycle()
+    val activeDownloadTaskCount by downloadViewModel.activeDownloadTaskCount.collectAsStateWithLifecycle()
     val currentPlayingMusicIdFlow = remember(localViewModel) {
         localViewModel.musicController.musicInfoFlow.map { musicInfo ->
             musicInfo?.itemId
@@ -197,17 +207,39 @@ internal fun JvmLocalDownloadScreen(
     // 本地歌曲选择状态：选择与删除都以下载记录 id 为准，避免同名歌曲或重复记录串选
     var isSelectingLocal by remember { mutableStateOf(false) }
     var selectedLocalDownloadIds by remember { mutableStateOf(emptySet<Long>()) }
-    // 本地已完成下载任务，按下载记录逐行绑定，同一首歌的多条记录也能单独选中
-    val localDownloadTasks by localViewModel.downloadMusicTasks.collectAsStateWithLifecycle()
-    // 本地歌曲行：下载记录 id 与还原出的歌曲信息一一对应，行下标与列表严格一致
-    val localSongRows = remember(localDownloadTasks) {
-        localDownloadTasks.mapNotNull { task ->
-            task.toMusicOrNull()?.let { music -> LocalDownloadSongRow(task.id, music) }
-        }
-    }
+    // 本地歌曲行：下载记录 id 与还原出的歌曲信息一一对应，行下标与已加载列表严格一致
+    val localSongRows = localPageState.items
     val localSongs = remember(localSongRows) { localSongRows.map { it.music } }
-    // 当前本地列表全部下载 id，用于全选与全选状态判断
-    val localDownloadIds = remember(localSongRows) { localSongRows.map { it.downloadId } }
+    // 页面统一滚动状态：两个标签共用，切换标签时回到顶部
+    val listState = rememberLazyListState()
+    // 全选需要按数据库查询全部 id，使用协程作用域
+    val coroutineScope = rememberCoroutineScope()
+
+    // 标签首次展示时加载各自第一页，并回到顶部
+    LaunchedEffect(selectedTab) {
+        when (selectedTab) {
+            JvmLocalDownloadTab.LocalSongs -> localViewModel.ensureLocalMusicLoaded()
+            JvmLocalDownloadTab.Downloading -> downloadViewModel.ensureActiveTasksLoaded()
+        }
+        listState.scrollToItem(0)
+    }
+
+    // 接近底部时加载下一页
+    LaunchedEffect(selectedTab, localPageState.items.size, activePageState.items.size) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .collect { last ->
+                when (selectedTab) {
+                    JvmLocalDownloadTab.LocalSongs -> if (last >= localPageState.items.size - 5) {
+                        localViewModel.loadMoreLocalMusic()
+                    }
+
+                    JvmLocalDownloadTab.Downloading -> if (last >= activePageState.items.size - 5) {
+                        downloadViewModel.loadMoreActiveTasks()
+                    }
+                }
+            }
+    }
+
     // 切换到下载列表时退出本地歌曲选择模式，避免选择状态残留
     LaunchedEffect(selectedTab) {
         if (selectedTab != JvmLocalDownloadTab.LocalSongs) {
@@ -219,7 +251,7 @@ internal fun JvmLocalDownloadScreen(
     val removeDownloadTitle = stringResource(Res.string.remove_download_title)
     val confirmClearDownloads = stringResource(
         Res.string.confirm_delete_download,
-        activeDownloadTasks.size
+        activeDownloadTaskCount
     )
     // 本地歌曲删除确认文案：明确提示会同步删除磁盘上的音乐文件
     val removeLocalMusicTitle = stringResource(Res.string.delete_local_music_title)
@@ -237,8 +269,8 @@ internal fun JvmLocalDownloadScreen(
             selectedLocalDownloadIds + downloadId
         }
     }
-    val isLocalSelectAll = localDownloadIds.isNotEmpty() &&
-            selectedLocalDownloadIds.containsAll(localDownloadIds)
+    // 全选状态按数据库总数判断，不依赖已加载行
+    val isLocalSelectAll = localMusicCount > 0 && selectedLocalDownloadIds.size >= localMusicCount
     val showDeleteLocalMusicDialog = {
         AlertDialogObject(
             title = removeLocalMusicTitle,
@@ -287,8 +319,8 @@ internal fun JvmLocalDownloadScreen(
         JvmLocalDownloadHeader(
             modifier = Modifier.padding(horizontal = XyTheme.dimens.outerHorizontalPadding),
             selectedTab = selectedTab,
-            localCount = localSongs.size,
-            downloadingCount = activeDownloadTasks.size,
+            localCount = localMusicCount,
+            downloadingCount = activeDownloadTaskCount,
             isSelectingLocal = isSelectingLocal,
             onSelectTab = { selectedTab = it },
             onOpenFolder = openDownloadFolder,
@@ -300,10 +332,10 @@ internal fun JvmLocalDownloadScreen(
                     isSelectingLocal = true
                 }
             },
-            onResumeAll = { downloadViewModel.resumeDownloads(activeDownloadTasks) },
-            onPauseAll = { downloadViewModel.pauseDownloads(activeDownloadTasks) },
+            onResumeAll = { downloadViewModel.resumeAllActive() },
+            onPauseAll = { downloadViewModel.pauseAllActive() },
             onClearAll = {
-                if (activeDownloadTasks.isNotEmpty()) {
+                if (activeDownloadTaskCount > 0) {
                     AlertDialogObject(
                         title = removeDownloadTitle,
                         body = confirmClearDownloads,
@@ -311,7 +343,7 @@ internal fun JvmLocalDownloadScreen(
                         icon = XyDialogIcon.Trash,
                         kicker = Res.string.dialog_kicker_danger,
                         onConfirmation = {
-                            downloadViewModel.deleteDownloads(activeDownloadTasks)
+                            downloadViewModel.deleteAllActive()
                         },
                         // 危险操作必须提供取消回调，动作区才会同时出现「取消」与「确定」
                         onDismissRequest = {},
@@ -333,12 +365,15 @@ internal fun JvmLocalDownloadScreen(
                 ),
                 selectedCount = selectedLocalDownloadIds.size,
                 isSelectAll = isLocalSelectAll,
-                canSelectAll = localDownloadIds.isNotEmpty(),
+                canSelectAll = localMusicCount > 0,
                 onToggleSelectAll = {
-                    selectedLocalDownloadIds = if (isLocalSelectAll) {
-                        emptySet()
+                    if (isLocalSelectAll) {
+                        selectedLocalDownloadIds = emptySet()
                     } else {
-                        localDownloadIds.toSet()
+                        // 全选只查询 id，不加载完整对象、不解析 JSON
+                        coroutineScope.launch {
+                            selectedLocalDownloadIds = localViewModel.getAllLocalDownloadIds().toSet()
+                        }
                     }
                 },
                 onCancel = {
@@ -357,6 +392,9 @@ internal fun JvmLocalDownloadScreen(
 
         ScreenLazyColumn(
             modifier = Modifier.weight(1f),
+            state = listState,
+            // 页脚由手写分页控制，避免首帧闪现“已经到底了”
+            showEndFooter = false,
             contentPadding = PaddingValues(
                 horizontal = XyTheme.dimens.outerHorizontalPadding,
             ),
@@ -390,7 +428,8 @@ internal fun JvmLocalDownloadScreen(
                                         musicId = music.itemId,
                                         albumId = music.album,
                                     ),
-                                    downloadList = localSongs,
+                                    // 只播放当前已加载的本地数据，不查询完整列表
+                                    downloadRows = localSongRows,
                                     playerModeEnum = PlayerModeEnum.SEQUENTIAL_PLAYBACK,
                                 )
                             }
@@ -437,16 +476,22 @@ internal fun JvmLocalDownloadScreen(
                             modifier = Modifier.background(MaterialTheme.colorScheme.background),
                         )
                     }
-                    items(activeDownloadTasks, key = { it.id }) { task ->
+                    items(activePageState.items, key = { it.id }) { task ->
+                        // 进度/状态优先使用内存覆盖数据
+                        val displayTask = taskUpdateMap[task.id] ?: task
                         JvmDownloadTableRow(
-                            task = task,
-                            onPause = { downloadViewModel.pauseDownload(task.id) },
-                            onResume = { downloadViewModel.resumeDownload(task.id) },
-                            onDelete = { downloadViewModel.deleteDownload(task.id) },
+                            task = displayTask,
+                            onPause = { downloadViewModel.pauseDownload(displayTask.id) },
+                            onResume = { downloadViewModel.resumeDownload(displayTask.id) },
+                            onDelete = { downloadViewModel.deleteDownload(displayTask.id) },
                         )
                     }
                 }
             }
+            // 手写分页页脚：当前标签的加载中/到底状态
+            manualPagingFooter(
+                if (selectedTab == JvmLocalDownloadTab.LocalSongs) localPageState else activePageState
+            )
         }
     }
 }
@@ -980,28 +1025,6 @@ private fun XyDownload.toMusicOrNull(): XyMusic? {
         }.getOrNull()
     }
 }
-
-private fun isActiveDownloadTask(task: XyDownload): Boolean {
-    return when (task.status) {
-        DownloadStatus.COMPLETED,
-        DownloadStatus.CANCEL -> false
-
-        DownloadStatus.QUEUED,
-        DownloadStatus.DOWNLOADING,
-        DownloadStatus.PAUSED,
-        DownloadStatus.FAILED -> true
-    }
-}
-
-/**
- * 本地歌曲行：绑定下载记录 id 与还原出的歌曲信息。
- *
- * 同一首歌可能对应多条下载记录，行级选择必须依赖下载 id，不能只按歌曲 id 匹配。
- */
-private data class LocalDownloadSongRow(
-    val downloadId: Long,
-    val music: XyMusic,
-)
 
 /**
  * 本地歌曲选择操作栏。

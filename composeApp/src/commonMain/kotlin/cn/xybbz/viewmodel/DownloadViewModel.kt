@@ -27,15 +27,17 @@ import androidx.lifecycle.viewModelScope
 import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.common.enums.DownloadTypes
 import cn.xybbz.download.DownloaderManager
+import cn.xybbz.download.core.DownloadListener
 import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.download.database.data.XyDownload
 import cn.xybbz.download.enums.DownloadStatus
 import cn.xybbz.localdata.data.music.XyMusic
-import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.sample
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
@@ -46,20 +48,114 @@ class DownloadViewModel(
     private val downloaderManager: DownloaderManager
 ) : ViewModel() {
 
+    /** 下载中列表包含的状态：排队、下载中、暂停、失败。 */
+    private val activeStatuses = listOf(
+        DownloadStatus.QUEUED,
+        DownloadStatus.DOWNLOADING,
+        DownloadStatus.PAUSED,
+        DownloadStatus.FAILED
+    )
 
-    @OptIn(FlowPreview::class)
-    val musicDownloadInfo: StateFlow<List<XyDownload>> =
-        downloadDb.downloadDao.getAllMusicTasksFlow(
+    /** 当前全部音乐下载任务数量。 */
+    val downloadTaskCount: StateFlow<Int> =
+        downloadDb.downloadDao.selectMusicTaskCountFlow(
             notTypeData = DownloadTypes.APK.toString(),
             mediaLibraryId = datasourceServer.getConnectionId().toString()
         )
-            .sample(200)
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
-                initialValue = emptyList()
+                initialValue = 0
             )
 
+    /** 当前下载中任务数量。 */
+    val activeDownloadTaskCount: StateFlow<Int> =
+        downloadDb.downloadDao.getAllMusicTasksDownloadCountFlow(
+            notTypeData = DownloadTypes.APK.toString(),
+            status = activeStatuses,
+            mediaLibraryId = datasourceServer.getConnectionId().toString()
+        )
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = 0
+            )
+
+    /**
+     * 全部下载任务分页器：每页 1000 行，按 (createTime, id) 游标分页。
+     *
+     * 不使用 Room PagingSource，避免下载进度落库导致整页失效刷新。
+     */
+    val allTasksPager = CursorPager<XyDownload>(
+        scope = viewModelScope,
+        idOf = { it.id },
+        loadPage = { cursor ->
+            val tasks = downloadDb.downloadDao.selectMusicTasksAfter(
+                notTypeData = DownloadTypes.APK.toString(),
+                mediaLibraryId = datasourceServer.getConnectionId().toString(),
+                lastCreateTime = cursor?.createTime,
+                lastId = cursor?.id,
+                limit = DOWNLOAD_PAGE_SIZE
+            )
+            CursorPage(
+                items = tasks,
+                nextCursor = tasks.lastOrNull()?.let { DownloadCursor(it.createTime, it.id) },
+                hasMore = tasks.size == DOWNLOAD_PAGE_SIZE
+            )
+        }
+    )
+
+    /** 下载中任务分页器：同样使用游标分页，只查进行中的状态。 */
+    val activeTasksPager = CursorPager<XyDownload>(
+        scope = viewModelScope,
+        idOf = { it.id },
+        loadPage = { cursor ->
+            val tasks = downloadDb.downloadDao.selectActiveMusicTasksAfter(
+                notTypeData = DownloadTypes.APK.toString(),
+                statuses = activeStatuses,
+                mediaLibraryId = datasourceServer.getConnectionId().toString(),
+                lastCreateTime = cursor?.createTime,
+                lastId = cursor?.id,
+                limit = DOWNLOAD_PAGE_SIZE
+            )
+            CursorPage(
+                items = tasks,
+                nextCursor = tasks.lastOrNull()?.let { DownloadCursor(it.createTime, it.id) },
+                hasMore = tasks.size == DOWNLOAD_PAGE_SIZE
+            )
+        }
+    )
+
+    /** 进度/状态内存覆盖表：key 为任务 id，避免进度更新触发数据库查询。 */
+    private val _taskUpdateMap = MutableStateFlow<Map<Long, XyDownload>>(emptyMap())
+    val taskUpdateMap: StateFlow<Map<Long, XyDownload>> = _taskUpdateMap.asStateFlow()
+
+    // 记录上一次状态，用于区分“进度更新”和“状态迁移”
+    private val knownStatuses = mutableMapOf<Long, DownloadStatus>()
+
+    /** 下载任务事件监听：维护进度覆盖与列表结构变化。 */
+    private val downloadListener = object : DownloadListener {
+        override fun onTaskUpdated(task: XyDownload) {
+            _taskUpdateMap.update { it + (task.id to task) }
+
+            val previous = knownStatuses[task.id]
+            knownStatuses[task.id] = task.status
+            val isActive = task.status in activeStatuses
+            val wasActive = previous in activeStatuses
+
+            when {
+                // 新进入下载中列表
+                isActive && !wasActive -> activeTasksPager.insertAtTop(task)
+                // 完成、取消等离开下载中列表
+                !isActive && wasActive -> activeTasksPager.removeByIds(setOf(task.id))
+            }
+
+            // 全部下载列表只在新任务出现时插入顶部，状态变化由 taskUpdateMap 覆盖展示
+            if (previous == null) {
+                allTasksPager.insertAtTop(task)
+            }
+        }
+    }
 
     var isMultiSelectMode by mutableStateOf(false)
         private set
@@ -67,13 +163,40 @@ class DownloadViewModel(
     var isSelectAll by mutableStateOf(false)
         private set
 
-
     val selectedTaskIds = mutableStateSetOf<Long>()
+
+    init {
+        downloaderManager.addListener(downloadListener)
+    }
+
+    override fun onCleared() {
+        downloaderManager.removerListener(downloadListener)
+        super.onCleared()
+    }
+
+    /** 加载全部下载任务第一页。 */
+    fun ensureAllTasksLoaded() = allTasksPager.ensureFirstPageLoaded()
+
+    /** 加载下载中任务第一页。 */
+    fun ensureActiveTasksLoaded() = activeTasksPager.ensureFirstPageLoaded()
+
+    /** 全部下载列表触底加载下一页。 */
+    fun loadMoreAllTasks() = allTasksPager.loadMore()
+
+    /** 下载中列表触底加载下一页。 */
+    fun loadMoreActiveTasks() = activeTasksPager.loadMore()
 
     fun pauseDownload(id: Long) = downloaderManager.pause(id)
     fun resumeDownload(id: Long) = downloaderManager.resume(id)
     fun cancelDownload(id: Long) = downloaderManager.cancel(id)
-    fun deleteDownload(id: Long) = downloaderManager.delete(id)
+
+    fun deleteDownload(id: Long) {
+        downloaderManager.delete(id)
+        // 删除后本地移除行，避免整页重新查询
+        allTasksPager.removeByIds(setOf(id))
+        activeTasksPager.removeByIds(setOf(id))
+        _taskUpdateMap.update { it - id }
+    }
 
     fun pauseDownloads(tasks: List<XyDownload>) {
         val ids = tasks
@@ -99,9 +222,59 @@ class DownloadViewModel(
         val ids = tasks.map { it.id }.toLongArray()
         if (ids.isNotEmpty()) {
             downloaderManager.delete(*ids)
+            // 删除后从两个分页列表和进度覆盖表中移除
+            val idSet = ids.toSet()
+            allTasksPager.removeByIds(idSet)
+            activeTasksPager.removeByIds(idSet)
+            _taskUpdateMap.update { it - idSet }
         }
     }
 
+    /** 暂停当前全部进行中的任务（不依赖已加载分页数据）。 */
+    fun pauseAllActive() {
+        viewModelScope.launch {
+            val ids = downloadDb.downloadDao.selectActiveMusicTaskIds(
+                notTypeData = DownloadTypes.APK.toString(),
+                statuses = activeStatuses,
+                mediaLibraryId = datasourceServer.getConnectionId().toString()
+            )
+            if (ids.isNotEmpty()) {
+                downloaderManager.pause(*ids.toLongArray())
+            }
+        }
+    }
+
+    /** 继续当前全部已暂停/失败的任务。 */
+    fun resumeAllActive() {
+        viewModelScope.launch {
+            val ids = downloadDb.downloadDao.selectActiveMusicTaskIds(
+                notTypeData = DownloadTypes.APK.toString(),
+                statuses = activeStatuses,
+                mediaLibraryId = datasourceServer.getConnectionId().toString()
+            )
+            if (ids.isNotEmpty()) {
+                downloaderManager.resume(*ids.toLongArray())
+            }
+        }
+    }
+
+    /** 删除当前全部进行中的任务。 */
+    fun deleteAllActive() {
+        viewModelScope.launch {
+            val ids = downloadDb.downloadDao.selectActiveMusicTaskIds(
+                notTypeData = DownloadTypes.APK.toString(),
+                statuses = activeStatuses,
+                mediaLibraryId = datasourceServer.getConnectionId().toString()
+            )
+            if (ids.isNotEmpty()) {
+                downloaderManager.delete(*ids.toLongArray())
+                val idSet = ids.toSet()
+                allTasksPager.removeByIds(idSet)
+                activeTasksPager.removeByIds(idSet)
+                _taskUpdateMap.update { map -> map - idSet }
+            }
+        }
+    }
 
     fun enterMultiSelectMode() {
         isMultiSelectMode = true
@@ -118,10 +291,10 @@ class DownloadViewModel(
             isSelectAll = false
             selectedTaskIds.remove(taskId)
         } else {
-            //判断是否已经全选
-            val downloadIds = musicDownloadInfo.value.map { it.id }
             selectedTaskIds.add(taskId)
-            if (selectedTaskIds.containsAll(downloadIds)) {
+            // 用计数判断是否已全选，避免依赖全量列表
+            val total = downloadTaskCount.value
+            if (total > 0 && selectedTaskIds.size >= total) {
                 isSelectAll = true
             }
         }
@@ -133,51 +306,58 @@ class DownloadViewModel(
 
     fun toggleSelectionAll() {
         viewModelScope.launch {
-            val downloadIds = musicDownloadInfo.value.map { it.id }
             if (isSelectAll) {
                 selectedTaskIds.clear()
                 isSelectAll = false
             } else {
+                // 只查 id，不加载完整对象、不解析 JSON
+                val ids = downloadDb.downloadDao.selectMusicTaskIds(
+                    notTypeData = DownloadTypes.APK.toString(),
+                    mediaLibraryId = datasourceServer.getConnectionId().toString()
+                )
+                selectedTaskIds.addAll(ids)
                 isSelectAll = true
-                selectedTaskIds.addAll(downloadIds)
             }
         }
     }
-
 
     suspend fun getMusicInfoById(itemId: String): XyMusic? {
         return datasourceServer.selectMusicInfoById(itemId)
     }
 
-
     fun performBatchPause() {
-        val idsToPause = selectedTaskIds
+        val idsToPause = selectedTaskIds.toLongArray()
         if (idsToPause.isNotEmpty()) {
-            downloaderManager.pause(*idsToPause.toLongArray())
+            downloaderManager.pause(*idsToPause)
         }
         exitMultiSelectMode()
     }
 
     fun performBatchResume() {
-        val idsToResume = selectedTaskIds
+        val idsToResume = selectedTaskIds.toLongArray()
         if (idsToResume.isNotEmpty()) {
-            downloaderManager.resume(*idsToResume.toLongArray())
+            downloaderManager.resume(*idsToResume)
         }
         exitMultiSelectMode()
     }
 
     fun performBatchCancel() {
-        val idsToCancel = selectedTaskIds
+        val idsToCancel = selectedTaskIds.toLongArray()
         if (idsToCancel.isNotEmpty()) {
-            downloaderManager.cancel(*idsToCancel.toLongArray())
+            downloaderManager.cancel(*idsToCancel)
         }
         exitMultiSelectMode()
     }
 
     fun performBatchDelete() {
-        val idsToCancel = selectedTaskIds
-        if (idsToCancel.isNotEmpty()) {
-            downloaderManager.delete(*idsToCancel.toLongArray())
+        val idsToDelete = selectedTaskIds.toLongArray()
+        if (idsToDelete.isNotEmpty()) {
+            downloaderManager.delete(*idsToDelete)
+            // 删除后从两个分页列表和进度覆盖表中移除
+            val idSet = idsToDelete.toSet()
+            allTasksPager.removeByIds(idSet)
+            activeTasksPager.removeByIds(idSet)
+            _taskUpdateMap.update { it - idSet }
         }
         exitMultiSelectMode()
     }

@@ -180,4 +180,120 @@ interface XyDownloadDao {
 
     @Query("SELECT * FROM xy_download where typeData = :typeData and (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId) ORDER BY createTime DESC limit 1")
     suspend fun getOne(typeData: String, mediaLibraryId: String?): XyDownload?
+
+    /**
+     * 按状态游标分页查询音乐任务。
+     *
+     * 游标为 (createTime, id)，与 ORDER BY createTime DESC, id DESC 对应，
+     * 避免新增/删除导致 OFFSET 错位。
+     */
+    @Query(
+        """
+        SELECT * FROM xy_download
+        WHERE status = :status
+          AND typeData != :notTypeData
+          AND (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId)
+          AND (
+            :lastCreateTime IS NULL
+            OR createTime < :lastCreateTime
+            OR (createTime = :lastCreateTime AND id < :lastId)
+          )
+        ORDER BY createTime DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun selectMusicTasksByStatusAfter(
+        notTypeData: String,
+        status: DownloadStatus,
+        mediaLibraryId: String?,
+        lastCreateTime: Long?,
+        lastId: Long?,
+        limit: Int
+    ): List<XyDownload>
+
+    /** 全量音乐任务（不限状态）的游标分页查询。 */
+    @Query(
+        """
+        SELECT * FROM xy_download
+        WHERE typeData != :notTypeData
+          AND (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId)
+          AND (
+            :lastCreateTime IS NULL
+            OR createTime < :lastCreateTime
+            OR (createTime = :lastCreateTime AND id < :lastId)
+          )
+        ORDER BY createTime DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun selectMusicTasksAfter(
+        notTypeData: String,
+        mediaLibraryId: String?,
+        lastCreateTime: Long?,
+        lastId: Long?,
+        limit: Int
+    ): List<XyDownload>
+
+    /** 指定状态集合（下载中列表）的游标分页查询。 */
+    @Query(
+        """
+        SELECT * FROM xy_download
+        WHERE status IN (:statuses)
+          AND typeData != :notTypeData
+          AND (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId)
+          AND (
+            :lastCreateTime IS NULL
+            OR createTime < :lastCreateTime
+            OR (createTime = :lastCreateTime AND id < :lastId)
+          )
+        ORDER BY createTime DESC, id DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun selectActiveMusicTasksAfter(
+        notTypeData: String,
+        statuses: List<DownloadStatus>,
+        mediaLibraryId: String?,
+        lastCreateTime: Long?,
+        lastId: Long?,
+        limit: Int
+    ): List<XyDownload>
+
+    /** 全部音乐任务数量轻量 Flow（用于全选与计数展示）。 */
+    @Query(
+        "SELECT count(id) FROM xy_download where typeData != :notTypeData and (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId)"
+    )
+    fun selectMusicTaskCountFlow(
+        notTypeData: String,
+        mediaLibraryId: String?
+    ): Flow<Int>
+
+    /** 按状态查询全部任务 id，只取 id，不加载完整对象、不解析 JSON。 */
+    @Query(
+        "SELECT id FROM xy_download where status = :status and typeData != :notTypeData and (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId)"
+    )
+    suspend fun selectMusicTaskIdsByStatus(
+        notTypeData: String,
+        status: DownloadStatus,
+        mediaLibraryId: String?
+    ): List<Long>
+
+    /** 查询全部任务 id（不限状态）。 */
+    @Query(
+        "SELECT id FROM xy_download where typeData != :notTypeData and (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId)"
+    )
+    suspend fun selectMusicTaskIds(
+        notTypeData: String,
+        mediaLibraryId: String?
+    ): List<Long>
+
+    /** 按状态集合查询全部任务 id（下载中列表）。 */
+    @Query(
+        "SELECT id FROM xy_download where status IN (:statuses) and typeData != :notTypeData and (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId)"
+    )
+    suspend fun selectActiveMusicTaskIds(
+        notTypeData: String,
+        statuses: List<DownloadStatus>,
+        mediaLibraryId: String?
+    ): List<Long>
 }

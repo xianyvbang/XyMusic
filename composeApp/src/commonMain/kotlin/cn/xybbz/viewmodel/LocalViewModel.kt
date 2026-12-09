@@ -27,6 +27,7 @@ import cn.xybbz.common.enums.DownloadTypes
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.download.DownloaderManager
+import cn.xybbz.download.core.DownloadListener
 import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.download.database.data.XyDownload
 import cn.xybbz.download.enums.DownloadStatus
@@ -35,12 +36,25 @@ import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.localdata.enums.PlayerModeEnum
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
+
+/** 本地已下载歌曲行：绑定下载记录 id、排序游标、文件路径和歌曲信息。 */
+data class DownloadedMusicRow(
+    /** 下载记录 id，用于选择、删除和列表 key */
+    val downloadId: Long,
+    /** 下载记录创建时间，用于游标分页排序 */
+    val createTime: Long,
+    /** 下载文件最终路径 */
+    val filePath: String,
+    /** 解析出的歌曲信息 */
+    val music: XyMusic,
+)
 
 @KoinViewModel
 class LocalViewModel(
@@ -55,14 +69,9 @@ class LocalViewModel(
 
     val favoriteSet = db.musicDao.selectFavoriteListFlow()
 
-    /**
-     * 本地已下载歌曲对应的下载任务列表。
-     *
-     * 列表页需要按下载记录 id 做选择与删除，因此对外暴露原始任务，
-     * 由页面自己映射音乐信息，避免同名歌曲或重复下载记录串选。
-     */
-    val downloadMusicTasks: StateFlow<List<XyDownload>> =
-        downloadDb.downloadDao.getAllMusicTasksFlow(
+    /** 本地已完成歌曲数量，用于空态与全选判断。 */
+    val localMusicCount: StateFlow<Int> =
+        downloadDb.downloadDao.getAllMusicTasksCountFlow(
             notTypeData = DownloadTypes.APK.toString(),
             status = DownloadStatus.COMPLETED,
             mediaLibraryId = dataSourceManager.getConnectionId().toString()
@@ -70,37 +79,107 @@ class LocalViewModel(
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
-                initialValue = emptyList()
+                initialValue = 0
             )
 
-    val musicDownloadInfo: StateFlow<List<XyMusic>> =
-        downloadMusicTasks
-            .map { downloadList ->
-                downloadList.mapNotNull { it.toLocalMusic() }
+    /**
+     * 本地已下载歌曲分页器：按 (createTime, id) 游标分页，每页 1000 行。
+     *
+     * 不使用 Room PagingSource，避免下载进度落库导致整页刷新。
+     */
+    val localMusicPager = CursorPager<DownloadedMusicRow>(
+        scope = viewModelScope,
+        idOf = { it.downloadId },
+        loadPage = { cursor ->
+            // JSON 解析耗时，放到默认调度器执行
+            withContext(Dispatchers.Default) {
+                val tasks = downloadDb.downloadDao.selectMusicTasksByStatusAfter(
+                    notTypeData = DownloadTypes.APK.toString(),
+                    status = DownloadStatus.COMPLETED,
+                    mediaLibraryId = dataSourceManager.getConnectionId().toString(),
+                    lastCreateTime = cursor?.createTime,
+                    lastId = cursor?.id,
+                    limit = DOWNLOAD_PAGE_SIZE
+                )
+                CursorPage(
+                    items = tasks.mapNotNull { task ->
+                        task.toLocalMusicOrNull()?.let { music ->
+                            DownloadedMusicRow(task.id, task.createTime, task.filePath, music)
+                        }
+                    },
+                    // 游标基于原始数据库行，不因解析失败而中断
+                    nextCursor = tasks.lastOrNull()?.let { DownloadCursor(it.createTime, it.id) },
+                    hasMore = tasks.size == DOWNLOAD_PAGE_SIZE
+                )
             }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = emptyList()
-            )
+        }
+    )
 
+    /** 下载完成事件监听：把新完成的歌曲插入本地列表顶部。 */
+    private val downloadListener = object : DownloadListener {
+        override fun onTaskUpdated(task: XyDownload) {
+            if (task.status != DownloadStatus.COMPLETED) return
+            if (task.typeData == DownloadTypes.APK.toString()) return
+            if (task.mediaLibraryId != dataSourceManager.getConnectionId().toString()) return
+            viewModelScope.launch(Dispatchers.Default) {
+                task.toLocalMusicOrNull()?.let { music ->
+                    localMusicPager.insertAtTop(
+                        DownloadedMusicRow(task.id, task.createTime, task.filePath, music)
+                    )
+                }
+            }
+        }
+    }
+
+    init {
+        downloaderManager.addListener(downloadListener)
+    }
+
+    override fun onCleared() {
+        downloaderManager.removerListener(downloadListener)
+        super.onCleared()
+    }
+
+    /** 页面首次展示时加载本地歌曲第一页。 */
+    fun ensureLocalMusicLoaded() = localMusicPager.ensureFirstPageLoaded()
+
+    /** 列表触底时加载下一页。 */
+    fun loadMoreLocalMusic() = localMusicPager.loadMore()
+
+    /** 查询当前媒体库下全部已完成音乐任务 id，用于全选。 */
+    suspend fun getAllLocalDownloadIds(): List<Long> =
+        downloadDb.downloadDao.selectMusicTaskIdsByStatus(
+            notTypeData = DownloadTypes.APK.toString(),
+            status = DownloadStatus.COMPLETED,
+            mediaLibraryId = dataSourceManager.getConnectionId().toString()
+        )
+
+    /**
+     * 播放本地歌曲。
+     *
+     * 只使用当前已加载的行，不查询、不解析完整列表。
+     *
+     * @param downloadRows 当前列表已加载的本地歌曲行
+     */
     fun musicList(
         onMusicPlayParameter: OnMusicPlayParameter,
-        downloadList: List<XyMusic>,
+        downloadRows: List<DownloadedMusicRow>,
         playerModeEnum: PlayerModeEnum? = null
     ) {
         viewModelScope.launch {
-            val downloadPathMap = downloadMusicTasks.value.mapNotNull { download ->
-                playableDownloadFilePath(download.filePath)?.let { filePath -> download.uid to filePath }
+            val downloadPathMap = downloadRows.mapNotNull { row ->
+                playableDownloadFilePath(row.filePath)?.let { filePath ->
+                    row.music.itemId to filePath
+                }
             }.toMap()
 
             musicPlayContext.musicList(
                 onMusicPlayParameter,
-                downloadList.map { music ->
+                downloadRows.map { row ->
                     MusicPlayAssembler.toPlayMusic(
-                        music = music,
-                        ifFavoriteStatus = db.musicDao.selectIfFavoriteByMusic(music.itemId),
-                        filePath = downloadPathMap[music.itemId]
+                        music = row.music,
+                        ifFavoriteStatus = db.musicDao.selectIfFavoriteByMusic(row.music.itemId),
+                        filePath = downloadPathMap[row.music.itemId]
                     )
                 },
                 playerModeEnum
@@ -108,9 +187,10 @@ class LocalViewModel(
         }
     }
 
-    private fun XyDownload.toLocalMusic(): XyMusic? {
+    /** 把下载记录解析为本地歌曲，数据缺失时返回 null。 */
+    private fun XyDownload.toLocalMusicOrNull(): XyMusic? {
         return data?.let {
-            jsonSerializer.decodeFromString<XyMusic>(it)
+            runCatching { jsonSerializer.decodeFromString<XyMusic>(it) }.getOrNull()
         }
     }
 
@@ -126,6 +206,8 @@ class LocalViewModel(
         viewModelScope.launch {
             // 直接按下载记录 id 删除，文件与记录由下载调度器同步清理
             downloaderManager.deleteAndAwait(*downloadIds.toLongArray(), deleteFile = true)
+            // 删除后本地移除行，避免整页重新查询
+            localMusicPager.removeByIds(downloadIds.toSet())
         }
     }
 }

@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -46,8 +47,10 @@ import androidx.compose.material3.ProgressIndicatorDefaults.drawStopIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -70,6 +73,7 @@ import cn.xybbz.ui.components.ScreenLazyColumn
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
 import cn.xybbz.ui.components.XySelectAllComponent
+import cn.xybbz.ui.components.manualPagingFooter
 import cn.xybbz.ui.components.show
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.theme.XyTheme
@@ -122,7 +126,27 @@ fun DownloadScreen(
         downloadViewModel.selectedTaskIds.size
     )
 
-    val tasks by downloadViewModel.musicDownloadInfo.collectAsStateWithLifecycle()
+    // 下载列表手写游标分页状态
+    val downloadState by downloadViewModel.allTasksPager.state.collectAsStateWithLifecycle()
+    // 进度/状态内存覆盖表，避免进度更新触发数据库查询
+    val taskUpdateMap by downloadViewModel.taskUpdateMap.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+
+    // 首次进入加载第一页
+    LaunchedEffect(Unit) {
+        downloadViewModel.ensureAllTasksLoaded()
+    }
+
+    // 接近底部时加载下一页
+    LaunchedEffect(listState, downloadState.items.size) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .collect { last ->
+                if (last >= downloadState.items.size - 5) {
+                    downloadViewModel.loadMoreAllTasks()
+                }
+            }
+    }
+
     XyColumnScreen {
         MultiSelectTopAppEnd(
             isMultiSelectMode = downloadViewModel.isMultiSelectMode,
@@ -152,32 +176,38 @@ fun DownloadScreen(
         )
 
         ScreenLazyColumn(
+            state = listState,
+            // 页脚由手写分页控制，避免首帧闪现“已经到底了”
+            showEndFooter = false,
             contentPadding = PaddingValues(
                 XyTheme.dimens.outerHorizontalPadding
             ),
             verticalArrangement = Arrangement.spacedBy(XyTheme.dimens.innerVerticalPadding),
         ) {
-            items(tasks, key = { it.id }) { task ->
+            items(downloadState.items, key = { it.id }) { task ->
+                // 进度/状态优先使用内存覆盖数据
+                val displayTask = taskUpdateMap[task.id] ?: task
                 DownloadItemTrailingContent(
-                    task = task,
+                    task = displayTask,
                     isMultiSelectMode = downloadViewModel.isMultiSelectMode,
-                    isSelected = downloadViewModel.selectedTaskIds.contains(task.id),
+                    isSelected = downloadViewModel.selectedTaskIds.contains(displayTask.id),
                     onItemClick = {
                         if (downloadViewModel.isMultiSelectMode) {
-                            downloadViewModel.toggleSelection(task.id)
+                            downloadViewModel.toggleSelection(displayTask.id)
                         }
                     },
                     onItemLongClick = {
                         downloadViewModel.enterMultiSelectMode()
-                        downloadViewModel.toggleSelection(task.id)
+                        downloadViewModel.toggleSelection(displayTask.id)
                     },
-                    onPause = { downloadViewModel.pauseDownload(task.id) },
-                    onResume = { downloadViewModel.resumeDownload(task.id) },
-                    onCancel = { downloadViewModel.cancelDownload(task.id) },
-                    onDelete = { downloadViewModel.deleteDownload(task.id) },
+                    onPause = { downloadViewModel.pauseDownload(displayTask.id) },
+                    onResume = { downloadViewModel.resumeDownload(displayTask.id) },
+                    onCancel = { downloadViewModel.cancelDownload(displayTask.id) },
+                    onDelete = { downloadViewModel.deleteDownload(displayTask.id) },
                     onGetMusicInfo = { downloadViewModel.getMusicInfoById(it) }
                 )
             }
+            manualPagingFooter(downloadState)
         }
     }
 }
