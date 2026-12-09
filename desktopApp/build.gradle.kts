@@ -52,6 +52,9 @@ compose.desktop {
         jvmArgs += listOf(
             "-Dcn.xybbz.packageVersion=$appVersionName",
             "-Dcn.xybbz.packageName=$desktopPackageName",
+            // Windows Direct3D 交互式缩放改为同步渲染，避免拖动窗口边缘时把上一帧拉伸铺满新窗口，
+            // 导致侧边栏等固定宽度区域出现瞬时缩放；非 Windows 平台会忽略该属性。
+            "-Dskiko.rendering.windows.direct3DSynchronousLiveResize=true",
         )
 
         buildTypes.release.proguard {
