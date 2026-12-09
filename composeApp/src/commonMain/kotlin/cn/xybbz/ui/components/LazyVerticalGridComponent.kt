@@ -118,6 +118,8 @@ fun <T : Any> LazyVerticalGridComponent(
     bottomItem: (LazyGridScope.() -> Unit)? = null,
     content: LazyGridScope.() -> Unit
 ) {
+    // 加载页脚延迟展示，避免数据加载过快时闪烁
+    val bottomLoadingVisible = rememberDelayedBottomLoading(pagingUiState.shouldShowBottomLoading)
 
     LazyVerticalGridComponent(
         modifier = modifier,
@@ -127,6 +129,7 @@ fun <T : Any> LazyVerticalGridComponent(
         content()
         lazyColumBottomComponent(
             pagingUiState = pagingUiState,
+            bottomLoadingVisible = bottomLoadingVisible,
             items = pageListItems
         )
 
@@ -205,14 +208,19 @@ internal expect fun PlatformLazyVerticalGridComponent(
 fun <T : Any> LazyGridScope.lazyColumBottomComponent(
     retry: (() -> Unit)? = null,
     pagingUiState: PagingUiState,
+    bottomLoadingVisible: Boolean,
     items: LazyPagingItems<T>?
 ) {
 
-    item(span = { GridItemSpan(maxLineSpan) }) {
-        LazyLoadingAndStatus(
-            text = stringResource(pagingUiState.bottomText),
-            ifLoading = pagingUiState.shouldShowBottomLoading
-        )
+    // 已确定的状态立即展示；加载状态只有在延迟时间到达后才展示。
+    // 有数据但未到末页、以及首帧空档都不会创建页脚 item。
+    if (pagingUiState.hasSettledBottomStatus || bottomLoadingVisible) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            LazyLoadingAndStatus(
+                text = stringResource(pagingUiState.bottomText),
+                ifLoading = bottomLoadingVisible
+            )
+        }
     }
 
     when {

@@ -46,6 +46,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,6 +60,7 @@ import androidx.paging.compose.LazyPagingItems
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.LazyColumnNotComponent
 import cn.xybbz.ui.xy.XyTextSubSmall
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -75,9 +81,10 @@ fun <T : Any> SwipeRefreshListComponent(
     modifier: Modifier = Modifier,
     lazyState: LazyListState = rememberLazyListState(),
     collectAsLazyPagingItems: LazyPagingItems<T>?,
-    lazyColumBottom: (LazyListScope.(PagingUiState) -> Unit)? = { pagingUiState ->
+    lazyColumBottom: (LazyListScope.(PagingUiState, Boolean) -> Unit)? = { pagingUiState, bottomLoadingVisible ->
         lazyColumBottomComponent(
             pagingUiState = pagingUiState,
+            bottomLoadingVisible = bottomLoadingVisible,
         ) { collectAsLazyPagingItems }
     },
     bottomItem: (LazyListScope.() -> Unit)? = {
@@ -88,6 +95,8 @@ fun <T : Any> SwipeRefreshListComponent(
     listContent: LazyListScope.(LazyPagingItems<T>) -> Unit,
 ) {
     val pagingUiState = collectAsLazyPagingItems.toPagingUiState(treatNullAsInitialLoading = true)
+    // 加载页脚延迟展示，避免数据加载过快时闪烁
+    val bottomLoadingVisible = rememberDelayedBottomLoading(pagingUiState.shouldShowBottomLoading)
     val state = rememberPullToRefreshState()
 
     PullToRefreshBox(
@@ -105,7 +114,8 @@ fun <T : Any> SwipeRefreshListComponent(
 
             lazyColumBottom?.invoke(
                 this,
-                pagingUiState
+                pagingUiState,
+                bottomLoadingVisible
             )
         }
     }
@@ -124,6 +134,8 @@ fun <T : Any> LazyListComponent(
     listContent: LazyListScope.(LazyPagingItems<T>) -> Unit,
 ) {
     val pagingUiState = collectAsLazyPagingItems.toPagingUiState(treatNullAsInitialLoading = true)
+    // 加载页脚延迟展示，避免数据加载过快时闪烁
+    val bottomLoadingVisible = rememberDelayedBottomLoading(pagingUiState.shouldShowBottomLoading)
 
     LazyColumnNotComponent(modifier = modifier, state = state) {
         collectAsLazyPagingItems?.let {
@@ -131,6 +143,7 @@ fun <T : Any> LazyListComponent(
         }
         lazyColumBottomComponent(
             pagingUiState = pagingUiState,
+            bottomLoadingVisible = bottomLoadingVisible,
         ) { collectAsLazyPagingItems }
     }
 }
@@ -141,14 +154,19 @@ fun <T : Any> LazyListComponent(
 fun <T : Any> LazyListScope.lazyColumBottomComponent(
     retry: (() -> Unit)? = null,
     pagingUiState: PagingUiState,
+    bottomLoadingVisible: Boolean,
     onHomeMusicPagingItems: () -> LazyPagingItems<T>?
 ) {
 
-    item {
-        LazyLoadingAndStatus(
-            text = stringResource(pagingUiState.bottomText),
-            ifLoading = pagingUiState.shouldShowBottomLoading
-        )
+    // 已确定的状态立即展示；加载状态只有在延迟时间到达后才展示。
+    // 有数据但未到末页、以及首帧空档都不会创建页脚 item。
+    if (pagingUiState.hasSettledBottomStatus || bottomLoadingVisible) {
+        item {
+            LazyLoadingAndStatus(
+                text = stringResource(pagingUiState.bottomText),
+                ifLoading = bottomLoadingVisible
+            )
+        }
     }
 
     when {
@@ -247,6 +265,32 @@ fun ErrorContent(retry: () -> Unit) {
             )
         ) { Text(text = stringResource(Res.string.retry_button), color = Color.White) }
     }
+}
+
+/** 底部加载页脚延迟展示时长，避免数据加载过快时页脚一闪而过。 */
+private const val BottomLoadingFooterDelayMillis = 150L
+
+/**
+ * 延迟展示加载状态。
+ *
+ * 只有 [isLoading] 持续为 true 超过 [delayMillis] 才返回 true；
+ * 加载很快结束时不会产生任何可见页脚。
+ */
+@Composable
+internal fun rememberDelayedBottomLoading(
+    isLoading: Boolean,
+    delayMillis: Long = BottomLoadingFooterDelayMillis,
+): Boolean {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(isLoading) {
+        if (isLoading) {
+            delay(delayMillis)
+            visible = true
+        } else {
+            visible = false
+        }
+    }
+    return visible
 }
 
 @Composable

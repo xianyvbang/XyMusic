@@ -360,9 +360,10 @@ fun JvmArtistInfoScreen(
                 lazyColumnBottom = if (selectedTab == TabListEnum.RESEMBLANCE_ARTIST) {
                     null
                 } else {
-                    { pagingUiState ->
+                    { pagingUiState, bottomLoadingVisible ->
                         jvmLazyColumnBottomComponent(
                             pagingUiState = pagingUiState,
+                            bottomLoadingVisible = bottomLoadingVisible,
                             retry = {
                                 when (selectedTab) {
                                     TabListEnum.Music -> musicPage.retry()

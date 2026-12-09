@@ -41,6 +41,15 @@ data class PagingUiState(
     /** 加载更多阶段是否发生异常。 */
     val appendError: Boolean,
 ) {
+    /**
+     * 是否存在不依赖加载延迟的底部状态。
+     *
+     * 只有“确认无数据”和“已到末页”属于立即可以确定的状态；
+     * 加载中状态由 UI 层延迟展示，避免快速加载时闪烁。
+     */
+    val hasSettledBottomStatus: Boolean
+        get() = isEmpty || isAppendEndReached
+
     /** 是否展示下拉刷新的顶部刷新指示器，仅在已有数据时刷新展示。 */
     val shouldShowPullRefreshIndicator: Boolean
         get() = /*hasData &&*/ isRefreshing
@@ -88,17 +97,33 @@ internal fun <T : Any> LazyPagingItems<T>?.toPagingUiState(
     val hasData = itemCount > 0
     val refreshState = combinedLoadStates.refresh
     val appendState = combinedLoadStates.append
-    val isIdle = combinedLoadStates.isIdle
     val hasError = combinedLoadStates.hasError
 
+    // RemoteMediator 的首屏加载/错误也参与判断，避免开启中介者时出现空白列表
+    val mediatorRefreshState = combinedLoadStates.mediator?.refresh
+    val mediatorRefreshLoading = mediatorRefreshState is LoadState.Loading
+    val mediatorRefreshError = mediatorRefreshState is LoadState.Error
+
+    // 源分页或 RemoteMediator 真正处于首屏加载中
+    val isRefreshLoading = refreshState is LoadState.Loading || mediatorRefreshLoading
+
+    // append 是否已经确认到末页：
+    // 首帧未加载时是 false；加载完成且确实没有数据时是 true
+    val appendEndReached = appendState.endOfPaginationReached
+
     return PagingUiState(
-        isInitialLoading = refreshState is LoadState.Loading && !hasData,
+        // 只有真正开始加载且还没有数据时才算首屏加载，
+        // 首帧“尚未开始加载”的空档不再被误判为空列表
+        isInitialLoading = !hasData && !hasError && isRefreshLoading,
         isRefreshing = refreshState is LoadState.Loading && hasData,
-        isEmpty = isIdle && !hasError && !hasData,
+        // 刷新已结束、没有数据、且 append 已确认到末页，才认定为真正的空列表
+        isEmpty = !hasData && !hasError && !isRefreshLoading &&
+            refreshState is LoadState.NotLoading && appendEndReached,
         isAppending = appendState is LoadState.Loading && hasData,
-        isAppendEndReached = hasData && appendState.endOfPaginationReached,
+        isAppendEndReached = hasData && appendEndReached,
         hasData = hasData,
-        refreshError = refreshState is LoadState.Error,
+        // 把 RemoteMediator 的刷新错误也纳入，避免错误时空列表没有任何提示
+        refreshError = refreshState is LoadState.Error || mediatorRefreshError,
         appendError = appendState is LoadState.Error && hasData,
     )
 }

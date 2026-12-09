@@ -51,9 +51,10 @@ internal fun JvmLazyListComponent(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
-    lazyColumnBottom: (LazyListScope.(PagingUiState) -> Unit)? = { pagingUiState ->
+    lazyColumnBottom: (LazyListScope.(PagingUiState, Boolean) -> Unit)? = { pagingUiState, bottomLoadingVisible ->
         jvmLazyColumnBottomComponent(
             pagingUiState = pagingUiState,
+            bottomLoadingVisible = bottomLoadingVisible,
             retry = {
                 pagingItems?.retry()
             }
@@ -67,6 +68,8 @@ internal fun JvmLazyListComponent(
     listContent: LazyListScope.() -> Unit,
 ) {
     val pagingUiState = pagingItems.toPagingUiState(treatNullAsInitialLoading = true)
+    // 加载页脚延迟展示，避免数据加载过快时闪烁
+    val bottomLoadingVisible = rememberDelayedBottomLoading(pagingUiState.shouldShowBottomLoading)
 
     LazyColumnNotComponent(
         modifier = modifier,
@@ -77,19 +80,28 @@ internal fun JvmLazyListComponent(
         bottomItem = bottomItem,
     ) {
         listContent()
-        lazyColumnBottom?.invoke(this, pagingUiState)
+        lazyColumnBottom?.invoke(this, pagingUiState, bottomLoadingVisible)
     }
 }
 
 internal fun LazyListScope.jvmLazyColumnBottomComponent(
     pagingUiState: PagingUiState,
+    bottomLoadingVisible: Boolean,
     retry: () -> Unit,
 ) {
-    item {
-        LazyLoadingAndStatus(
-            text = stringResource(pagingUiState.jvmBottomText),
-            ifLoading = pagingUiState.shouldShowBottomLoading,
-        )
+    // 已确定状态或延迟后的加载状态才展示页脚；
+    // 错误状态额外保留，用于继续展示错误文案
+    if (pagingUiState.hasSettledBottomStatus ||
+        bottomLoadingVisible ||
+        pagingUiState.refreshError ||
+        pagingUiState.appendError
+    ) {
+        item {
+            LazyLoadingAndStatus(
+                text = stringResource(pagingUiState.jvmBottomText),
+                ifLoading = bottomLoadingVisible,
+            )
+        }
     }
 
     if (pagingUiState.appendError || pagingUiState.refreshError) {
