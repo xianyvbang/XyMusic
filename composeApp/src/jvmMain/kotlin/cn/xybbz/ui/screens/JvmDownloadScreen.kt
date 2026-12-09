@@ -115,6 +115,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import cn.xybbz.ui.resources.XyIcons
 import cn.xybbz.ui.resources.XyStrings
+import cn.xybbz.ui.xy.XyColumnScreen
 import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.cancel_download
@@ -281,7 +282,7 @@ internal fun JvmLocalDownloadScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    XyColumnScreen {
         // 标题、标签栏与下载工具栏固定在列表上方，滚动时始终可见
         JvmLocalDownloadHeader(
             modifier = Modifier.padding(horizontal = XyTheme.dimens.outerHorizontalPadding),
