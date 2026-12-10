@@ -105,6 +105,7 @@ internal class WindowsWindowChromeController(
         return when (uMsg) {
             WindowsChromeConstants.WM_NCCALCSIZE -> {
                 if (wParam.toLong() != 0L) {
+                    applyMaximizedClientInset(hwnd, lParam)
                     LRESULT(0)
                 } else {
                     callOriginal(hwnd, uMsg, wParam, lParam)
@@ -270,8 +271,10 @@ internal class WindowsWindowChromeController(
             }
         }
 
-        val clientX = (screenX - windowRect.left).toFloat()
-        val clientY = (screenY - windowRect.top).toFloat()
+        // 最大化时客户区比窗口矩形向内收了一个不可见缩放边框，换算客户区坐标要去掉这段偏移。
+        val zoomed = isWindowZoomed(nativeHwnd)
+        val clientX = (screenX - windowRect.left - if (zoomed) resizeBorderWidth() else 0).toFloat()
+        val clientY = (screenY - windowRect.top - if (zoomed) resizeBorderHeight() else 0).toFloat()
 
         if (
             maximizeButtonBounds.contains(clientX, clientY) ||
@@ -431,10 +434,43 @@ internal class WindowsWindowChromeController(
     }
 
     private fun resizeBorderSize(): Int {
-        return max(
-            user32.GetSystemMetrics(WinUser.SM_CXSIZEFRAME),
-            user32.GetSystemMetrics(WindowsChromeConstants.SM_CYFRAME)
-        ) + user32.GetSystemMetrics(WindowsChromeConstants.SM_CXPADDEDBORDER)
+        return max(resizeBorderWidth(), resizeBorderHeight())
+    }
+
+    /** 可缩放边框的水平厚度，也是最大化时系统向工作区左右外扩的像素数。 */
+    private fun resizeBorderWidth(): Int {
+        return user32.GetSystemMetrics(WinUser.SM_CXSIZEFRAME) +
+            user32.GetSystemMetrics(WindowsChromeConstants.SM_CXPADDEDBORDER)
+    }
+
+    /** 可缩放边框的垂直厚度，也是最大化时系统向工作区上下外扩的像素数。 */
+    private fun resizeBorderHeight(): Int {
+        return user32.GetSystemMetrics(WindowsChromeConstants.SM_CYFRAME) +
+            user32.GetSystemMetrics(WindowsChromeConstants.SM_CXPADDEDBORDER)
+    }
+
+    /**
+     * 最大化时把客户区从窗口矩形往里收一个不可见缩放边框的厚度。
+     * 带 WS_THICKFRAME 的窗口最大化时，系统会把窗口矩形在工作区四周各外扩一个边框厚度，
+     * 以便把缩放边框推出屏幕外；若直接把整个窗口矩形当成客户区，UI 会有一部分落到屏幕外或被任务栏遮挡。
+     */
+    private fun applyMaximizedClientInset(nativeHwnd: HWND, lParam: LPARAM) {
+        if (!isWindowZoomed(nativeHwnd)) return
+        val params = NcCalcSizeParams(Pointer(lParam.toLong())).apply { read() }
+        val insetX = resizeBorderWidth()
+        val insetY = resizeBorderHeight()
+        params.rgrc[0].apply {
+            left += insetX
+            top += insetY
+            right -= insetX
+            bottom -= insetY
+        }
+        params.write()
+    }
+
+    /** 窗口当前是否处于最大化状态，等价于 IsZoomed。 */
+    private fun isWindowZoomed(nativeHwnd: HWND): Boolean {
+        return (user32.GetWindowLong(nativeHwnd, WinUser.GWL_STYLE) and WinUser.WS_MAXIMIZE) != 0
     }
 
     private fun syncMaximizedState() {
