@@ -8,6 +8,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.ext.platformHoverClickable
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -21,9 +22,11 @@ fun XyIconButton(
     content: @Composable () -> Unit
 ) {
     val buttonInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    // 图标按钮统一做点击防抖，避免连点重复触发收藏、删除、弹层等业务副作用
+    val debouncedOnClick = composeClick { onClick() }
 
     IconButton(
-        onClick = onClick,
+        onClick = debouncedOnClick,
         modifier = Modifier
 //            .size(IconButtonDefaults.smallIconSize)
             .then(modifier)

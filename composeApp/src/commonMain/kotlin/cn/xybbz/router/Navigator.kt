@@ -19,6 +19,10 @@
 package cn.xybbz.router
 
 import androidx.navigation3.runtime.NavKey
+import kotlin.time.Clock
+
+/** 返回操作的最小触发间隔，用于拦截连点导致的连续出栈 */
+private const val GO_BACK_INTERVAL_MS = 300L
 
 /**
  * Handles navigation events (forward and back) by updating the navigation state.
@@ -28,11 +32,19 @@ class Navigator(
 ) {
 
     val onDestinationChangedListeners = mutableListOf<OnDestinationChangedListener>()
+
+    /** 上一次返回操作的触发时间 */
+    private var lastGoBackTimeMs: Long = 0L
+
     fun navigate(route: RouterConstants) {
         if (route in state.backStacks.keys && state.enableTopLevelRoutes) {
+            // 已处于该顶层路由时直接忽略，避免重复通知
+            if (state.topLevelRoute == route) return
             // This is a top level route, just switch to it.
             state.topLevelRoute = route
         } else {
+            // 当前栈顶已是目标路由时忽略，避免连点把同一页面重复压栈
+            if (state.backStacks[state.topLevelRoute]?.lastOrNull() == route) return
             state.backStacks[state.topLevelRoute]?.add(route)
         }
         notifyDestinationChanged(route)
@@ -49,6 +61,11 @@ class Navigator(
     }
 
     fun goBack() {
+        // 拦截连点返回，避免一次手势连续弹出多层页面
+        val currentTimeMs = Clock.System.now().toEpochMilliseconds()
+        if (currentTimeMs - lastGoBackTimeMs < GO_BACK_INTERVAL_MS) return
+        lastGoBackTimeMs = currentTimeMs
+
         val currentStack = state.backStacks[state.topLevelRoute]
             ?: error("Stack for ${state.topLevelRoute} not found")
         val currentRoute = currentStack.last()

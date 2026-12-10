@@ -767,6 +767,8 @@ fun XyItemRadioButton(
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    // 整行已做防抖，但单选圆点自身也是独立点击区域，需单独防抖避免重复写设置
+    val debouncedOnClick = composeClick { onClick() }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -797,9 +799,7 @@ fun XyItemRadioButton(
         )
         RadioButton(
             selected = selected,
-            onClick = {
-                onClick()
-            },
+            onClick = debouncedOnClick,
             enabled = enabled,
             modifier = Modifier
                 .platformHoverClickable(

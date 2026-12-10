@@ -19,7 +19,6 @@
 package cn.xybbz.ui.xy
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import cn.xybbz.ui.ext.debounceClickable
 import cn.xybbz.ui.ext.platformHoverClickable
 import cn.xybbz.ui.theme.XyTheme
 import org.jetbrains.compose.resources.DrawableResource
@@ -128,12 +128,12 @@ fun XyIconTextButton(
                 minWidth = XyIconTextButtonMinWidth,
                 minHeight = XyIconTextButtonMinHeight,
             )
-            // 悬停与手型光标由平台扩展提供，点击交给无涟漪的 clickable，避免 Material 状态层参与绘制。
+            // 悬停与手型光标由平台扩展提供，点击交由统一防抖点击，避免 Material 状态层参与绘制
             .platformHoverClickable(
                 interactionSource = interactionSource,
                 enabled = enabled,
             )
-            .clickable(
+            .debounceClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,

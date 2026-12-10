@@ -45,8 +45,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -120,6 +118,7 @@ import cn.xybbz.ui.windows.DesktopTooltipBox
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyEdit
 import cn.xybbz.ui.xy.XyImage
+import cn.xybbz.ui.xy.XyIconTextButton
 import cn.xybbz.ui.xy.XySwitch
 import cn.xybbz.ui.xy.XyTextButton
 import cn.xybbz.ui.xy.rememberXyTextHoverColor
@@ -813,28 +812,12 @@ private fun JvmAlbumDesktopHero(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
-                    Button(
+                    XyIconTextButton(
                         onClick = onPlayAll,
+                        text = playText,
+                        icon = playIcon,
                         modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
-                        shape = RoundedCornerShape(XyTheme.dimens.corner),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                    ) {
-                        Icon(
-                            painter = painterResource(playIcon),
-                            contentDescription = playText,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(7.dp))
-                        Text(
-                            text = playText,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
+                    )
                     OutlinedButton(
                         onClick = onShuffle,
                         modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),

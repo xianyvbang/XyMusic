@@ -67,11 +67,11 @@ import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.platform.format.formatBytes
 import cn.xybbz.router.Setting
 import cn.xybbz.ui.components.AlertDialogObject
-import cn.xybbz.ui.components.XyDialogIcon
-import cn.xybbz.ui.components.XyDialogTone
 import cn.xybbz.ui.components.ScreenLazyColumn
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
+import cn.xybbz.ui.components.XyDialogIcon
+import cn.xybbz.ui.components.XyDialogTone
 import cn.xybbz.ui.components.XySelectAllComponent
 import cn.xybbz.ui.components.manualPagingFooter
 import cn.xybbz.ui.components.show
@@ -83,7 +83,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import xymusic.composeapp.generated.resources.*
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.cancel_24px
@@ -92,11 +91,13 @@ import xymusic.composeapp.generated.resources.close
 import xymusic.composeapp.generated.resources.close_24px
 import xymusic.composeapp.generated.resources.confirm_delete_download
 import xymusic.composeapp.generated.resources.delete_24px
+import xymusic.composeapp.generated.resources.dialog_kicker_danger
 import xymusic.composeapp.generated.resources.download_completed
 import xymusic.composeapp.generated.resources.download_failed
 import xymusic.composeapp.generated.resources.download_failed_with_reason
 import xymusic.composeapp.generated.resources.download_list
 import xymusic.composeapp.generated.resources.download_status_queued
+import xymusic.composeapp.generated.resources.jvm_download_screen_text_08
 import xymusic.composeapp.generated.resources.more_vert_24px
 import xymusic.composeapp.generated.resources.open_selection_function
 import xymusic.composeapp.generated.resources.open_settings_page_button
@@ -250,7 +251,7 @@ fun DownloadItemTrailingContent(
             .then(modifier)
             .combinedClickable(
                 enabled = enabled,
-                onClick = {
+                onClick = composeClick {
                     if (isMultiSelectMode) {
                         onItemClick()
                     } else {
@@ -430,6 +431,7 @@ private fun downloadSupportingText(task: XyDownload): String {
             Res.string.download_failed_with_reason,
             task.error ?: ""
         )
+
         DownloadStatus.CANCEL -> stringResource(Res.string.cancel_download)
     }
 }

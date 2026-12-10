@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cn.xybbz.localdata.data.search.SearchHistory
+import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.XyTextSubSmall
 import org.jetbrains.compose.resources.painterResource
@@ -97,7 +98,7 @@ fun SearchRecordComponent(
             ) {
                 searchList.forEachIndexed { _, value ->
                     SuggestionChip(
-                        onClick = {
+                        onClick = composeClick {
                             onClick(value.searchQuery)
                         }, label = {
                             XyTextSubSmall(text = value.searchQuery)

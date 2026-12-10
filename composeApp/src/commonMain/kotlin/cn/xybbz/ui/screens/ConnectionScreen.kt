@@ -44,7 +44,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -82,6 +81,7 @@ import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.ItemTrailingArrowRight
 import cn.xybbz.ui.xy.LazyColumnComponent
 import cn.xybbz.ui.xy.LazyColumnNotComponent
+import cn.xybbz.ui.xy.XyButton
 import cn.xybbz.ui.xy.XyColumn
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyEdit
@@ -293,13 +293,14 @@ internal fun MobileConnectionScreen(
 
                         item {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Button(
+                                XyButton(
                                     modifier = Modifier.width(width = 150.dp),
+                                    text = stringResource(Res.string.connect),
                                     onClick = {
                                         if (connectionViewModel.dataSourceType?.ifInputUrl == false) {
                                             if (connectionViewModel.ifInputAccount()) {
                                                 MessageUtils.sendPopTipError(Res.string.username_cannot_be_empty)
-                                                return@Button
+                                                return@XyButton
                                             }
                                             Log.i("ConnectionScreen", "noifInputUrl")
                                             coroutineScope.launch {
@@ -326,17 +327,14 @@ internal fun MobileConnectionScreen(
                                             MessageUtils.sendPopTipError(Res.string.connection_address_or_username_cannot_be_empty)
                                         }
                                     }
-                                ) {
-                                    Text(text = stringResource(Res.string.connect))
-                                }
-                                Button(
+                                )
+                                XyButton(
                                     modifier = Modifier.width(width = 150.dp),
+                                    text = stringResource(Res.string.reselect),
                                     onClick = {
                                         ifSelectDataSource = ConnectionScreenType.SELECT_DATA_SOURCE
                                     }
-                                ) {
-                                    Text(text = stringResource(Res.string.reselect))
-                                }
+                                )
                             }
                         }
 
@@ -416,12 +414,13 @@ internal fun MobileConnectionScreen(
                         item {
                             Column {
                                 if (!connectionViewModel.isResourceLoginError && !connectionViewModel.resourceLoading) {
-                                    Button(
+                                    XyButton(
                                         modifier = Modifier.width(width = 150.dp),
+                                        text = stringResource(Res.string.connect),
                                         onClick = {
                                             if (!connectionViewModel.hasSelectedResource) {
                                                 MessageUtils.sendPopTipError(Res.string.connection_screen_text_01)
-                                                return@Button
+                                                return@XyButton
                                             }
                                             coroutineScope.launch {
 
@@ -434,18 +433,15 @@ internal fun MobileConnectionScreen(
                                                 ifSelectDataSource = ConnectionScreenType.LOGIN
                                                 connectionViewModel.inputAddress()
                                             }
-                                        }) {
-                                        Text(text = stringResource(Res.string.connect))
-                                    }
+                                        })
                                 }
 
-                                Button(
+                                XyButton(
                                     modifier = Modifier.width(width = 150.dp),
+                                    text = stringResource(Res.string.back_to_input_credentials),
                                     onClick = {
                                         ifSelectDataSource = ConnectionScreenType.INPUT_DATA
-                                    }) {
-                                    Text(stringResource(Res.string.back_to_input_credentials))
-                                }
+                                    })
                             }
 
                         }
@@ -469,17 +465,16 @@ internal fun MobileConnectionScreen(
                                     )
                                 }
                                 item {
-                                    Button(
+                                    XyButton(
                                         modifier = Modifier.width(width = 150.dp),
+                                        text = stringResource(Res.string.reconnect),
                                         onClick = {
                                             ifSelectDataSource =
                                                 if (connectionViewModel.isHttpStartAndPortEnd()) {
                                                     ConnectionScreenType.INPUT_DATA
                                                 } else
                                                     ConnectionScreenType.SELECT_ADDRESS
-                                        }) {
-                                        Text(text = stringResource(Res.string.reconnect))
-                                    }
+                                        })
                                 }
                             }
 
@@ -499,8 +494,9 @@ internal fun MobileConnectionScreen(
                                     }
                                 }
                                 item {
-                                    Button(
+                                    XyButton(
                                         modifier = Modifier.width(width = 150.dp),
+                                        text = stringResource(Res.string.enter_page),
                                         onClick = {
                                             if (!ifEntryPage) {
                                                 connectionViewModel.updateIfConnectionConfig()
@@ -508,9 +504,7 @@ internal fun MobileConnectionScreen(
                                                 navigator.goBack()
                                             }
 
-                                        }) {
-                                        Text(stringResource(Res.string.enter_page))
-                                    }
+                                        })
                                 }
                             }
                         }

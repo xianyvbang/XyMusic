@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -54,6 +52,7 @@ import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.LazyColumnNotComponent
+import cn.xybbz.ui.xy.XyButton
 import cn.xybbz.ui.xy.XyColumn
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyEdit
@@ -110,13 +109,13 @@ fun CustomApiScreen(
                 }
             },
             actions = {
-                TextButton(onClick = {
-                    coroutineScope.launch {
-                        customLyricsViewModel.saveSettings()
-                    }
-                }) {
-                    Text(stringResource(Res.string.save))
-                }
+                XyButton(
+                    text = stringResource(Res.string.save),
+                    onClick = {
+                        coroutineScope.launch {
+                            customLyricsViewModel.saveSettings()
+                        }
+                    })
             }
         )
 
