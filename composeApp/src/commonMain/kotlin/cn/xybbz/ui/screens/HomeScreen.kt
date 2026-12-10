@@ -40,7 +40,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
@@ -104,6 +103,7 @@ import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.LazyColumnBottomSheetComponent
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyEdit
+import cn.xybbz.ui.xy.XyIconButton
 import cn.xybbz.ui.xy.XyItemLabel
 import cn.xybbz.ui.xy.XyRow
 import cn.xybbz.ui.xy.XyScreenTitle
@@ -285,7 +285,7 @@ internal fun MobileHomeScreen(
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             navigationIcon = {
                 Box {
-                    IconButton(onClick = {
+                    XyIconButton(onClick = {
                         ifShowConnectionMenu = true
                     }) {
                         Icon(
@@ -343,7 +343,7 @@ internal fun MobileHomeScreen(
                         LoadingIndicator()
 
                     if (sessionState is AppSessionState.LoginFailed)
-                        IconButton(onClick = {
+                        XyIconButton(onClick = {
                             BottomSheetObject(
                                 sheetState = sheetState,
                                 state = true,
@@ -390,7 +390,7 @@ internal fun MobileHomeScreen(
                             )
                         }
 
-                    IconButton(onClick = {
+                    XyIconButton(onClick = {
                         homeViewModel.autoLogin()
                     }) {
                         Icon(
@@ -399,7 +399,7 @@ internal fun MobileHomeScreen(
                         )
                     }
 
-                    IconButton(onClick = {
+                    XyIconButton(onClick = {
                         navigator.navigate(Setting)
                     }) {
                         Icon(
@@ -407,7 +407,7 @@ internal fun MobileHomeScreen(
                             contentDescription = stringResource(Res.string.open_settings_page_button)
                         )
                     }
-                    IconButton(onClick = {
+                    XyIconButton(onClick = {
                         navigator.navigate(Search())
                     }) {
                         Icon(
@@ -416,7 +416,7 @@ internal fun MobileHomeScreen(
                         )
                     }
 
-                    IconButton(onClick = {
+                    XyIconButton(onClick = {
                         navigator.navigate(Download)
                     }) {
                         BadgedBox(badge = {
@@ -551,7 +551,7 @@ internal fun MobileHomeScreen(
                 if (mostPlayerMusicList.isNotEmpty()) {
                     item(key = "most_played_music_title") {
                         HomeSectionTitle(title = stringResource(Res.string.most_played)) {
-                            IconButton(onClick = composeClick {
+                            XyIconButton(onClick = {
                                 if (mostPlayerMusicList.isNotEmpty())
                                     homeViewModel.musicList(
                                         musicList = mostPlayerMusicList,
@@ -566,7 +566,7 @@ internal fun MobileHomeScreen(
                                     )
                                 )
                             }
-                            IconButton(onClick = composeClick {
+                            XyIconButton(onClick = {
                                 if (mostPlayerMusicList.isNotEmpty())
                                     homeViewModel.musicList(
                                         musicList = mostPlayerMusicList,
@@ -595,7 +595,7 @@ internal fun MobileHomeScreen(
                 if (recommendedMusicList.isNotEmpty()) {
                     item(key = "daily_recommendations_title") {
                         HomeSectionTitle(title = stringResource(Res.string.daily_recommendations)) {
-                            IconButton(onClick = composeClick {
+                            XyIconButton(onClick = {
                                 if (recommendedMusicList.isNotEmpty())
                                     homeViewModel.musicList(
                                         musicList = recommendedMusicList,
@@ -610,7 +610,7 @@ internal fun MobileHomeScreen(
                                     )
                                 )
                             }
-                            IconButton(onClick = composeClick {
+                            XyIconButton(onClick = {
                                 if (recommendedMusicList.isNotEmpty())
                                     homeViewModel.musicList(
                                         musicList = recommendedMusicList,
@@ -666,7 +666,7 @@ internal fun MobileHomeScreen(
                 if (musicRecentlyList.isNotEmpty()) {
                     item(key = "music_recently_title") {
                         HomeSectionTitle(title = stringResource(Res.string.recently_played_music)) {
-                            IconButton(onClick = composeClick {
+                            XyIconButton(onClick = {
                                 if (musicRecentlyList.isNotEmpty())
                                     homeViewModel.musicList(
                                         musicList = musicRecentlyList,
@@ -681,7 +681,7 @@ internal fun MobileHomeScreen(
                                     )
                                 )
                             }
-                            IconButton(onClick = composeClick {
+                            XyIconButton(onClick = {
                                 if (musicRecentlyList.isNotEmpty())
                                     homeViewModel.musicList(
                                         musicList = musicRecentlyList,
@@ -778,7 +778,7 @@ internal fun MobileHomeScreen(
                                         })
                                 )
                             )
-                            IconButton(onClick = composeClick {
+                            XyIconButton(onClick = {
                                 ifShowPlaylistMenu = true
                             }) {
                                 Icon(
