@@ -1,3 +1,15 @@
+# ------------------------------- Coil ---------------------------------- #
+# Coil 在 JVM 端通过 ServiceLoader 发现解码器与网络抓取器，
+# compose 的 ProGuard 任务不会自动读取 coil-core 里的 META-INF/proguard 规则，
+# 因此按官方 FAQ 显式保留这些目标类，避免 release 包图片解码/加载失效。
+-keep class coil3.util.DecoderServiceLoaderTarget { *; }
+-keep class coil3.util.FetcherServiceLoaderTarget { *; }
+-keep class coil3.util.ServiceLoaderComponentRegistry { *; }
+-keep class * implements coil3.util.DecoderServiceLoaderTarget { *; }
+-keep class * implements coil3.util.FetcherServiceLoaderTarget { *; }
+# Coil 内部使用的 volatile 字段需要保留，见 https://github.com/coil-kt/coil/issues/3623
+-keepclassmembers class coil3.** { volatile <fields>; }
+
 # ------------------------------- Room ---------------------------------- #
 # Room 在运行期通过反射按“数据库类名 + _Impl”查找生成的实现类，
 # 类名一旦被混淆就会抛 ClassNotFoundException，导致 Koin 创建数据库实例失败。
