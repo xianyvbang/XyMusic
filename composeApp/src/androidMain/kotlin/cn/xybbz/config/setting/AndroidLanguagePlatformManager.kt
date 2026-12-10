@@ -15,7 +15,8 @@ class AndroidLanguagePlatformManager(
     }
 
     override fun getSystemLanguageType(): LanguageType {
+        // 系统语言可能为 null，使用安全调用并在无法匹配时回退到简体中文
         val systemLanguage = MultiLanguages.getSystemLanguage(contextWrapper.context)
-        return LanguageType.getThis(systemLanguage.toLanguageTag()) ?: LanguageType.ZH_CN
+        return systemLanguage?.toLanguageTag()?.let { LanguageType.getThis(it) } ?: LanguageType.ZH_CN
     }
 }
