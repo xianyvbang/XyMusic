@@ -1,7 +1,3 @@
-# -------------------------- Sketch Privider ---------------------------- #
--keep class * implements com.github.panpf.sketch.util.DecoderProvider { *; }
--keep class * implements com.github.panpf.sketch.util.FetcherProvider { *; }
-
 # ------------------------------- Room ---------------------------------- #
 # Room 在运行期通过反射按“数据库类名 + _Impl”查找生成的实现类，
 # 类名一旦被混淆就会抛 ClassNotFoundException，导致 Koin 创建数据库实例失败。

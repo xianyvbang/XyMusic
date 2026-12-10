@@ -43,7 +43,7 @@ Expected runtime contents:
 图片：
 `jpeg`、`png`、`sdl_image`。
 
-说明：封面图由 VLC 通过 `Meta.ARTWORK_URL` 提供原始字节，最终由 Compose/Sketch 解码显示，
+说明：封面图由 VLC 通过 `Meta.ARTWORK_URL` 提供原始字节，最终由 Compose/Coil 解码显示，
 不依赖 VLC 的 JPEG/PNG 图片解码插件；保留的 `libavcodec_plugin.dll` 也具备常见图片解码能力作为兜底。
 
 ### 已保留的音频 codec

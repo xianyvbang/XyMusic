@@ -2,9 +2,9 @@ package cn.xybbz.common.utils
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.github.panpf.sketch.Bitmap
-import com.github.panpf.sketch.Image
-import com.github.panpf.sketch.asBitmapOrNull
+import coil3.Bitmap
+import coil3.Image
+import coil3.toBitmap
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sqrt
@@ -16,14 +16,14 @@ object ResourcesUtils {
 
 
     /**
-     * Sketch 的成功结果返回的是 `Image`，这里统一转成 `Bitmap` 供跨平台取色使用。
+     * Coil 的成功结果返回的是 `Image`，这里统一转成 `Bitmap` 供跨平台取色使用。
      */
     fun drawableToBitmap(drawable: Image?): Bitmap? {
-        return drawable?.asBitmapOrNull()
+        return drawable?.toBitmap()
     }
 
     /**
-     * 从 Sketch 的图片结果中提取主色调。
+     * 从 Coil 的图片结果中提取主色调。
      */
     fun readPaletteColor(
         image: Image?,

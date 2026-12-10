@@ -101,11 +101,9 @@ kotlin {
             // Markdown 渲染库，用于服务协议与隐私政策页面的内容展示。
             implementation(libs.markdown.renderer.m3)
 
-            implementation(libs.sketch.compose)
-            implementation(libs.sketch.compose.ext)
-            implementation(libs.sketch.compose.resources)
-            implementation(libs.sketch.compose.resources.ext)
-            implementation(libs.sketch.ktor)
+            // 跨平台图片加载：Coil 3 Compose 渲染 + 复用 Ktor 客户端拉取网络图片。
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
 
             implementation(projects.ui)
             implementation(projects.api)

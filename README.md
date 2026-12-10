@@ -42,7 +42,7 @@
 - 网络请求使用[Ktor](https://github.com/ktorio/ktor)（客户端请求与桌面端 Netty 反向代理）
 - 数据存储使用[Room](https://developer.android.com/kotlin/multiplatform/room)（Kotlin Multiplatform）
 - 分页列表使用[Paging3](https://developer.android.com/topic/libraries/architecture/paging/v3-overview)（Multiplatform 版本）
-- 图片加载使用[Sketch](https://github.com/panpf/sketch)
+- 图片加载使用[Coil](https://github.com/coil-kt/coil)
 - 页面跳转使用[Navigation3](https://developer.android.com/guide/navigation/navigation-3)
 - Android 音乐播放使用[Media3](https://github.com/androidx/media)
 - Windows 端音乐播放使用 [VLC](https://www.videolan.org/vlc/)（通过 [VLCJ](https://github.com/caprica/vlcj) 调用 VLC 原生播放内核）

@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 /**
  * 封面地址解析测试。
  *
- * 重点验证登录态参数不会进入封面 URL：Sketch 的三层缓存 key 都从 URI 派生，
+ * 重点验证登录态参数不会进入封面 URL：Coil 的缓存 key 从 URI 派生，
  * 一旦 URL 带上每次登录都会变化的 u/t/s/v/c/f，封面就会在每次登录后重复从远程下载。
  */
 class CoverImageResolverTest {

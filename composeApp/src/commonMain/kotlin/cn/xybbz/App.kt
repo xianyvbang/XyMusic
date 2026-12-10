@@ -31,6 +31,8 @@ import cn.xybbz.ui.theme.XyConfigs
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.theme.xyBackgroundBrash
 import cn.xybbz.viewmodel.StartupViewModel
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -48,6 +50,9 @@ enum class AppStartupContent {
 fun App(
     windowContentPadding: PaddingValues = PaddingValues(),
 ) {
+    // 图片加载单例交由 Koin 管理，保证缓存目录和认证客户端与全局配置一致。
+    val imageLoader = koinInject<ImageLoader>()
+    setSingletonImageLoaderFactory { imageLoader }
     // 设置读取完成前只渲染主题背景，避免首帧出现错误的主题和首屏路由。
     val settingsManager = koinInject<SettingsManager>()
     val settingsReady = settingsManager.settingsReady.collectAsStateWithLifecycle().value

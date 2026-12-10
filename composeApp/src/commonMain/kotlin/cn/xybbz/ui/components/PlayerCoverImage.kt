@@ -29,7 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.IntSize
 import cn.xybbz.config.image.CoverImageUrls
 import cn.xybbz.ui.xy.XyImage
-import com.github.panpf.sketch.request.LoadState
+import coil3.compose.AsyncImagePainter
 import org.jetbrains.compose.resources.painterResource
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.disc_placeholder
@@ -65,9 +65,9 @@ internal fun PlayerCoverImage(
     alpha: Float = DefaultAlpha,
     showPlaceholder: Boolean = true,
     contentDescription: String? = null,
-    onSuccess: ((LoadState.Success) -> Unit)? = null,
-    onLoading: ((LoadState.Started) -> Unit)? = null,
-    onError: ((LoadState.Error) -> Unit)? = null,
+    onSuccess: ((AsyncImagePainter.State.Success) -> Unit)? = null,
+    onLoading: ((AsyncImagePainter.State.Loading) -> Unit)? = null,
+    onError: ((AsyncImagePainter.State.Error) -> Unit)? = null,
 ) {
     Box(
         modifier = modifier.graphicsLayer {

@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import cn.xybbz.ui.theme.XyTheme
-import com.github.panpf.sketch.ability.bindPauseLoadWhenScrolling
 
 @Composable
 fun JvmLazyRowComponent(
@@ -36,7 +35,6 @@ fun JvmLazyRowComponent(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
 
-    bindPauseLoadWhenScrolling(lazyListState)
     Box(
         modifier = modifier.hoverable(interactionSource = interactionSource),
     ) {

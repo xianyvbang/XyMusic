@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
 import cn.xybbz.ui.common.UiConstants.MusicCardImageSize
 import cn.xybbz.ui.theme.XyTheme
-import com.github.panpf.sketch.ability.bindPauseLoadWhenScrolling
 import org.jetbrains.compose.resources.stringResource
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.reached_bottom
@@ -163,7 +162,6 @@ fun LazyVerticalGridComponent(
     content: LazyGridScope.() -> Unit
 ) {
 
-    bindPauseLoadWhenScrolling(lazyGridState)
     PlatformLazyVerticalGridComponent(
         lazyGridState = lazyGridState,
         columns = columns,

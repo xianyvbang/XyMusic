@@ -1,7 +1,7 @@
 package cn.xybbz.common.utils
 
 import androidx.core.graphics.get
-import com.github.panpf.sketch.Bitmap
+import coil3.Bitmap
 
 internal actual fun bitmapWidth(bitmap: Bitmap): Int = bitmap.width
 

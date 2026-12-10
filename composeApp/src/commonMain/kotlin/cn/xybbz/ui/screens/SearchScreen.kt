@@ -74,7 +74,6 @@ import cn.xybbz.ui.xy.XyEdit
 import cn.xybbz.ui.xy.XyRow
 import cn.xybbz.ui.xy.XyText
 import cn.xybbz.viewmodel.SearchViewModel
-import com.github.panpf.sketch.ability.bindPauseLoadWhenScrolling
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -261,7 +260,6 @@ fun SearchResultScreen(
     val navigator = LocalNavigator.current
 
     val lazyListState = rememberLazyListState()
-    bindPauseLoadWhenScrolling(lazyListState)
     ScreenLazyColumn(
         modifier = Modifier
             .padding(top = XyTheme.dimens.outerVerticalPadding)

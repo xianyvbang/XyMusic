@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cn.xybbz.ui.theme.XyTheme
-import com.github.panpf.sketch.ability.bindPauseLoadWhenScrolling
 
 /**
  * 通用LazyColumn
@@ -110,7 +109,6 @@ fun LazyColumnParentComponent(
     scrollbarBottomPadding: Dp = XyTheme.dimens.snackBarPlayerHeight,
     content: LazyListScope.() -> Unit
 ) {
-    bindPauseLoadWhenScrolling(lazyListState)
     // 统一走平台化列表入口，让 JVM 右侧弹窗内的 LazyColumn 可以自动显示桌面滚动条。
     PlatformLazyColumn(
         lazyListState = lazyListState,

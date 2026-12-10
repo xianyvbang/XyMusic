@@ -38,14 +38,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import cn.xybbz.ui.theme.XyTheme
-import com.github.panpf.sketch.AsyncImage
-import com.github.panpf.sketch.rememberAsyncImageState
-import com.github.panpf.sketch.request.ComposableImageOptions
-import com.github.panpf.sketch.request.LoadState
-import com.github.panpf.sketch.request.error
-import com.github.panpf.sketch.request.fallback
-import com.github.panpf.sketch.request.placeholder
-import com.github.panpf.sketch.request.repeatCount
+import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import xymusic.ui.generated.resources.Res
@@ -63,9 +60,9 @@ fun XySmallImage(
     placeholder: DrawableResource? = null,
     error: DrawableResource? = null,
     fallback: DrawableResource? = null,
-    onSuccess: ((LoadState.Success) -> Unit)? = null,
-    onLoading: ((LoadState.Started) -> Unit)? = null,
-    onError: ((LoadState.Error) -> Unit)? = null,
+    onSuccess: ((AsyncImagePainter.State.Success) -> Unit)? = null,
+    onLoading: ((AsyncImagePainter.State.Loading) -> Unit)? = null,
+    onError: ((AsyncImagePainter.State.Error) -> Unit)? = null,
 ) {
     XyImage(
         modifier = Modifier.clip(shape)
@@ -87,7 +84,7 @@ fun XySmallImage(
 
 /**
  * 把正方形展示尺寸换算成像素尺寸，供网络图片按需解码。
- * 不指定请求尺寸时 Sketch 会按服务端原图解码，列表里大量封面会占用过多 CPU 和内存。
+ * 不指定请求尺寸时 Coil 会按服务端原图解码，列表里大量封面会占用过多 CPU 和内存。
  */
 @Composable
 fun rememberSquareRequestSize(size: Dp): IntSize {
@@ -110,9 +107,9 @@ fun XyImage(
     contentScale: ContentScale = ContentScale.Crop,
     alpha: Float = DefaultAlpha,
     contentDescription: String? = null,
-    onSuccess: ((LoadState.Success) -> Unit)? = null,
-    onLoading: ((LoadState.Started) -> Unit)? = null,
-    onError: ((LoadState.Error) -> Unit)? = null,
+    onSuccess: ((AsyncImagePainter.State.Success) -> Unit)? = null,
+    onLoading: ((AsyncImagePainter.State.Loading) -> Unit)? = null,
+    onError: ((AsyncImagePainter.State.Error) -> Unit)? = null,
 ) {
     val fallbackModel = when (backModel) {
         is String -> backModel.trim().takeIf { it.isNotBlank() }
@@ -136,49 +133,39 @@ fun XyImage(
         )
 
         is String -> {
-            val state = rememberAsyncImageState(ComposableImageOptions {
-                requestSize?.takeIf { it.width > 0 && it.height > 0 }?.let {
-                    size(it.width, it.height)
-                }
-                placeholder?.let { placeholder(placeholder) }
-                error?.let { error(error) }
-                fallback?.let { fallback(fallback) }
-                // There is a lot more...
-                repeatCount(0)
-            })
-
-            state.onLoadState = { it ->
-                when (it) {
-                    is LoadState.Success -> {
-                        onSuccess?.invoke(it)
-                    }
-
-                    is LoadState.Started -> {
-                        onLoading?.invoke(it)
-                    }
-
-                    is LoadState.Error -> {
-                        if (fallbackModel != null && tempModel != fallbackModel) {
-                            tempModel = fallbackModel
-                        } else {
-                            onError?.invoke(it)
+            val platformContext = LocalPlatformContext.current
+            // 请求对象随模型和尺寸变化重建，其余状态交给 Coil 内部缓存处理。
+            val request = remember(platformContext, currentModel, requestSize) {
+                ImageRequest.Builder(platformContext)
+                    .data(currentModel)
+                    .apply {
+                        requestSize?.takeIf { it.width > 0 && it.height > 0 }?.let {
+                            size(it.width, it.height)
                         }
+                        crossfade(true)
                     }
-
-                    is LoadState.Canceled -> {
-
-                    }
-                }
+                    .build()
             }
 
             AsyncImage(
-                modifier = Modifier
-                    .then(modifier),
-                uri = currentModel,
-                state = state,
+                modifier = Modifier.then(modifier),
+                model = request,
+                placeholder = placeholder?.let { painterResource(it) },
+                error = error?.let { painterResource(it) },
+                fallback = fallback?.let { painterResource(it) },
                 contentDescription = contentDescription,
                 alpha = alpha,
                 contentScale = contentScale,
+                onLoading = { onLoading?.invoke(it) },
+                onSuccess = { onSuccess?.invoke(it) },
+                onError = { state ->
+                    // 保持原来的“主 URL 失败后切到备用 URL”逻辑。
+                    if (fallbackModel != null && tempModel != fallbackModel) {
+                        tempModel = fallbackModel
+                    } else {
+                        onError?.invoke(state)
+                    }
+                },
             )
         }
         else -> {

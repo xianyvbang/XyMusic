@@ -44,7 +44,7 @@ import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.platform.ContextWrapper
 import cn.xybbz.platform.format.formatBytes
 import cn.xybbz.startup.SessionCoordinator
-import com.github.panpf.sketch.Sketch
+import coil3.ImageLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -81,9 +81,9 @@ class MemoryManagementViewModel(
      */
     private val sessionCoordinator: SessionCoordinator,
     /**
-     * 图片加载器，用于统计和清理 Sketch 图片磁盘缓存。
+     * 图片加载器，用于统计和清理 Coil 图片磁盘缓存。
      */
-    private val sketch: Sketch,
+    private val imageLoader: ImageLoader,
 ) : ViewModel() {
 
     var cacheSize by mutableStateOf("0B")
@@ -181,13 +181,13 @@ class MemoryManagementViewModel(
     }
 
     /**
-     * 只清理 Sketch 图片缓存，不触碰音频缓存和其它缓存目录。
+     * 只清理 Coil 图片缓存，不触碰音频缓存和其它缓存目录。
      */
     fun clearImageCache() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                sketch.downloadCache.clear()
-                sketch.resultCache.clear()
+                imageLoader.diskCache?.clear()
+                imageLoader.memoryCache?.clear()
             }
             refreshImageCacheSize()
             refreshStorageInfo()
@@ -311,11 +311,11 @@ class MemoryManagementViewModel(
     /**
      * 刷新图片缓存占用。
      *
-     * Sketch 的下载缓存和结果缓存共同构成图片缓存占用。
+     * Coil 只有一份磁盘缓存，直接读取其大小即可。
      */
     private suspend fun refreshImageCacheSize() {
         withContext(Dispatchers.IO) {
-            imageCacheSize = formatBytes(sketch.downloadCache.size + sketch.resultCache.size)
+            imageCacheSize = formatBytes(imageLoader.diskCache?.size ?: 0L)
         }
     }
 }

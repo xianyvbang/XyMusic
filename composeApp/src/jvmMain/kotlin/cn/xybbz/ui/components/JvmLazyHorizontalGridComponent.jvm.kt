@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import cn.xybbz.ui.common.UiConstants.MusicCardImageSize
 import cn.xybbz.ui.theme.XyTheme
-import com.github.panpf.sketch.ability.bindPauseLoadWhenScrolling
 
 @Composable
 fun JvmLazyHorizontalGridComponent(
@@ -52,7 +51,6 @@ fun JvmLazyHorizontalGridComponent(
         }
     }
 
-    bindPauseLoadWhenScrolling(lazyGridState)
     Box(
         modifier = modifier.hoverable(interactionSource = interactionSource),
     ) {

@@ -85,7 +85,7 @@ Cross-platform differences are handled with Kotlin `expect`/`actual` (the build 
 Uses Jetbrains **Navigation3** (`cn.xybbz.router`), integrated with Koin ViewModels via `koin-compose-viewmodel-navigation`. Screens live in `composeApp/.../ui/screens/`, each typically paired with a ViewModel in `composeApp/.../viewmodel/`.
 
 ### Key supporting libraries
-- **Sketch** for image loading (not Coil) — `SketchModule` wires it.
+- **Coil 3** for image loading — `ImageLoaderModule` wires it, singleton registered in `App()`.
 - **Media3** (Android) / **VLCJ** (JVM desktop) for playback, behind `MusicCommonController` and the player controllers in `config/music/`.
 - **FileKit** for cross-platform file pick/save (playlist file import/export, background images).
 - **kotlinx.serialization** for JSON, **cryptography-kotlin** for credential encryption, **TinyPinyin** for Chinese-to-pinyin sorting.

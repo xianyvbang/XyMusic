@@ -70,12 +70,8 @@ kotlin {
                 implementation(libs.compose.ui)
                 implementation(libs.compose.components.resources)
 
-                implementation(libs.sketch.compose)
-                implementation(libs.sketch.compose.ext)
-                implementation(libs.sketch.compose.resources)
-                implementation(libs.sketch.compose.resources.ext)
-                implementation(libs.sketch.ktor)
-                implementation(libs.sketch.gif)
+                // 跨平台图片渲染统一使用 Coil 3。
+                implementation(libs.coil.compose)
             }
         }
 
@@ -126,7 +122,7 @@ kotlin {
 
 }
 
-// 排除 Sketch 传递引入但未被使用的 Ktor Java 引擎。
+// 排除网络依赖传递引入但未被使用的 Ktor Java 引擎。
 configurations.configureEach {
     exclude(group = "io.ktor", module = "ktor-client-java")
 }

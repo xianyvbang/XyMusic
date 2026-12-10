@@ -95,7 +95,6 @@ import cn.xybbz.ui.xy.XyText
 import cn.xybbz.ui.xy.XyTextSub
 import cn.xybbz.ui.xy.XyTextSubSmall
 import cn.xybbz.viewmodel.ConnectionViewModel
-import com.github.panpf.sketch.fetch.newComposeResourceUri
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -494,7 +493,7 @@ internal fun MobileConnectionScreen(
                                         XySmallImage(
                                             modifier = Modifier.size(150.dp),
                                             shape = RoundedCornerShape(XyTheme.dimens.corner),
-                                            model = newComposeResourceUri(Res.getUri("drawable/celebrate.gif")),
+                                            model = painterResource(Res.drawable.celebrate),
                                             contentDescription = stringResource(Res.string.connection_success_image)
                                         )
                                     }

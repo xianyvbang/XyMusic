@@ -111,7 +111,6 @@ import cn.xybbz.ui.xy.XyText
 import cn.xybbz.ui.xy.XyTextSubSmall
 import cn.xybbz.startup.AppSessionState
 import cn.xybbz.viewmodel.HomeViewModel
-import com.github.panpf.sketch.ability.bindPauseLoadWhenScrolling
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -894,7 +893,6 @@ private fun HomeMusicItemLazyRow(
     homeViewModel: HomeViewModel
 ) {
     val lazyListState = rememberLazyListState()
-    bindPauseLoadWhenScrolling(lazyListState)
     LazyRow(
         state = lazyListState,
         modifier = Modifier.height(MusicCardImageSize + 50.dp),
@@ -947,7 +945,6 @@ private fun HomeAlbumItemLazyRow(
 ) {
     val navigator = LocalNavigator.current
     val lazyListState = rememberLazyListState()
-    bindPauseLoadWhenScrolling(lazyListState)
     LazyRow(
         modifier = Modifier.height(MusicCardImageSize + 50.dp),
         contentPadding = PaddingValues(horizontal = XyTheme.dimens.outerHorizontalPadding),

@@ -21,7 +21,7 @@ fun HttpClientConfig<*>.installXyAuthenticatedRequest(
 
 /**
  * 使用全局 TokenServer 配置登录态请求参数。
- * 适合 Sketch 这类会在数据源登录前创建、但请求时要读取最新登录信息的客户端。
+ * 适合 Coil 图片加载这类会在数据源登录前创建、但请求时要读取最新登录信息的客户端。
  */
 fun HttpClientConfig<*>.installTokenServerAuthenticatedRequest() {
     installXyAuthenticatedRequest(
