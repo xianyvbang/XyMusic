@@ -2,14 +2,17 @@ package cn.xybbz.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -32,8 +35,6 @@ import cn.xybbz.router.AlbumInfo
 import cn.xybbz.router.DailyRecommend
 import cn.xybbz.router.Navigator
 import cn.xybbz.ui.common.UiConstants.MusicCardImageSize
-import cn.xybbz.ui.components.JvmHorizontalScrollbarBottomPadding
-import cn.xybbz.ui.components.JvmLazyHorizontalGridComponent
 import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.MusicAlbumCardComponent
 import cn.xybbz.ui.components.ScreenLazyColumn
@@ -68,8 +69,6 @@ private val HomeMusicTableColumns = SongTableColumns(
     showAlbumColumn = true,
     showMetaColumn = false,
 )
-
-private const val HomeAlbumRowCount = 2
 
 @Composable
 fun JvmHomeScreen(
@@ -350,40 +349,50 @@ private fun LazyListScope.homeAlbumSection(
         return
     }
 
-    val rowCount = minOf(HomeAlbumRowCount, albumSnapshot.size)
-
     item(key = "${sectionKey}_grid_spacing") {
         Spacer(modifier = Modifier.height(XyTheme.dimens.outerVerticalPadding + XyTheme.dimens.contentPadding))
     }
     item(key = "${sectionKey}_grid") {
-        val gridSpacing = XyTheme.dimens.innerVerticalPadding * 2
-        JvmLazyHorizontalGridComponent(
+        // 与专辑页的 GridCells.Adaptive(MusicCardImageSize) 保持一致：
+        // 先按可用宽度算出每行能放下的列数，再把专辑依次换行排列，
+        // 列宽平均分配，卡片在单元格内居中，窗口变宽时自动增加每行数量。
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(
-                    (MusicCardImageSize + 50.dp) * rowCount +
-                            gridSpacing * (rowCount - 1) +
-                            JvmHorizontalScrollbarBottomPadding()
-                ),
-            rows = GridCells.Fixed(rowCount),
-            userScrollEnabled = false,
-            // 专辑网格左右保留与标题一致的页面外边距，纵向间距由外层 item 控制
-            contentPadding = PaddingValues(
-                horizontal = XyTheme.dimens.outerHorizontalPadding,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(gridSpacing),
-            verticalArrangement = Arrangement.spacedBy(gridSpacing),
+                // 左右保留与分区标题一致的页面外边距
+                .padding(horizontal = XyTheme.dimens.outerHorizontalPadding),
         ) {
-            items(
-                count = albumSnapshot.size,
-                key = { index -> "${sectionKey}_${albumSnapshot[index].itemId}_$index" },
-            ) { index ->
-                val album = albumSnapshot[index]
-                MusicAlbumCardComponent(
-                    album = album,
-                    imageSize = MusicCardImageSize,
-                    onRouter = { onOpenAlbum(album) },
-                )
+            val gridSpacing = XyTheme.dimens.innerVerticalPadding * 2
+            val columnCount = ((maxWidth + gridSpacing) / (MusicCardImageSize + gridSpacing))
+                .toInt()
+                .coerceAtLeast(1)
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(gridSpacing),
+            ) {
+                albumSnapshot.chunked(columnCount).forEach { rowAlbums ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(gridSpacing),
+                    ) {
+                        rowAlbums.forEach { album ->
+                            Box(
+                                modifier = Modifier.weight(1f),
+                                contentAlignment = Alignment.TopCenter,
+                            ) {
+                                MusicAlbumCardComponent(
+                                    album = album,
+                                    imageSize = MusicCardImageSize,
+                                    onRouter = { onOpenAlbum(album) },
+                                )
+                            }
+                        }
+                        // 末行不足整行时补齐空位，保证每列等宽、与上一行对齐
+                        repeat(columnCount - rowAlbums.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
             }
         }
     }
