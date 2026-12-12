@@ -27,7 +27,8 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,8 +41,9 @@ internal fun SortFilterPlatformSheet(
     contentWindowInsets: @Composable () -> WindowInsets = {
         WindowInsets.systemBars.only(WindowInsetsSides.Top)
     },
-    bottomSheetState: SheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    bottomSheetState: SheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     ),
     onIfDisplay: () -> Boolean,
     onClose: (Boolean) -> Unit,

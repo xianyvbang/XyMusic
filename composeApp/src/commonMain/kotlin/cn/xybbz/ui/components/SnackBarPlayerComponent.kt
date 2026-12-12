@@ -47,7 +47,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -152,8 +153,10 @@ fun SnackBarPlayerComponent(
         snackBarPlayerViewModel.downloadMusics()
     }
 
-    val playerSheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+    // 跳过半展开态：仅保留隐藏与全展开两个停靠位置
+    val playerSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
 
     val pleaseSelect = stringResource(Res.string.please_select)

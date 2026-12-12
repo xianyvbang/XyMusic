@@ -41,7 +41,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -105,8 +106,10 @@ fun MusicListComponent(
     onSeekToIndex: (Int) -> Unit,
     onRemovePlayerMusicItem: (Int) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+    // 跳过半展开态：仅保留隐藏与全展开两个停靠位置
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
     // 清空按钮的悬停交互源与文字变色状态，桌面端移入时文字切换为主题色
     val clearHoverSource = remember { MutableInteractionSource() }

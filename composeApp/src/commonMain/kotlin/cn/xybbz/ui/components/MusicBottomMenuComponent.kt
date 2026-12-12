@@ -32,7 +32,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -180,8 +181,9 @@ fun MusicBottomMenuComponent(
     val playerChromeState = LocalPlayerChromeState.current
 
     val navigator = LocalNavigator.current
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     )
 
 
@@ -663,8 +665,10 @@ fun TimerComponent(
 ) {
     // 定时关闭弹层关闭后需要恢复迷你播放条标题跑马灯。
     val playerChromeState = LocalPlayerChromeState.current
-    val sheetTimer = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+    // 跳过半展开态：仅保留隐藏与全展开两个停靠位置
+    val sheetTimer = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
     val coroutineScope = rememberCoroutineScope()
     val maxCustomTimerMinutes = 24 * 60L
@@ -901,8 +905,10 @@ private fun DoubleSpeedComponent(
     // 倍速弹层关闭后需要恢复迷你播放条标题跑马灯。
     val playerChromeState = LocalPlayerChromeState.current
     val coroutineScope = rememberCoroutineScope()
-    val sheetDoubleSpeed = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+    // 跳过半展开态：仅保留隐藏与全展开两个停靠位置
+    val sheetDoubleSpeed = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
 
     var doubleSpeedTmp by remember {
@@ -988,8 +994,10 @@ private fun SkipBeginningAndEndComponent(
     onGetSkipTimeData: suspend () -> SkipTime,
     onSaveOrUpdateSkipTimeData: suspend (SkipTime) -> Unit
 ) {
-    val sheetSkip = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+    // 跳过半展开态：仅保留隐藏与全展开两个停靠位置
+    val sheetSkip = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
 
     val coroutineScope = rememberCoroutineScope()
@@ -1115,8 +1123,9 @@ fun MusicInfoBottomComponent(
     onSetShowMusicInfo: (Boolean) -> Unit,
     dataSourceType: DataSourceType?
 ) {
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     )
     // 音乐信息弹层关闭后需要恢复迷你播放条标题跑马灯。
     val playerChromeState = LocalPlayerChromeState.current
@@ -1231,8 +1240,9 @@ fun ArtistItemListBottomSheet(
     onSetShowArtistList: (Boolean) -> Unit,
 ) {
 
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     )
     // 艺术家列表弹层关闭后需要恢复迷你播放条标题跑马灯。
     val playerChromeState = LocalPlayerChromeState.current
@@ -1283,8 +1293,10 @@ private fun FadeInOutBottomSheet(
         mutableLongStateOf(onFadeDurationMs())
     }
 
-    val bottomSheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
+    // 跳过半展开态：仅保留隐藏与全展开两个停靠位置
+    val bottomSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
 
     val coroutineScope = rememberCoroutineScope()

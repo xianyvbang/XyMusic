@@ -29,7 +29,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,8 +83,9 @@ import cn.xybbz.ui.xy.XyIconButton as IconButton
 @Composable
 fun SelectSortBottomSheet(
     modifier: Modifier = Modifier,
-    bottomSheetState: SheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    bottomSheetState: SheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     ),
     ifDisplay: () -> Boolean,
     onSetDisplay: (Boolean) -> Unit,
@@ -134,8 +136,9 @@ fun SelectSortBottomSheetComponent(
 ) {
 
     val coroutineScope = rememberCoroutineScope()
-    val bottomSheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    val bottomSheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     )
 
     var selectEraId by remember {
@@ -324,8 +327,9 @@ fun SelectSortBottomSheetComponent(
 @Composable
 private fun YearFilterComponent(
     modifier: Modifier = Modifier,
-    bottomSheetState: SheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    bottomSheetState: SheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     ),
     ifDisplay: () -> Boolean,
     onSetDisplay: (Boolean) -> Unit,
@@ -386,8 +390,9 @@ private fun YearFilterComponent(
 @Composable
 private fun YearRangeFilterComponent(
     modifier: Modifier = Modifier,
-    bottomSheetState: SheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    bottomSheetState: SheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     ),
     ifDisplay: () -> Boolean,
     onSetDisplay: (Boolean) -> Unit,

@@ -26,12 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SheetValue.Expanded
-import androidx.compose.material3.SheetValue.Hidden
-import androidx.compose.material3.SheetValue.PartiallyExpanded
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -114,8 +110,9 @@ fun AddPlaylistBottomComponent(
     playlistBottomViewModel: PlaylistBottomViewModel = koinViewModel<PlaylistBottomViewModel>()
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+    // 保留隐藏、半展开、全展开三种停靠位置（默认三态，故只需指定初始值）
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden
     )
 
     val newPlaylist = stringResource(Res.string.new_playlist)
