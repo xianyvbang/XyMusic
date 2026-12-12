@@ -43,7 +43,6 @@ import cn.xybbz.compositionLocal.LocalMainViewModel
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.compositionLocal.LocalPlayerChromeState
 import cn.xybbz.config.volume.VolumeServer
-import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.localdata.enums.MusicDataTypeEnum
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.router.AlbumInfo
@@ -69,12 +68,6 @@ fun JvmSnackBarPlayerComponent(
         mutableStateOf<Rect?>(null)
     }
     var musicListState by remember {
-        mutableStateOf(false)
-    }
-    var currentMusicInfo by remember {
-        mutableStateOf<XyMusic?>(null)
-    }
-    var showMusicInfo by remember {
         mutableStateOf(false)
     }
     var volumeValue by remember {
@@ -132,15 +125,6 @@ fun JvmSnackBarPlayerComponent(
                 playerChromeState.hidePlayerSheet()
             }
         })
-
-    currentMusicInfo?.let { musicInfo ->
-        MusicInfoBottomComponent(
-            musicInfo = musicInfo,
-            onIfShowMusicInfo = { showMusicInfo },
-            onSetShowMusicInfo = { showMusicInfo = it },
-            dataSourceType = snackBarPlayerViewModel.dataSourceManager.dataSourceType
-        )
-    }
 
     musicInfo?.let {
         JvmMusicPlayerComponent(
@@ -213,10 +197,9 @@ fun JvmSnackBarPlayerComponent(
                 snackBarPlayerViewModel.musicController.invokingOnFavorite(playMusic.itemId)
             },
             onShowMusicInfo = { playMusic ->
-                snackBarPlayerViewModel.loadMusicInfo(playMusic.itemId)?.let { musicInfo ->
-                    currentMusicInfo = musicInfo
-                    showMusicInfo = true
-                }
+                // 与完整播放页底部信息按钮保持一致：统一通过 show() 打开歌曲操作菜单弹窗。
+                snackBarPlayerViewModel.dataSourceManager.selectMusicInfoById(playMusic.itemId)
+                    ?.show()
             }
         )
     }

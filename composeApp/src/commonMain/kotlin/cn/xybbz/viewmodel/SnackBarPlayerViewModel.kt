@@ -33,7 +33,6 @@ import cn.xybbz.download.core.DownloadRequest
 import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.common.enums.getDownloadType
 import cn.xybbz.localdata.config.LocalDatabaseClient
-import cn.xybbz.localdata.data.music.XyMusic
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import xymusic.composeapp.generated.resources.Res
@@ -92,16 +91,5 @@ class SnackBarPlayerViewModel(
             }
         }.invokeOnCompletion { selectControl.dismiss() }
 
-    }
-
-    suspend fun loadMusicInfo(itemId: String): XyMusic? {
-        // 优先走数据源详情，拿不到时再回退本地库，避免信息按钮无响应。
-        val remoteMusicInfo = runCatching {
-            dataSourceManager.selectMusicInfoById(itemId)
-        }.getOrNull()
-
-        return remoteMusicInfo ?: runCatching {
-            db.musicDao.selectById(itemId)
-        }.getOrNull()
     }
 }
