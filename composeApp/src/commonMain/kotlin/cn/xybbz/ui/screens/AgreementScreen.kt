@@ -46,6 +46,7 @@ import cn.xybbz.common.enums.AgreementType
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
+import cn.xybbz.ui.resources.XyIcons
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyIconTextButton
@@ -59,7 +60,6 @@ import xymusic.composeapp.generated.resources.agreement_load_failed
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.legal_terms
 import xymusic.composeapp.generated.resources.privacy_policy
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.retry_button
 import xymusic.composeapp.generated.resources.return_setting_screen
 import xymusic.composeapp.generated.resources.service_agreement
@@ -155,7 +155,7 @@ fun AgreementScreen(
                         XyIconTextButton(
                             onClick = { agreementViewModel.load(selectedType) },
                             text = stringResource(Res.string.retry_button),
-                            icon = Res.drawable.refresh_24px,
+                            icon = XyIcons.refresh,
                         )
                     }
                 }

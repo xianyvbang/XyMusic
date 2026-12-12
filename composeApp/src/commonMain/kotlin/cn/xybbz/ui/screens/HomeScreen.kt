@@ -158,7 +158,6 @@ import xymusic.composeapp.generated.resources.playlist
 import xymusic.composeapp.generated.resources.random_play
 import xymusic.composeapp.generated.resources.recently_played_albums
 import xymusic.composeapp.generated.resources.recently_played_music
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.refresh_login
 import xymusic.composeapp.generated.resources.refresh_playlist
 import xymusic.composeapp.generated.resources.repeat_24px
@@ -394,7 +393,7 @@ internal fun MobileHomeScreen(
                         homeViewModel.autoLogin()
                     }) {
                         Icon(
-                            painter = painterResource(Res.drawable.refresh_24px),
+                            painter = painterResource(XyIcons.refresh),
                             contentDescription = stringResource(Res.string.refresh_login)
                         )
                     }
@@ -763,7 +762,7 @@ internal fun MobileHomeScreen(
                                         title = stringResource(Res.string.refresh_playlist),
                                         trailingIcon = {
                                             Icon(
-                                                painter = painterResource(Res.drawable.refresh_24px),
+                                                painter = painterResource(XyIcons.refresh),
                                                 contentDescription = stringResource(Res.string.refresh_playlist)
                                             )
                                         },

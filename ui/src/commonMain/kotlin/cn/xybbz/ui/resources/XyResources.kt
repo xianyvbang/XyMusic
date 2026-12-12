@@ -30,6 +30,7 @@ import xymusic.ui.generated.resources.downloaded
 import xymusic.ui.generated.resources.favorite_24px
 import xymusic.ui.generated.resources.favorite_border_24px
 import xymusic.ui.generated.resources.info_24px
+import xymusic.ui.generated.resources.refresh
 import xymusic.ui.generated.resources.refresh_24px
 import xymusic.ui.generated.resources.warning_24px
 

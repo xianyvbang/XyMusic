@@ -93,7 +93,6 @@ import xymusic.composeapp.generated.resources.jvm_select_library_screen_text_32
 import xymusic.composeapp.generated.resources.jvm_select_library_screen_text_33
 import xymusic.composeapp.generated.resources.jvm_select_library_screen_text_34
 import xymusic.composeapp.generated.resources.music_library
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.restart_alt_24px
 
 /** 媒体库选择器内容区最大宽度，对齐设计稿的单栏选择器宽度。 */
@@ -188,7 +187,7 @@ fun JvmSelectLibraryScreen(
                     JvmSelectLibraryActionButton(
                         onClick = selectLibraryViewModel::refreshLibraryList,
                         text = stringResource(Res.string.jvm_select_library_screen_text_23),
-                        icon = Res.drawable.refresh_24px,
+                        icon = XyIcons.refresh,
                     )
                 }
             },

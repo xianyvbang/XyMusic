@@ -111,7 +111,6 @@ import xymusic.composeapp.generated.resources.no_playlists
 import xymusic.composeapp.generated.resources.open_operation_menu
 import xymusic.composeapp.generated.resources.playlist
 import xymusic.composeapp.generated.resources.refresh
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.search_24px
 import xymusic.composeapp.generated.resources.search_music_album_artist
 import xymusic.composeapp.generated.resources.songs_count_suffix
@@ -332,7 +331,7 @@ actual fun MainScreenScaffold(
                                                         title = refreshPlaylistsText,
                                                         leadingIcon = {
                                                             Icon(
-                                                                painter = painterResource(Res.drawable.refresh_24px),
+                                                                painter = painterResource(XyIcons.refresh),
                                                                 contentDescription = null,
                                                                 modifier = Modifier.size(16.dp),
                                                                 tint = LocalContentColor.current,

@@ -44,6 +44,7 @@ import cn.xybbz.ui.components.JvmSettingPageContentPadding
 import cn.xybbz.ui.components.JvmSettingPageHeaderPadding
 import cn.xybbz.ui.components.JvmSettingTabBar
 import cn.xybbz.ui.components.JvmSettingTabItem
+import cn.xybbz.ui.resources.XyIcons
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyIconTextButton
@@ -56,7 +57,6 @@ import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.agreement_load_failed
 import xymusic.composeapp.generated.resources.legal_terms
 import xymusic.composeapp.generated.resources.privacy_policy
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.retry_button
 import xymusic.composeapp.generated.resources.service_agreement
 
@@ -160,7 +160,7 @@ fun JvmAgreementScreen(
                                     modifier = Modifier.padding(top = XyTheme.dimens.contentPadding),
                                     onClick = { agreementViewModel.load(selectedType) },
                                     text = stringResource(Res.string.retry_button),
-                                    icon = Res.drawable.refresh_24px,
+                                    icon = XyIcons.refresh,
                                 )
                             }
                         }

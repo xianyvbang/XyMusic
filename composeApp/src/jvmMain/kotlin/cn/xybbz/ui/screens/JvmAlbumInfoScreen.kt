@@ -114,6 +114,7 @@ import cn.xybbz.ui.components.songTableItems
 import cn.xybbz.ui.ext.jvmHoverDebounceClickable
 import cn.xybbz.ui.popup.MenuItemDefaultData
 import cn.xybbz.ui.popup.XyDropdownMenu
+import cn.xybbz.ui.resources.XyIcons
 import cn.xybbz.ui.theme.XyTheme
 import cn.xybbz.ui.windows.DesktopTooltipBox
 import cn.xybbz.ui.xy.XyColumnScreen
@@ -160,7 +161,6 @@ import xymusic.composeapp.generated.resources.play_arrow_24px
 import xymusic.composeapp.generated.resources.playing
 import xymusic.composeapp.generated.resources.playlist
 import xymusic.composeapp.generated.resources.random_play
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.refresh_playlist
 import xymusic.composeapp.generated.resources.rename_playlist
 import xymusic.composeapp.generated.resources.resume_playback
@@ -432,7 +432,7 @@ fun JvmAlbumInfoScreen(
                                     title = stringResource(Res.string.refresh_playlist),
                                     trailingIcon = {
                                         Icon(
-                                            painter = painterResource(Res.drawable.refresh_24px),
+                                            painter = painterResource(XyIcons.refresh),
                                             contentDescription = stringResource(Res.string.refresh_playlist),
                                             modifier = Modifier.size(18.dp)
                                         )

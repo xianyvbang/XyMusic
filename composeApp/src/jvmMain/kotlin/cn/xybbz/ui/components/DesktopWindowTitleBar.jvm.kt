@@ -49,13 +49,13 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
+import cn.xybbz.ui.resources.XyIcons
 import cn.xybbz.ui.resources.XyStrings
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.app_name
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.dark
 import xymusic.composeapp.generated.resources.light
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.refresh_login
 import xymusic.composeapp.generated.resources.system
 import xymusic.composeapp.generated.resources.theme_mode
@@ -168,7 +168,7 @@ private fun DesktopTitleActions(
     ) {
         // 刷新登录按钮：沿用原有按钮样式，位置保持在主题切换按钮左侧
         DesktopToolbarIconButton(
-            resource = Res.drawable.refresh_24px,
+            resource = XyIcons.refresh,
             enabled = true,
             tooltip = stringResource(Res.string.refresh_login),
             onClick = {

@@ -78,10 +78,11 @@ fun XyButton(
         else -> backgroundColor
     }
     // 未显式传入文字色时沿用 FilledButton 默认前景色。
+    // 禁用状态优先弱化文字色，避免显式传入的 color 在不可点击时仍是高饱和色，导致与禁用底色对比过低。
     val contentColor = when {
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         color.isSpecified -> color
-        enabled -> MaterialTheme.colorScheme.onPrimary
-        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        else -> MaterialTheme.colorScheme.onPrimary
     }
 
     Box(
