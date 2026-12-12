@@ -12,6 +12,7 @@ import cn.xybbz.router.GenreInfo
 import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.JvmVerticalGridListComponent
 import cn.xybbz.ui.components.MusicGenreCardComponent
+import cn.xybbz.ui.components.XyRefreshButton
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.viewmodel.GenresViewModel
@@ -36,8 +37,16 @@ fun JvmGenresScreen(
 
 
     XyColumnScreen {
-        // 与设置页、连接管理页共用统一页头
-        JvmPageTitleBar(title = stringResource(Res.string.genres))
+        // 与设置页、连接管理页共用统一页头，刷新入口放在标题右侧
+        JvmPageTitleBar(
+            title = stringResource(Res.string.genres),
+            trailing = {
+                // 刷新：重新拉取流派列表的分页数据
+                XyRefreshButton(
+                    onClick = { genreLazyPagingItems.refresh() },
+                )
+            },
+        )
 
         JvmVerticalGridListComponent(
             modifier = Modifier.fillMaxSize(),

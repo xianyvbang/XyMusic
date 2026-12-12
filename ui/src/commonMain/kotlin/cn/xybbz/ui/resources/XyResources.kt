@@ -30,6 +30,7 @@ import xymusic.ui.generated.resources.downloaded
 import xymusic.ui.generated.resources.favorite_24px
 import xymusic.ui.generated.resources.favorite_border_24px
 import xymusic.ui.generated.resources.info_24px
+import xymusic.ui.generated.resources.refresh_24px
 import xymusic.ui.generated.resources.warning_24px
 
 /**
@@ -56,6 +57,9 @@ object XyIcons {
 
     /** 警告/错误图标 */
     val warning: DrawableResource = Res.drawable.warning_24px
+
+    /** 刷新图标 */
+    val refresh: DrawableResource = Res.drawable.refresh_24px
 }
 
 /**
@@ -76,4 +80,7 @@ object XyStrings {
 
     /** 已下载 */
     val downloaded: StringResource = Res.string.downloaded
+
+    /** 刷新 */
+    val refresh: StringResource = Res.string.refresh
 }

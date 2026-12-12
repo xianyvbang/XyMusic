@@ -40,6 +40,7 @@ import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.JvmSelectionToggleButton
 import cn.xybbz.ui.components.SelectSortBottomSheetComponent
 import cn.xybbz.ui.components.SongTableColumns
+import cn.xybbz.ui.components.XyRefreshButton
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
 import cn.xybbz.ui.components.show
@@ -105,6 +106,10 @@ fun JvmMusicScreen(
                         onMusicPlayParameter = OnMusicPlayParameter(musicId = "")
                     )
                 }
+            },
+            onRefresh = {
+                // 刷新：重新拉取音乐列表的分页数据
+                homeMusicPager.refresh()
             },
             selectControl = musicViewModel.selectControl,
             ifOpenSelect = selectUiState.isOpen,
@@ -248,6 +253,7 @@ private fun MusicSelectTopBarComponent(
     title: String,
     onIfShowMusicDropdownMenu: () -> Boolean,
     onRandomPlayerClick: () -> Unit,
+    onRefresh: () -> Unit,
     ifOpenSelect: Boolean,
     selectControl: SelectControl,
     sortOrFilterContent: @Composable () -> Unit
@@ -273,6 +279,11 @@ private fun MusicSelectTopBarComponent(
             title = title,
             modifier = modifier,
             trailing = {
+                // 刷新：重新拉取音乐列表的分页数据
+                XyRefreshButton(
+                    onClick = onRefresh,
+                )
+
                 IconButton(onClick = composeClick {
                     onRandomPlayerClick()
                 }) {

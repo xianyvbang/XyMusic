@@ -48,7 +48,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -95,6 +94,7 @@ import cn.xybbz.ui.components.MusicAlbumCardComponent
 import cn.xybbz.ui.components.MusicArtistCardComponent
 import cn.xybbz.ui.components.SongTableColumns
 import cn.xybbz.ui.components.TopAppBarComponent
+import cn.xybbz.ui.components.XyRefreshButton
 import cn.xybbz.ui.components.jvmLazyColumnBottomComponent
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
@@ -129,8 +129,6 @@ import xymusic.composeapp.generated.resources.play_all
 import xymusic.composeapp.generated.resources.play_circle_24px
 import xymusic.composeapp.generated.resources.random_play
 import xymusic.composeapp.generated.resources.reached_bottom
-import xymusic.composeapp.generated.resources.refresh
-import xymusic.composeapp.generated.resources.refresh_24px
 import xymusic.composeapp.generated.resources.resume_playback
 import xymusic.composeapp.generated.resources.shuffle_24px
 
@@ -334,18 +332,13 @@ fun JvmArtistInfoScreen(
                 },
                 actions = {
                     // 刷新：重新拉取艺术家档案、简介及音乐/专辑分页数据
-                    IconButton(
+                    XyRefreshButton(
                         onClick = {
                             musicPage.refresh()
                             albumPageList.refresh()
                             artistInfoViewModel.refreshArtistInfo()
                         }
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.refresh_24px),
-                            contentDescription = stringResource(Res.string.refresh)
-                        )
-                    }
+                    )
                 }
             )
 
