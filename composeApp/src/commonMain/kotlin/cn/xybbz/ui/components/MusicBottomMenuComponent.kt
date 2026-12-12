@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -764,16 +766,23 @@ fun TimerComponent(
                             XyEdit(
                                 text = customInputValue,
                                 onChange = { input ->
-                                    val pattern = Regex("[^0-9]") // 定义正则表达式，匹配至少1位数字
-                                    var replace = input.replace(pattern, "")
-                                    if (replace.length >= 4) {
-                                        MessageUtils.sendPopTipError(Res.string.max_24_hours)
-                                        replace = replace.take(4)
-                                    }
-                                    isError = replace.toLongOrNull()?.let { value ->
+                                    // 输入过滤已交由 InputTransformation 处理，这里只做范围校验与超长提示
+                                    isError = input.toLongOrNull()?.let { value ->
                                         value !in 1..maxCustomTimerMinutes
                                     } ?: false
-                                    customInputValue = replace
+                                    if (input.length >= 4) {
+                                        MessageUtils.sendPopTipError(Res.string.max_24_hours)
+                                    }
+                                    customInputValue = input
+                                },
+                                // 仅保留数字并限制最多 4 位，替代原先在 onChange 中过滤输入的写法
+                                inputTransformation = remember {
+                                    InputTransformation {
+                                        val digits = asCharSequence().filter { it.isDigit() }
+                                        if (digits.length != length) {
+                                            replace(0, length, digits)
+                                        }
+                                    }.maxLengthTrim(4)
                                 },
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Number,

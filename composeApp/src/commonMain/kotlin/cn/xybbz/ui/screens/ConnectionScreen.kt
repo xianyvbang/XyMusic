@@ -44,6 +44,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -62,8 +63,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import cn.xybbz.api.constants.ApiConstants
 import cn.xybbz.common.enums.ConnectionScreenType
@@ -667,7 +666,12 @@ fun PasswordInputEdit(
                 )
             }
         },
-        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+        // 密码场景使用安全输入框的遮罩模式，替代已废弃的视觉转换
+        textObfuscationMode = if (showPassword) {
+            TextObfuscationMode.Visible
+        } else {
+            TextObfuscationMode.Hidden
+        },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         hint = stringResource(Res.string.password),
         icon = painterResource(Res.drawable.password_24px),
@@ -715,7 +719,8 @@ private fun ConnectionDataInfoInputEdit(
     text: String,
     onChange: (String) -> Unit,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    // 密码遮罩模式，非 null 时使用安全输入框
+    textObfuscationMode: TextObfuscationMode? = null,
     hint: String? = null,
     icon: Painter,
     iconContentDescription: String,
@@ -732,7 +737,7 @@ private fun ConnectionDataInfoInputEdit(
         onChange = onChange,
         singleLine = true,
         keyboardOptions = keyboardOptions,
-        visualTransformation = visualTransformation,
+        textObfuscationMode = textObfuscationMode,
         hint = hint,
         leadingContent = {
             Icon(

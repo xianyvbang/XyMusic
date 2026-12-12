@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -35,8 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import cn.xybbz.api.constants.ApiConstants
 import cn.xybbz.ui.ext.composeClick
@@ -162,7 +161,12 @@ fun JvmPasswordInputEdit(
                 )
             }
         },
-        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+        // 密码场景使用安全输入框的遮罩模式，替代已废弃的视觉转换
+        textObfuscationMode = if (showPassword) {
+            TextObfuscationMode.Visible
+        } else {
+            TextObfuscationMode.Hidden
+        },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         hint = stringResource(Res.string.password),
         icon = painterResource(Res.drawable.password_24px),
@@ -220,7 +224,7 @@ fun JvmConnectionNameInputEdit(
  * @param text 当前输入内容。
  * @param onChange 输入内容变更回调。
  * @param keyboardOptions 键盘类型配置。
- * @param visualTransformation 输入内容展示转换。
+ * @param textObfuscationMode 密码遮罩模式，非 null 时使用安全输入框。
  * @param hint 占位提示文案。
  * @param icon 左侧图标。
  * @param iconContentDescription 左侧图标的无障碍描述。
@@ -233,7 +237,8 @@ private fun JvmConnectionDataInfoInputEdit(
     text: String,
     onChange: (String) -> Unit,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    // 密码遮罩模式，非 null 时使用安全输入框
+    textObfuscationMode: TextObfuscationMode? = null,
     hint: String? = null,
     icon: Painter,
     iconContentDescription: String,
@@ -250,7 +255,7 @@ private fun JvmConnectionDataInfoInputEdit(
         onChange = onChange,
         singleLine = true,
         keyboardOptions = keyboardOptions,
-        visualTransformation = visualTransformation,
+        textObfuscationMode = textObfuscationMode,
         hint = hint,
         leadingContent = {
             Icon(

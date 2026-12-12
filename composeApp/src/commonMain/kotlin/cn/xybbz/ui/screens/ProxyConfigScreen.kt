@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -13,7 +14,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cn.xybbz.compositionLocal.LocalNavigator
@@ -130,7 +130,8 @@ private fun ProxyConfigInput(
     onChange: (TextFieldValue) -> Unit,
     hint: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    // 输入内容展示转换（替代已废弃的 VisualTransformation）
+    outputTransformation: OutputTransformation? = null,
     actionContent: (@Composable () -> Unit)? = null
 ) {
     XyEdit(
@@ -145,7 +146,7 @@ private fun ProxyConfigInput(
         textContentAlignment = Alignment.CenterEnd,
         singleLine = true,
         keyboardOptions = keyboardOptions,
-        visualTransformation = visualTransformation,
+        outputTransformation = outputTransformation,
         actionContent = actionContent
     )
 }

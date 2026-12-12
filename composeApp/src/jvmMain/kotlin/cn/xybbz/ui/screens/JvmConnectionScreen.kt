@@ -49,6 +49,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -70,8 +71,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -862,7 +861,12 @@ private fun JvmConnectionPasswordField(
             hint = "password",
             leading = painterResource(Res.drawable.password_24px),
             keyboardType = KeyboardType.Password,
-            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+            // 密码场景使用安全输入框的遮罩模式，替代已废弃的视觉转换
+            textObfuscationMode = if (showPassword) {
+                TextObfuscationMode.Visible
+            } else {
+                TextObfuscationMode.Hidden
+            },
             trailing = {
                 JvmConnectionIconAction(
                     painter = painterResource(
@@ -920,7 +924,8 @@ private fun JvmConnectionTextField(
     hint: String,
     leading: Painter,
     keyboardType: KeyboardType,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    // 密码遮罩模式，非 null 时使用安全输入框
+    textObfuscationMode: TextObfuscationMode? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val dimens = XyTheme.dimens
@@ -935,7 +940,7 @@ private fun JvmConnectionTextField(
         hint = hint,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        visualTransformation = visualTransformation,
+        textObfuscationMode = textObfuscationMode,
         textStyle = MaterialTheme.typography.bodyMedium.copy(
             fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onSurface

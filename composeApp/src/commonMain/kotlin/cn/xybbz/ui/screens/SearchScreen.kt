@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -134,11 +133,12 @@ fun SearchScreen(
                         )
                     },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = {
+                    // 新版输入法动作回调，替代已废弃的 keyboardActions 参数
+                    onKeyboardAction = {
                         searchViewModel.onSearch(
                             searchViewModel.textFieldValue.text
                         )
-                    }),
+                    },
                     singleLine = true,
                     actionContent = if (searchViewModel.textFieldValue.text.isNotBlank()) {
                         {
