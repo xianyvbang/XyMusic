@@ -79,6 +79,7 @@ private const val XyIconTextButtonDisabledContentAlpha = 0.38f
  * @param onClick 点击按钮时触发。
  * @param text 按钮文字。
  * @param icon 左侧图标资源。
+ * @param iconModifier 图标修饰符，可用于旋转等图标动画。
  * @param contentDescription 图标语义说明，默认沿用按钮文字。
  * @param enabled 是否启用按钮。
  * @param color 按钮文字和图标颜色。
@@ -93,6 +94,7 @@ fun XyIconTextButton(
     onClick: () -> Unit,
     text: String,
     icon: DrawableResource,
+    iconModifier: Modifier = Modifier,
     contentDescription: String? = text,
     enabled: Boolean = true,
     color: Color = MaterialTheme.colorScheme.onPrimary,
@@ -153,7 +155,9 @@ fun XyIconTextButton(
             Icon(
                 painter = painterResource(icon),
                 contentDescription = contentDescription,
-                modifier = Modifier.size(XyIconTextButtonIconSize),
+                modifier = Modifier
+                    .size(XyIconTextButtonIconSize)
+                    .then(iconModifier),
                 tint = LocalContentColor.current,
             )
             Text(
