@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -138,6 +139,8 @@ actual fun MainScreenScaffold(
     val sidebarPlaylistViewModel = koinViewModel<SidebarPlaylistViewModel>()
     val coroutineScope = rememberCoroutineScope()
     val playlists by sidebarPlaylistViewModel.playlists.collectAsStateWithLifecycle()
+    // 歌单刷新中状态，用于在“更多”按钮前展示刷新指示器
+    val isRefreshingPlaylists by sidebarPlaylistViewModel.isRefreshing.collectAsStateWithLifecycle()
     val sessionState by sessionCoordinator.state.collectAsStateWithLifecycle()
     val playlistTitle = stringResource(Res.string.playlist)
     val createPlaylist = stringResource(Res.string.create_playlist)
@@ -269,6 +272,19 @@ actual fun MainScreenScaffold(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.weight(1f),
                                         )
+                                        // 歌单刷新中指示器：固定槽位占位，避免刷新时“更多”按钮横向跳动
+                                        Box(
+                                            modifier = Modifier.size(28.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            if (isRefreshingPlaylists) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(14.dp),
+                                                    strokeWidth = 1.5.dp,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
                                         // 歌单分组操作入口：点击弹出菜单，包含新增与刷新
                                         Box {
                                             XyIconButton(

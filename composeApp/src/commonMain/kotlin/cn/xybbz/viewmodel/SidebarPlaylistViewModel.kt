@@ -45,6 +45,14 @@ class SidebarPlaylistViewModel(
     private val _playlists = MutableStateFlow<List<XyAlbum>>(emptyList())
     val playlists: StateFlow<List<XyAlbum>> get() = _playlists
 
+    private val _isRefreshing = MutableStateFlow(false)
+
+    /** 是否正在刷新远程歌单，用于界面展示刷新中状态。 */
+    val isRefreshing: StateFlow<Boolean> get() = _isRefreshing
+
+    /** 并发刷新计数，多个刷新任务重叠时只有全部结束才收起刷新中状态。 */
+    private var refreshCount = 0
+
     private var playlistJob: Job? = null
 
     init {
@@ -79,7 +87,16 @@ class SidebarPlaylistViewModel(
      */
     fun refreshPlaylists(force: Boolean = false) {
         viewModelScope.launch {
-            dataSourceManager.refreshPlaylistsIfNeeded(force = force)
+            refreshCount++
+            _isRefreshing.value = true
+            try {
+                dataSourceManager.refreshPlaylistsIfNeeded(force = force)
+            } finally {
+                refreshCount--
+                if (refreshCount == 0) {
+                    _isRefreshing.value = false
+                }
+            }
         }
     }
 
