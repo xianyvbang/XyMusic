@@ -155,6 +155,7 @@ import xymusic.composeapp.generated.resources.open_add_or_switch_data_sources
 import xymusic.composeapp.generated.resources.open_playlist_operations_popup
 import xymusic.composeapp.generated.resources.open_settings_page_button
 import xymusic.composeapp.generated.resources.person_24px
+import xymusic.composeapp.generated.resources.phone_android_24px
 import xymusic.composeapp.generated.resources.playlist
 import xymusic.composeapp.generated.resources.random_play
 import xymusic.composeapp.generated.resources.recently_played_albums
@@ -477,7 +478,7 @@ internal fun MobileHomeScreen(
                             sub = if (ifShowCount) homeViewModel.localCount ?: stringResource(
                                 Constants.UNKNOWN
                             ) else null,
-                            painter = painterResource(Res.drawable.music_note_24px),
+                            painter = painterResource(Res.drawable.phone_android_24px),
                             iconColor = MaterialTheme.colorScheme.onSurface,
                             onClick = {
                                 navigator.navigate(Local)
