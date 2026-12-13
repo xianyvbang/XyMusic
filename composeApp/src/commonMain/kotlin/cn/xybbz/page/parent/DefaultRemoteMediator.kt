@@ -72,17 +72,27 @@ abstract class DefaultRemoteMediator<T : Any, K : Any>(
                 if (loadType == LoadType.REFRESH) {
                     remoteKeyDao.deleteById(remoteId)
                     removeLocalObjectList()
-                }
-
-                remoteKeyDao.insertOrReplace(
-                    RemoteCurrent(
-                        id = remoteId,
-                        nextKey = loadKey,
-                        total = response.totalRecordCount,
-                        connectionId = connectionId,
-                        refresh = false
+                    remoteKeyDao.insertOrReplace(
+                        RemoteCurrent(
+                            id = remoteId,
+                            nextKey = loadKey,
+                            total = response.totalRecordCount,
+                            connectionId = connectionId,
+                            refresh = false
+                        )
                     )
-                )
+                } else {
+                    // APPEND 只更新分页游标，不能整行替换，否则会覆盖排序切换设置的 refresh=1
+                    val updated = remoteKeyDao.updateNextKey(
+                        remoteId,
+                        loadKey,
+                        response.totalRecordCount
+                    )
+                    if (updated == 0) {
+                        // 分页键已被新的排序刷新删除，丢弃本次旧排序结果，避免把旧顺序追加进新列表
+                        return@withTransaction
+                    }
+                }
                 response.items?.let {
                     saveBatchLocalObjectList(it)
                 }

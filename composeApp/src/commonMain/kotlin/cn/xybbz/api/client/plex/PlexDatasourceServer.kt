@@ -1376,7 +1376,7 @@ class PlexDatasourceServer(
         artistId: String?,
         genreId: String?
     ): XyResponse<XyAlbum> {
-        val sortType: PlexOrder = sortType.toPlexOrder()
+        val sortType: PlexOrder = sortType.toPlexOrder(isAlbumList = true)
         val response = getServerAlbumList(
             startIndex = startIndex,
             pageSize = pageSize,

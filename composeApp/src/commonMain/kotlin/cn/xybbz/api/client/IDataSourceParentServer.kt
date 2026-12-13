@@ -163,6 +163,12 @@ abstract class IDataSourceParentServer(
     protected val libraryIds: List<String>?
         get() = connectionState.snapshot().libraryIds
 
+    /**
+     * 当前连接的实际服务端版本，用于按版本选择不同的接口参数。
+     */
+    protected fun getServerVersion(): String? =
+        connectionState.snapshot().connectionConfig?.serverVersion?.takeIf { it.isNotBlank() }
+
     private val _mediaLibraryIdFlow = MutableStateFlow<String?>(PlatformConstants.INVALID_INDEX.toString())
     val mediaLibraryIdFlow: StateFlow<String?> = _mediaLibraryIdFlow.asStateFlow()
 
@@ -601,8 +607,13 @@ abstract class IDataSourceParentServer(
 
     /**
      * 检验链接版本是否大于等于支持最小版本
+     * @param [currentVersion] 当前服务端版本
+     * @param [targetVersion] 目标版本，默认取当前数据源支持的最低版本
      */
-    fun isVersionAtLeast(currentVersion: String): Boolean {
+    fun isVersionAtLeast(
+        currentVersion: String,
+        targetVersion: String = getDataSourceType().version
+    ): Boolean {
 
         val version = currentVersion
             .lowercase()                 // 转小写，避免 "V1.2.3" 这种
@@ -611,7 +622,7 @@ abstract class IDataSourceParentServer(
             .trim('.')
 
         val curParts = version.split(".").map { it.toIntOrNull() ?: 0 }
-        val tarParts = getDataSourceType().version.split(".").map { it.toIntOrNull() ?: 0 }
+        val tarParts = targetVersion.split(".").map { it.toIntOrNull() ?: 0 }
         val maxLength = maxOf(curParts.size, tarParts.size)
 
         for (i in 0 until maxLength) {

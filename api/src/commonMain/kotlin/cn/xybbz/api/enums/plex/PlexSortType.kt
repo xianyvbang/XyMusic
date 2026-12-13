@@ -45,6 +45,9 @@ enum class PlexSortType(private val sortName: String) {
     @SerialName(value = "year")
     YEAR("year"),
 
+    @SerialName(value = "originallyAvailableAt")
+    ORIGINALLY_AVAILABLE_AT("originallyAvailableAt"),
+
     @SerialName(value = "random")
     RANDOM("random"),
 

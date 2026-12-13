@@ -15,7 +15,7 @@ interface RemoteCurrentDao {
     suspend fun remoteKeyById(query: String): RemoteCurrent?
 
     @Query("update remote_current set nextKey =:nextKey ,total = :total where id = :id and connectionId = (select connectionId from xy_settings)")
-    suspend fun updateNextKey(id:String,nextKey:Int,total:Int)
+    suspend fun updateNextKey(id:String,nextKey:Int,total:Int): Int
 
     @Query("update remote_current set prevKey =:prevKey,total = :total where id = :id and connectionId = (select connectionId from xy_settings)")
     suspend fun updatePrevKey(id:String,prevKey:Int,total:Int)

@@ -405,8 +405,8 @@
     <string name="open_selection_function">打开选择</string>
     <string name="open_sort_and_filter_menu">打开排序和筛选菜单</string>
 
-    <string name="sort_by_create_time_asc">按创建时间排序</string>
-    <string name="sort_by_create_time_desc">按创建时间倒序</string>
+    <string name="sort_by_recently_added_asc">按最近添加排序</string>
+    <string name="sort_by_recently_added_desc">按最近添加倒序</string>
     <string name="sort_by_music_name_asc">按歌曲名称排序</string>
     <string name="sort_by_music_name_desc">按歌曲名称倒序</string>
     <string name="sort_by_album_name_asc">按专辑名称排序</string>

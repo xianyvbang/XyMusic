@@ -12,8 +12,8 @@ import xymusic.composeapp.generated.resources.sort_by_album_name_asc
 import xymusic.composeapp.generated.resources.sort_by_album_name_desc
 import xymusic.composeapp.generated.resources.sort_by_artist_name_asc
 import xymusic.composeapp.generated.resources.sort_by_artist_name_desc
-import xymusic.composeapp.generated.resources.sort_by_create_time_asc
-import xymusic.composeapp.generated.resources.sort_by_create_time_desc
+import xymusic.composeapp.generated.resources.sort_by_recently_added_asc
+import xymusic.composeapp.generated.resources.sort_by_recently_added_desc
 import xymusic.composeapp.generated.resources.sort_by_music_name_asc
 import xymusic.composeapp.generated.resources.sort_by_music_name_desc
 import xymusic.composeapp.generated.resources.sort_by_premiere_date_asc
@@ -21,14 +21,14 @@ import xymusic.composeapp.generated.resources.sort_by_premiere_date_desc
 
 enum class SortTypeEnum(val title: StringResource, val painter: DrawableResource?) {
     /**
-     * 创建时间排序
+     * 最近添加排序
      */
-    CREATE_TIME_ASC(Res.string.sort_by_create_time_asc, Res.drawable.more_time_24px),
+    RECENTLY_ADDED_ASC(Res.string.sort_by_recently_added_asc, Res.drawable.more_time_24px),
 
     /**
-     * 创建时间倒序
+     * 最近添加倒序
      */
-    CREATE_TIME_DESC(Res.string.sort_by_create_time_desc, null),
+    RECENTLY_ADDED_DESC(Res.string.sort_by_recently_added_desc, null),
 
     /**
      * 按歌曲名称排序

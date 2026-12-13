@@ -92,19 +92,17 @@ fun AlbumScreen(
                     onIfSort = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumSort },
                     onIfFavoriteFilter = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumFavoriteFilter },
                     onSortTypeClick = {
-                        albumViewModel.setSortedData(it) { albumPageListItems.refresh() }
+                        albumViewModel.setSortedData(it)
                     },
                     onSortType = { sortBy.sortType },
                     onDefaultSortType = { albumViewModel.defaultSortType },
                     onIfFavorite = { sortBy.isFavorite == true },
                     setFavorite = {
-                        albumViewModel.setFavorite(
-                            it
-                        ) { albumPageListItems.refresh() }
+                        albumViewModel.setFavorite(it)
                     },
                     sortTypeList = listOf(
-                        SortTypeEnum.CREATE_TIME_ASC,
-                        SortTypeEnum.CREATE_TIME_DESC,
+                        SortTypeEnum.RECENTLY_ADDED_ASC,
+                        SortTypeEnum.RECENTLY_ADDED_DESC,
                         SortTypeEnum.ALBUM_NAME_ASC,
                         SortTypeEnum.ALBUM_NAME_DESC,
                         SortTypeEnum.ARTIST_NAME_ASC,
@@ -116,20 +114,16 @@ fun AlbumScreen(
                     onSelectYear = { sortBy.yearList?.get(0) },
                     onSetSelectYear = { year ->
                         year?.let {
-                            albumViewModel.setFilterYear(
-                                listOf(it)
-                            ) { albumPageListItems.refresh() }
+                            albumViewModel.setFilterYear(listOf(it))
                         }
                     },
                     onSelectRangeYear = { sortBy.yearList },
                     onSetSelectRangeYear = { years ->
-                        albumViewModel.setFilterYear(
-                            years.mapNotNull { it }
-                        ) { albumPageListItems.refresh() }
+                        albumViewModel.setFilterYear(years.mapNotNull { it })
                     },
                     onEnabledClearClick = { albumViewModel.isSortChange() }
                 ) {
-                    albumViewModel.clearFilterOrSort { albumPageListItems.refresh() }
+                    albumViewModel.clearFilterOrSort()
                 }
             })
         SwipeRefreshVerticalGridListComponent(

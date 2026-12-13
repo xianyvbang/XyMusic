@@ -63,40 +63,29 @@ abstract class PageListViewModel<T : Any>(
     /**
      * 设置排序配型
      */
-    suspend fun setSortedData(
-        sortType: SortTypeEnum,
-        refreshPage: suspend () -> Unit
-    ) {
-        updateSort(_sortType.value.copy(sortType = sortType), refreshPage = refreshPage)
+    suspend fun setSortedData(sortType: SortTypeEnum) {
+        updateSort(_sortType.value.copy(sortType = sortType))
     }
 
     /**
      * 设置年份筛选
      */
-    suspend fun setFilterYear(
-        yearList: List<Int>?,
-        refreshPage: suspend () -> Unit
-    ) {
-        updateSort(_sortType.value.copy(yearList = yearList), refreshPage = refreshPage)
+    suspend fun setFilterYear(yearList: List<Int>?) {
+        updateSort(_sortType.value.copy(yearList = yearList))
     }
 
     /**
      * 设置收藏过滤
      */
-    suspend fun setFavorite(isFavorite: Boolean, refreshPage: suspend () -> Unit) {
-        updateSort(
-            _sortType.value.copy(isFavorite = if (isFavorite) true else null),
-            refreshPage = refreshPage
-        )
+    suspend fun setFavorite(isFavorite: Boolean) {
+        updateSort(_sortType.value.copy(isFavorite = if (isFavorite) true else null))
     }
 
     /**
      * 更新排序与筛选状态。
+     * 通过 remote_current.refresh 标记驱动新 Pager 重新拉取远端数据，本地列表索引随远端刷新重建。
      */
-    suspend fun updateSort(
-        sort: Sort,
-        refreshPage: suspend () -> Unit
-    ) {
+    suspend fun updateSort(sort: Sort) {
         updateDataSourceRemoteKey()
         this._sortType.update {
             sort
@@ -106,9 +95,8 @@ abstract class PageListViewModel<T : Any>(
     /**
      * 清空当前排序与筛选条件。
      */
-    suspend fun clearFilterOrSort(refreshPage: suspend () -> Unit) {
-        val sort = Sort(defaultSortType)
-        updateSort(sort, refreshPage = refreshPage)
+    suspend fun clearFilterOrSort() {
+        updateSort(Sort(defaultSortType))
     }
 
     /**

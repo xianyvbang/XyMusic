@@ -950,7 +950,8 @@ class NavidromeDatasourceServer(
         parentId: String,
         dataType: MusicDataTypeEnum
     ): XyResponse<XyMusic> {
-        val sortType: NavidromeOrder = sortType.toNavidromeOrder()
+        val sortType: NavidromeOrder =
+            sortType.toNavidromeOrder2(supportsMediaFileRecentlyAdded())
         return getMusicListByAlbumOrPlaylist(
             startIndex = startIndex,
             pageSize = pageSize,
@@ -1071,7 +1072,8 @@ class NavidromeDatasourceServer(
         sortType: SortTypeEnum?,
         years: List<Int>?
     ): XyResponse<XyMusic> {
-        val sortType: NavidromeOrder = sortType.toNavidromeOrder2()
+        val sortType: NavidromeOrder =
+            sortType.toNavidromeOrder2(supportsMediaFileRecentlyAdded())
         val response = getServerMusicList(
             startIndex = startIndex,
             pageSize = pageSize,
@@ -1081,6 +1083,14 @@ class NavidromeDatasourceServer(
             year = years?.get(0)
         )
         return response
+    }
+
+    /**
+     * Navidrome v0.57.0 起 media_file 才支持 recently_added 排序。
+     */
+    private fun supportsMediaFileRecentlyAdded(): Boolean {
+        val version = getServerVersion() ?: return false
+        return isVersionAtLeast(version, "0.57.0")
     }
 
     /**

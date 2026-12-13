@@ -982,7 +982,7 @@ class EmbyDatasourceServer(
         artistId: String?,
         genreId: String?
     ): XyResponse<XyAlbum> {
-        val sortType: SearchAndOrder = sortType.toSearchAndOrder()
+        val sortType: SearchAndOrder = sortType.toSearchAndOrder(isAlbumList = true)
         val response = getAlbumList(
             startIndex = startIndex,
             pageSize = pageSize,

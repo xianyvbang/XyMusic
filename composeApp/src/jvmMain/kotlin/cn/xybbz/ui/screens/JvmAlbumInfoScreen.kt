@@ -1093,19 +1093,17 @@ private fun JvmAlbumSortContent(
             onIfSort = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSort },
             onIfFavoriteFilter = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoFavoriteFilter },
             onSortTypeClick = {
-                albumInfoViewModel.setSortedData(it) { musicListPage.refresh() }
+                albumInfoViewModel.setSortedData(it)
             },
             onSortType = { sortBy.sortType },
             onDefaultSortType = { albumInfoViewModel.defaultSortType },
             onIfFavorite = { sortBy.isFavorite == true },
             setFavorite = {
-                albumInfoViewModel.setFavorite(
-                    it
-                ) { musicListPage.refresh() }
+                albumInfoViewModel.setFavorite(it)
             },
             sortTypeList = listOf(
-                SortTypeEnum.CREATE_TIME_ASC,
-                SortTypeEnum.CREATE_TIME_DESC,
+                SortTypeEnum.RECENTLY_ADDED_ASC,
+                SortTypeEnum.RECENTLY_ADDED_DESC,
                 SortTypeEnum.MUSIC_NAME_ASC,
                 SortTypeEnum.MUSIC_NAME_DESC
             ),
@@ -1113,20 +1111,16 @@ private fun JvmAlbumSortContent(
             onSelectYear = { sortBy.yearList?.get(0) },
             onSetSelectYear = { year ->
                 year?.let {
-                    albumInfoViewModel.setFilterYear(
-                        listOf(it)
-                    ) { musicListPage.refresh() }
+                    albumInfoViewModel.setFilterYear(listOf(it))
                 }
             },
             onSelectRangeYear = { sortBy.yearList },
             onSetSelectRangeYear = { years ->
-                albumInfoViewModel.setFilterYear(
-                    years.mapNotNull { it }
-                ) { musicListPage.refresh() }
+                albumInfoViewModel.setFilterYear(years.mapNotNull { it })
             },
             onEnabledClearClick = { albumInfoViewModel.isSortChange() }
         ) {
-            albumInfoViewModel.clearFilterOrSort { musicListPage.refresh() }
+            albumInfoViewModel.clearFilterOrSort()
         }
     }
 }

@@ -108,30 +108,26 @@ fun MusicScreen(
                     onIfSort = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicSort },
                     onIfFavoriteFilter = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicFavoriteFilter },
                     onSortTypeClick = {
-                        musicViewModel.setSortedData(it) { homeMusicPager.refresh() }
+                        musicViewModel.setSortedData(it)
                     },
                     onSortType = { sortBy.sortType },
                     onDefaultSortType = { musicViewModel.defaultSortType },
                     onIfFavorite = { sortBy.isFavorite == true },
-                    setFavorite = { musicViewModel.setFavorite(it) { homeMusicPager.refresh() } },
+                    setFavorite = { musicViewModel.setFavorite(it) },
                     onYearSet = { mainViewModel.yearSet },
                     onSelectYear = { sortBy.yearList?.get(0) },
                     onSetSelectYear = { year ->
                         year?.let {
-                            musicViewModel.setFilterYear(
-                                listOf(it)
-                            ) { homeMusicPager.refresh() }
+                            musicViewModel.setFilterYear(listOf(it))
                         }
                     },
                     onSelectRangeYear = { sortBy.yearList },
                     onSetSelectRangeYear = { years ->
-                        musicViewModel.setFilterYear(
-                            years.mapNotNull { it }
-                        ) { homeMusicPager.refresh() }
+                        musicViewModel.setFilterYear(years.mapNotNull { it })
                     },
                     onEnabledClearClick = { musicViewModel.isSortChange() }
                 ) {
-                    musicViewModel.clearFilterOrSort { homeMusicPager.refresh() }
+                    musicViewModel.clearFilterOrSort()
                 }
             }
         )
