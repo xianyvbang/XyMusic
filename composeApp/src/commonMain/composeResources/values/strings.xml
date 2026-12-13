@@ -476,8 +476,10 @@
     <string name="played_progress_percent">已播: %1$s%%</string>
     <string name="modify_success">修改成功</string>
     <string name="test_connection_success">测试连接成功</string>
-    <string name="test_connection_failed">测试连接失败</string>
     <string name="proxy_address_cannot_be_empty">请输入代理地址</string>
+    <string name="proxy_test_connection_no_server">请先登录服务器后再测试代理</string>
+    <string name="proxy_test_connection_proxy_unavailable">代理不可用，请检查地址和端口</string>
+    <string name="proxy_test_connection_server_unreachable">代理可用，但通过代理访问服务器失败</string>
     <string name="get_music_failed_cannot_play">获取音乐失败,无法播放</string>
     <string name="era_title_decade">%1$d年代</string>
 

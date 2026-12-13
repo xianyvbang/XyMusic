@@ -15,10 +15,7 @@ import cn.xybbz.config.proxy.ProxyConfigServer
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.proxy.XyProxyConfig
 import cn.xybbz.platform.utils.Log
-import io.ktor.client.request.request
-import io.ktor.client.statement.HttpResponse
-import io.ktor.http.HttpMethod
-import io.ktor.http.isSuccess
+import io.ktor.client.request.prepareGet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
@@ -26,10 +23,31 @@ import kotlinx.coroutines.withContext
 import org.koin.core.annotation.KoinViewModel
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.proxy_address_cannot_be_empty
+import xymusic.composeapp.generated.resources.proxy_test_connection_no_server
+import xymusic.composeapp.generated.resources.proxy_test_connection_proxy_unavailable
+import xymusic.composeapp.generated.resources.proxy_test_connection_server_unreachable
 import xymusic.composeapp.generated.resources.save_failed
 import xymusic.composeapp.generated.resources.save_success
-import xymusic.composeapp.generated.resources.test_connection_failed
 import xymusic.composeapp.generated.resources.test_connection_success
+
+/**
+ * 代理连通性测试结果。
+ *
+ * 区分代理端口不可达与服务端不可达，便于用户判断问题出在代理配置还是服务端或代理规则。
+ */
+enum class ProxyTestState {
+    /** 通过代理收到了服务端响应，代理链路可用。 */
+    Success,
+
+    /** 当前没有数据源地址，缺少可以验证的服务端目标。 */
+    NoServerAddress,
+
+    /** 代理地址无效或代理端口不可达。 */
+    ProxyUnavailable,
+
+    /** 代理可达，但通过代理访问服务端失败。 */
+    ServerUnreachable
+}
 
 @KoinViewModel
 class ProxyConfigViewModel(
@@ -98,52 +116,98 @@ class ProxyConfigViewModel(
                 return@launch
             }
 
-            val testSate = testUrlProxy(proxyAddress)
-            if (testSate) {
-                MessageUtils.sendPopTipSuccess(Res.string.test_connection_success)
-            } else {
-                MessageUtils.sendPopTipError(Res.string.test_connection_failed)
-            }
+            when (testUrlProxy(proxyAddress)) {
+                ProxyTestState.Success ->
+                    MessageUtils.sendPopTipSuccess(Res.string.test_connection_success)
 
+                ProxyTestState.NoServerAddress ->
+                    MessageUtils.sendPopTipError(Res.string.proxy_test_connection_no_server)
+
+                ProxyTestState.ProxyUnavailable ->
+                    MessageUtils.sendPopTipError(Res.string.proxy_test_connection_proxy_unavailable)
+
+                ProxyTestState.ServerUnreachable ->
+                    MessageUtils.sendPopTipError(Res.string.proxy_test_connection_server_unreachable)
+            }
         }
     }
 
 
-    suspend fun testUrlProxy(proxyAddress: String = addressValue.text.trim()): Boolean {
+    /**
+     * 通过指定代理访问当前数据源地址，验证“代理 -> 服务端”整条链路。
+     *
+     * 拿到响应即视为成功：401/404/405/302 等状态码同样说明请求已经穿过代理到达服务端，
+     * 真正失败的是连接异常，再按异常区分是代理不可达还是服务端不可达。
+     */
+    suspend fun testUrlProxy(proxyAddress: String = addressValue.text.trim()): ProxyTestState {
         return withContext(Dispatchers.IO) {
             val connectionAddress = dataSourceManager.getConnectionAddress()
                 .takeIf { it.isNotBlank() }
-                ?: return@withContext false
+                ?: return@withContext ProxyTestState.NoServerAddress
 
             val proxyConfig = try {
-                getProxyConfig(proxyAddress) ?: return@withContext false
+                getProxyConfig(proxyAddress)
             } catch (e: Exception) {
                 Log.w("ProxyConfig", "解析代理配置失败", e)
-                return@withContext false
-            }
+                null
+            } ?: return@withContext ProxyTestState.ProxyUnavailable
 
-            val httpClient = try {
-                provideClient(proxyConfig).config {
-                    expectSuccess = false
-                    followRedirects = true
-                }
+            val baseClient = try {
+                provideClient(proxyConfig)
             } catch (e: Exception) {
                 Log.w("ProxyConfig", "创建代理 HttpClient 失败", e)
-                return@withContext false
+                return@withContext ProxyTestState.ProxyUnavailable
+            }
+
+            val httpClient = baseClient.config {
+                expectSuccess = false
+                followRedirects = true
             }
 
             try {
-                val response: HttpResponse = httpClient.request(connectionAddress) {
-                    method = HttpMethod.Head
+                // 使用 GET 是因为部分服务端不支持 HEAD；execute 结束时会自动释放响应体，不读取业务数据。
+                httpClient.prepareGet(connectionAddress).execute { response ->
+                    Log.i("ProxyConfig", "代理测试收到服务端响应: ${response.status.value}")
+                    ProxyTestState.Success
                 }
-                response.status.isSuccess()
             } catch (e: Exception) {
                 Log.w("ProxyConfig", "代理连通性测试失败", e)
-                false
+                if (isProxyConnectFailure(e, proxyAddress)) {
+                    ProxyTestState.ProxyUnavailable
+                } else {
+                    ProxyTestState.ServerUnreachable
+                }
             } finally {
                 httpClient.close()
+                // provideClient 返回的客户端持有独立 engine 与连接池，不关闭会随每次测试累积。
+                baseClient.close()
             }
         }
+    }
+
+    /**
+     * 判断异常是否由“连不上代理端口”引起。
+     *
+     * 连接代理失败时异常消息里带有代理地址，配合连接异常类型，把“代理没启动/地址写错”
+     * 和“代理正常但服务端不可达”区分成不同提示。
+     */
+    private fun isProxyConnectFailure(e: Exception, proxyAddress: String): Boolean {
+        val endpoint = proxyAddress.substringAfter("://", proxyAddress).substringBefore('/')
+        if (endpoint.isBlank()) return false
+        var cause: Throwable? = e
+        while (cause != null) {
+            val message = cause.message.orEmpty()
+            val causeName = cause::class.simpleName
+            if (
+                message.contains(endpoint, ignoreCase = true) ||
+                causeName == "ConnectException" ||
+                causeName == "ConnectTimeoutException"
+            ) {
+                return true
+            }
+            cause = cause.cause
+        }
+        return false
     }
 
 
