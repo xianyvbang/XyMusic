@@ -22,7 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * JVM 端选择切换按钮实现：复用带文案的批量选择开关按钮。
+ * JVM 端选择切换按钮实现：复用全局统一的图标式批量选择开关按钮。
  *
  * @param isSelecting 当前是否处于选择模式
  * @param onClick 点击回调

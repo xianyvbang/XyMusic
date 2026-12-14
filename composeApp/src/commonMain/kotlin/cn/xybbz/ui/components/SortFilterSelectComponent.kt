@@ -27,8 +27,8 @@ import cn.xybbz.common.enums.SortTypeEnum
 /**
  * 选择切换按钮。
  *
- * JVM 端与移动端的样式不同：JVM 使用带文案的描边按钮（选择/完成），
- * 移动端使用图标按钮，因此通过 expect/actual 按平台拆分实现。
+ * 两端统一使用与筛选、排序入口一致的图标按钮样式，不带文字；
+ * 进入选择与退出选择使用各平台现有图标，因此通过 expect/actual 按平台拆分实现。
  *
  * @param isSelecting 当前是否处于选择模式
  * @param onClick 点击回调，由调用方根据当前状态执行进入或退出选择模式

@@ -18,26 +18,16 @@
 
 package cn.xybbz.ui.components
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.unit.dp
-import cn.xybbz.ui.theme.XyTheme
+import cn.xybbz.ui.resources.XyIcons
+import cn.xybbz.ui.xy.XyIconButton
+import cn.xybbz.ui.windows.DesktopTooltipBox
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import cn.xybbz.ui.resources.XyIcons
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.playlist_add_check_24px
 import xymusic.composeapp.generated.resources.select
@@ -46,7 +36,7 @@ import xymusic.composeapp.generated.resources.selection_done
 /**
  * 批量选择开关按钮的展示内容。
  *
- * @param text 按钮文案资源
+ * @param text 按钮文案与无障碍描述资源
  * @param icon 按钮图标资源
  */
 internal data class SelectionToggleAppearance(
@@ -80,14 +70,14 @@ internal fun selectionToggleAppearance(isSelecting: Boolean): SelectionToggleApp
  * 批量选择模式开关按钮。
  *
  * 各音乐列表页面统一使用该按钮进入或退出选择模式：
- * 非选择态展示「选择」，选择态切换为带勾选图标的「完成」，
- * 避免各页面重复实现同一套图标、文案与尺寸。
+ * 按钮与筛选、排序入口保持同一套图标按钮样式，不带文字；
+ * 非选择态展示添加图标，选择态切换为勾选图标，悬停时展示对应文案提示。
  *
  * 该按钮通常与 [JvmMusicSelectionActionBar] 配合使用：
  * 点击「选择」后，由 [JvmMusicSelectionPanel] 在列表上方展开
  * [JvmMusicSelectionActionBar] 承载全选与批量操作；点击「完成」时收起操作栏并清空选中。
  * 因此选择入口与批量操作栏需要绑定同一个 [cn.xybbz.config.select.SelectControl] 状态源，
- * 保证按钮文案（选择/完成）与操作栏的显示状态始终一致。
+ * 保证按钮图标（选择/完成）与操作栏的显示状态始终一致。
  *
  * @param isSelecting 当前是否处于选择模式
  * @param onClick 点击回调，由调用方根据当前状态执行进入或退出选择模式
@@ -102,22 +92,17 @@ fun JvmSelectionToggleButton(
     // 文案与图标随选择状态切换，二者保持同一语义
     val appearance = selectionToggleAppearance(isSelecting)
     val actionText = stringResource(appearance.text)
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier
-            .height(32.dp)
-            // 桌面端悬停显示手型指针，明确按钮可点击
-            .pointerHoverIcon(PointerIcon.Hand),
-        shape = RoundedCornerShape(XyTheme.dimens.corner),
-        contentPadding = PaddingValues(horizontal = 10.dp),
-    ) {
-        Icon(
-            // 选择态切换为完成图标，明确当前点击会退出选择模式
-            painter = painterResource(appearance.icon),
-            contentDescription = actionText,
-            modifier = Modifier.size(16.dp)
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(text = actionText)
+    // 与筛选、排序入口一致：图标按钮 + 桌面悬停提示
+    DesktopTooltipBox(tooltip = actionText) {
+        XyIconButton(
+            onClick = onClick,
+            modifier = modifier,
+        ) {
+            Icon(
+                // 选择态切换为勾选图标，明确当前点击会退出选择模式
+                painter = painterResource(appearance.icon),
+                contentDescription = actionText,
+            )
+        }
     }
 }
