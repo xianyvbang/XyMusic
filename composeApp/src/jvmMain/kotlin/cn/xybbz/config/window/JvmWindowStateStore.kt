@@ -1,15 +1,9 @@
 package cn.xybbz.config.window
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import cn.xybbz.localdata.store.PreferenceDataStore
 import cn.xybbz.platform.ContextWrapper
-import kotlinx.coroutines.flow.first
-import okio.Path.Companion.toPath
-import java.io.File
 
 /**
  * 桌面窗口状态快照，坐标与尺寸单位均为 dp。
@@ -26,7 +20,8 @@ data class SavedWindowState(
 
 /**
  * 桌面窗口状态存储。
- * 使用 KMP DataStore Preferences 写入应用数据目录，下次启动恢复窗口位置、尺寸与最大化状态。
+ * 使用 localdata 提供的通用 DataStore 封装写入应用数据目录，
+ * 下次启动恢复窗口位置、尺寸与最大化状态。
  */
 object JvmWindowStateStore {
     /** DataStore 文件名，放在应用数据根目录下。 */
@@ -47,15 +42,11 @@ object JvmWindowStateStore {
     /** 上次退出时是否处于最大化。 */
     private val KEY_MAXIMIZED = booleanPreferencesKey("window_maximized")
 
-    /** 进程内单例 DataStore，避免同一文件被重复创建。 */
-    private val dataStore: DataStore<Preferences> by lazy {
-        PreferenceDataStoreFactory.createWithPath(
-            produceFile = {
-                // 确保应用数据目录存在，DataStore 只负责创建文件本身。
-                val dataDirectory = ContextWrapper().dataDirectory
-                dataDirectory.mkdirs()
-                File(dataDirectory, FILE_NAME).absolutePath.toPath()
-            }
+    /** 进程内单例存储，避免同一文件被重复创建。 */
+    private val store: PreferenceDataStore by lazy {
+        PreferenceDataStore(
+            fileName = FILE_NAME,
+            contextWrapper = ContextWrapper()
         )
     }
 
@@ -64,7 +55,7 @@ object JvmWindowStateStore {
      * 没有记录或尺寸数据不完整时返回 null，由调用方使用默认尺寸。
      */
     suspend fun load(): SavedWindowState? {
-        val prefs = dataStore.data.first()
+        val prefs = store.read()
         val width = prefs[KEY_WIDTH] ?: return null
         val height = prefs[KEY_HEIGHT] ?: return null
         return SavedWindowState(
@@ -81,7 +72,7 @@ object JvmWindowStateStore {
      * 坐标为空时清除坐标记录，下次启动交给系统默认位置决定。
      */
     suspend fun save(state: SavedWindowState) {
-        dataStore.edit { prefs ->
+        store.edit { prefs ->
             val x = state.xDp
             val y = state.yDp
             if (x != null && y != null) {

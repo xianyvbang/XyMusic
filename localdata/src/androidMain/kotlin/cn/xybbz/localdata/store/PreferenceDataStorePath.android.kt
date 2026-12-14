@@ -16,12 +16,15 @@
  *
  */
 
-package cn.xybbz.localdata.data.setting
+package cn.xybbz.localdata.store
 
 import cn.xybbz.platform.ContextWrapper
 import okio.Path
+import okio.Path.Companion.toPath
+import java.io.File
 
 /**
- * 返回设置 DataStore 文件路径，各平台使用各自的应用私有目录。
+ * Android 平台偏好文件落在应用私有 files 目录。
  */
-internal expect fun settingsDataStoreFilePath(contextWrapper: ContextWrapper, fileName: String): Path
+internal actual fun preferenceDataStoreFilePath(contextWrapper: ContextWrapper, fileName: String): Path =
+    File(contextWrapper.context.filesDir, fileName).absolutePath.toPath()

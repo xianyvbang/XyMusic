@@ -16,7 +16,7 @@
  *
  */
 
-package cn.xybbz.localdata.data.setting
+package cn.xybbz.localdata.store
 
 import cn.xybbz.platform.ContextWrapper
 import okio.Path
@@ -24,10 +24,13 @@ import okio.Path.Companion.toPath
 import java.io.File
 
 /**
- * 桌面端设置文件落在应用数据根目录。
+ * 桌面端偏好文件落在应用数据根目录。
  */
-internal actual fun settingsDataStoreFilePath(contextWrapper: ContextWrapper, fileName: String): Path {
-    // DataStore 只负责创建文件本身，父目录需要提前存在
-    contextWrapper.dataDirectory.mkdirs()
-    return File(contextWrapper.dataDirectory, fileName).absolutePath.toPath()
+internal actual fun preferenceDataStoreFilePath(contextWrapper: ContextWrapper, fileName: String): Path {
+    val directory = contextWrapper.dataDirectory
+    // DataStore 只负责创建文件本身，父目录需要提前存在；已存在时不再重复创建
+    if (!directory.exists()) {
+        directory.mkdirs()
+    }
+    return File(directory, fileName).absolutePath.toPath()
 }

@@ -18,26 +18,16 @@
 
 package cn.xybbz.localdata.data.setting
 
-import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.stringPreferencesKey
+import cn.xybbz.localdata.store.JsonPreferenceStore
+import cn.xybbz.localdata.store.PreferenceDataStore
 import cn.xybbz.platform.ContextWrapper
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 /**
  * 用户偏好设置存储。
- * 使用 DataStore Preferences 单 key JSON 保存 [XySettings]，
- * 写入通过 edit 事务完成，避免读改写竞态。
+ * 通用 DataStore 的创建与读写由 localdata.store 提供，这里只绑定文件名、key 与数据模型。
  */
 class SettingsStore(contextWrapper: ContextWrapper) {
 
@@ -50,50 +40,35 @@ class SettingsStore(contextWrapper: ContextWrapper) {
         /**
          * 偏好 JSON 在 Preferences 中的 key。
          */
-        private val KEY = stringPreferencesKey("xy_settings_json")
+        private const val KEY = "xy_settings_json"
     }
 
     /**
-     * 容忍未知与缺失字段的编解码器，便于后续增删偏好字段。
+     * 偏好存储，文件损坏时回退空配置。
      */
-    private val json = Json {
-        ignoreUnknownKeys = true
-        coerceInputValues = true
-        encodeDefaults = true
-    }
-
-    /**
-     * 进程内唯一 DataStore 实例，文件损坏时回退空配置。
-     */
-    private val dataStore: DataStore<Preferences> = PreferenceDataStoreFactory.createWithPath(
-        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-        produceFile = { settingsDataStoreFilePath(contextWrapper, FILE_NAME) }
+    private val store = JsonPreferenceStore(
+        store = PreferenceDataStore(
+            fileName = FILE_NAME,
+            contextWrapper = contextWrapper,
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+        ),
+        key = KEY,
+        serializer = XySettings.serializer(),
+        defaultProvider = { XySettings() }
     )
 
     /**
      * 偏好变化流，内容相同不重复下发。
      */
-    val settings: Flow<XySettings> = dataStore.data.map { it.decode() }.distinctUntilChanged()
+    val settings: Flow<XySettings> = store.value
 
     /**
      * 读取当前偏好快照。
      */
-    suspend fun read(): XySettings = dataStore.data.first().decode()
+    suspend fun read(): XySettings = store.read()
 
     /**
      * 原子读改写偏好，返回写入后的值。
      */
-    suspend fun update(transform: (XySettings) -> XySettings): XySettings {
-        return dataStore.edit { prefs ->
-            prefs[KEY] = json.encodeToString(transform(prefs.decode()))
-        }.decode()
-    }
-
-    /**
-     * 解析偏好 JSON，解析失败按默认值兜底。
-     */
-    private fun Preferences.decode(): XySettings {
-        val text = this[KEY] ?: return XySettings()
-        return runCatching { json.decodeFromString<XySettings>(text) }.getOrNull() ?: XySettings()
-    }
+    suspend fun update(transform: (XySettings) -> XySettings): XySettings = store.update(transform)
 }
