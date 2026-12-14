@@ -98,8 +98,7 @@ import cn.xybbz.ui.components.AlertDialogObject
 import cn.xybbz.ui.components.FavoriteIconButton
 import cn.xybbz.ui.components.JvmLazyListComponent
 import cn.xybbz.ui.components.JvmMusicSelectionPanel
-import cn.xybbz.ui.components.JvmSelectionToggleButton
-import cn.xybbz.ui.components.SelectSortBottomSheetComponent
+import cn.xybbz.ui.components.SortFilterSelectComponent
 import cn.xybbz.ui.components.SongTableColumns
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.XyDialogIcon
@@ -153,7 +152,6 @@ import xymusic.composeapp.generated.resources.modify_playlist_name
 import xymusic.composeapp.generated.resources.more_vert_24px
 import xymusic.composeapp.generated.resources.music_xy_placeholder_foreground
 import xymusic.composeapp.generated.resources.open_operation_menu
-import xymusic.composeapp.generated.resources.open_sort_and_filter_menu
 import xymusic.composeapp.generated.resources.pause_24px
 import xymusic.composeapp.generated.resources.pause_playback
 import xymusic.composeapp.generated.resources.play_all
@@ -608,12 +606,13 @@ fun JvmAlbumInfoScreen(
                     playIcon = if (selectUiState.isOpen) null else albumPlayIcon,
                     playLabel = albumPlayLabel,
                     onPlayOrPause = togglePlayback,
-                    onToggleSelect = toggleSelection,
-                    sortContent = {
-                        JvmAlbumSortContent(
+                    sortFilterSelectContent = {
+                        JvmAlbumSortFilterSelectContent(
                             albumInfoViewModel = albumInfoViewModel,
                             musicListPage = musicListPage,
                             sortBy = sortBy,
+                            ifSelecting = selectUiState.isOpen,
+                            onToggleSelection = toggleSelection,
                         )
                     }
                 )
@@ -1013,8 +1012,7 @@ private fun JvmAlbumStickyOperationBar(
     playIcon: DrawableResource?,
     playLabel: String,
     onPlayOrPause: () -> Unit,
-    onToggleSelect: () -> Unit,
-    sortContent: @Composable () -> Unit,
+    sortFilterSelectContent: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -1062,66 +1060,61 @@ private fun JvmAlbumStickyOperationBar(
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
-            if (!ifOpenSelect) {
-                sortContent()
-            }
-            JvmSelectionToggleButton(
-                isSelecting = ifOpenSelect,
-                onClick = onToggleSelect,
-            )
+            // 排序筛选与选择入口由组合组件统一渲染，选择模式下自动切换为退出选择按钮
+            sortFilterSelectContent()
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
 /**
- * 专辑曲目排序与筛选入口，复用通用的排序筛选面板。
+ * 专辑曲目排序筛选与选择入口，复用通用的排序筛选选择组合组件。
  */
 @Composable
-private fun JvmAlbumSortContent(
+private fun JvmAlbumSortFilterSelectContent(
     albumInfoViewModel: AlbumInfoViewModel,
     musicListPage: LazyPagingItems<XyMusic>,
     sortBy: Sort,
+    ifSelecting: Boolean,
+    onToggleSelection: () -> Unit,
 ) {
     val mainViewModel = LocalMainViewModel.current
-    val openSortAndFilterMenuText =
-        stringResource(Res.string.open_sort_and_filter_menu)
-    DesktopTooltipBox(tooltip = openSortAndFilterMenuText) {
-        SelectSortBottomSheetComponent(
-            onIfSelectOneYear = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSelectOneYear },
-            onIfStartEndYear = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSelectStartEndYear },
-            onIfSort = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSort },
-            onIfFavoriteFilter = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoFavoriteFilter },
-            onSortTypeClick = {
-                albumInfoViewModel.setSortedData(it)
-            },
-            onSortType = { sortBy.sortType },
-            onDefaultSortType = { albumInfoViewModel.defaultSortType },
-            onIfFavorite = { sortBy.isFavorite == true },
-            setFavorite = {
-                albumInfoViewModel.setFavorite(it)
-            },
-            sortTypeList = listOf(
-                SortTypeEnum.RECENTLY_ADDED_ASC,
-                SortTypeEnum.RECENTLY_ADDED_DESC,
-                SortTypeEnum.MUSIC_NAME_ASC,
-                SortTypeEnum.MUSIC_NAME_DESC
-            ),
-            onYearSet = { mainViewModel.yearSet },
-            onSelectYear = { sortBy.yearList?.get(0) },
-            onSetSelectYear = { year ->
-                year?.let {
-                    albumInfoViewModel.setFilterYear(listOf(it))
-                }
-            },
-            onSelectRangeYear = { sortBy.yearList },
-            onSetSelectRangeYear = { years ->
-                albumInfoViewModel.setFilterYear(years.mapNotNull { it })
-            },
-            onEnabledClearClick = { albumInfoViewModel.isSortChange() }
-        ) {
-            albumInfoViewModel.clearFilterOrSort()
-        }
+    SortFilterSelectComponent(
+        ifSelecting = ifSelecting,
+        onToggleSelection = onToggleSelection,
+        onIfSelectOneYear = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSelectOneYear },
+        onIfStartEndYear = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSelectStartEndYear },
+        onIfSort = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSort },
+        onIfFavoriteFilter = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoFavoriteFilter },
+        onSortTypeClick = {
+            albumInfoViewModel.setSortedData(it)
+        },
+        onSortType = { sortBy.sortType },
+        onDefaultSortType = { albumInfoViewModel.defaultSortType },
+        onIfFavorite = { sortBy.isFavorite == true },
+        setFavorite = {
+            albumInfoViewModel.setFavorite(it)
+        },
+        sortTypeList = listOf(
+            SortTypeEnum.RECENTLY_ADDED_ASC,
+            SortTypeEnum.RECENTLY_ADDED_DESC,
+            SortTypeEnum.MUSIC_NAME_ASC,
+            SortTypeEnum.MUSIC_NAME_DESC
+        ),
+        onYearSet = { mainViewModel.yearSet },
+        onSelectYear = { sortBy.yearList?.get(0) },
+        onSetSelectYear = { year ->
+            year?.let {
+                albumInfoViewModel.setFilterYear(listOf(it))
+            }
+        },
+        onSelectRangeYear = { sortBy.yearList },
+        onSetSelectRangeYear = { years ->
+            albumInfoViewModel.setFilterYear(years.mapNotNull { it })
+        },
+        onEnabledClearClick = { albumInfoViewModel.isSortChange() }
+    ) {
+        albumInfoViewModel.clearFilterOrSort()
     }
 }
 

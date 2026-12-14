@@ -36,7 +36,7 @@ import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.localdata.enums.MusicDataTypeEnum
 import cn.xybbz.router.AlbumInfo
 import cn.xybbz.ui.components.MusicAlbumCardComponent
-import cn.xybbz.ui.components.SelectSortBottomSheetComponent
+import cn.xybbz.ui.components.SortFilterGroupComponent
 import cn.xybbz.ui.components.SwipeRefreshVerticalGridListComponent
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
@@ -86,7 +86,7 @@ fun AlbumScreen(
                     )
                 }
             }, actions = {
-                SelectSortBottomSheetComponent(
+                SortFilterGroupComponent(
                     onIfSelectOneYear = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumSelectOneYear },
                     onIfStartEndYear = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumSelectStartEndYear },
                     onIfSort = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumSort },

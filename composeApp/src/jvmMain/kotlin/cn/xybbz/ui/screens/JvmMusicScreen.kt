@@ -29,7 +29,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import cn.xybbz.compositionLocal.LocalMainViewModel
 import cn.xybbz.compositionLocal.LocalNavigator
-import cn.xybbz.config.select.SelectControl
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.enums.MusicDataTypeEnum
 import cn.xybbz.localdata.enums.MusicPlayTypeEnum
@@ -37,8 +36,7 @@ import cn.xybbz.router.AlbumInfo
 import cn.xybbz.ui.components.JvmLazyListComponent
 import cn.xybbz.ui.components.JvmMusicSelectionPanel
 import cn.xybbz.ui.components.JvmPageTitleBar
-import cn.xybbz.ui.components.JvmSelectionToggleButton
-import cn.xybbz.ui.components.SelectSortBottomSheetComponent
+import cn.xybbz.ui.components.SortFilterSelectComponent
 import cn.xybbz.ui.components.SongTableColumns
 import cn.xybbz.ui.components.XyRefreshButton
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
@@ -99,7 +97,6 @@ fun JvmMusicScreen(
         MusicSelectTopBarComponent(
             modifier = topBarModifier,
             title = stringResource(Res.string.music),
-            onIfShowMusicDropdownMenu = { musicViewModel.dataSourceManager.dataSourceType?.ifShowMusicDropdownMenu == true },
             onRandomPlayerClick = {
                 coroutineScope.launch {
                     musicViewModel.musicPlayContext.randomMusic(
@@ -111,10 +108,19 @@ fun JvmMusicScreen(
                 // 刷新：重新拉取音乐列表的分页数据
                 homeMusicPager.refresh()
             },
-            selectControl = musicViewModel.selectControl,
             ifOpenSelect = selectUiState.isOpen,
-            sortOrFilterContent = {
-                SelectSortBottomSheetComponent(
+            sortFilterSelectContent = {
+                // 排序、筛选与选择入口统一由组合组件承载
+                SortFilterSelectComponent(
+                    ifSelecting = selectUiState.isOpen,
+                    onToggleSelection = {
+                        if (selectUiState.isOpen) {
+                            musicViewModel.selectControl.dismiss()
+                        } else {
+                            musicViewModel.selectControl.show(ifOpenSelect = true)
+                        }
+                    },
+                    ifShowSortAndFilter = { musicViewModel.dataSourceManager.dataSourceType?.ifShowMusicDropdownMenu == true },
                     onIfSelectOneYear = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicSelectOneYear },
                     onIfStartEndYear = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicSelectStartEndYear },
                     onIfSort = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicSort },
@@ -247,12 +253,10 @@ fun JvmMusicScreen(
 private fun MusicSelectTopBarComponent(
     modifier: Modifier,
     title: String,
-    onIfShowMusicDropdownMenu: () -> Boolean,
     onRandomPlayerClick: () -> Unit,
     onRefresh: () -> Unit,
     ifOpenSelect: Boolean,
-    selectControl: SelectControl,
-    sortOrFilterContent: @Composable () -> Unit
+    sortFilterSelectContent: @Composable () -> Unit
 ) {
     if (ifOpenSelect) {
         // 选择模式下与艺术家/专辑详情页保持一致：页头保留标题，右侧只保留「完成」，
@@ -261,12 +265,8 @@ private fun MusicSelectTopBarComponent(
             title = title,
             modifier = modifier,
             trailing = {
-                JvmSelectionToggleButton(
-                    isSelecting = true,
-                    onClick = {
-                        selectControl.dismiss()
-                    },
-                )
+                // 选择模式下由组合组件渲染退出选择按钮
+                sortFilterSelectContent()
             },
         )
     } else {
@@ -289,16 +289,8 @@ private fun MusicSelectTopBarComponent(
                     )
                 }
 
-                JvmSelectionToggleButton(
-                    isSelecting = false,
-                    onClick = {
-                        // 批量操作由列表内的选择操作栏承载
-                        selectControl.show(ifOpenSelect = true)
-                    },
-                )
-                if (onIfShowMusicDropdownMenu()) {
-                    sortOrFilterContent()
-                }
+                // 排序、筛选与选择入口统一由组合组件承载
+                sortFilterSelectContent()
             },
         )
     }

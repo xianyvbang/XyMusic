@@ -82,7 +82,6 @@ import cn.xybbz.compositionLocal.LocalMainViewModel
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.config.image.rememberAlbumCoverUrls
 import cn.xybbz.config.music.MusicPlayContext
-import cn.xybbz.config.select.SelectControl
 import cn.xybbz.entity.data.Sort
 import cn.xybbz.entity.data.ext.joinToString
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
@@ -97,7 +96,7 @@ import cn.xybbz.ui.components.XyDialogTone
 import cn.xybbz.ui.components.FavoriteIconButton
 import cn.xybbz.ui.components.LazyListComponent
 import cn.xybbz.ui.components.MusicItemComponent
-import cn.xybbz.ui.components.SelectSortBottomSheetComponent
+import cn.xybbz.ui.components.SortFilterSelectComponent
 import cn.xybbz.ui.components.SwipeRefreshListComponent
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.XySelectAllComponent
@@ -128,7 +127,6 @@ import xymusic.composeapp.generated.resources.album
 import xymusic.composeapp.generated.resources.album_cover
 import xymusic.composeapp.generated.resources.arrow_back_24px
 import xymusic.composeapp.generated.resources.close_24px
-import xymusic.composeapp.generated.resources.close_selection
 import xymusic.composeapp.generated.resources.confirm_delete_playlist
 import xymusic.composeapp.generated.resources.delete_24px
 import xymusic.composeapp.generated.resources.delete_playback_history
@@ -153,11 +151,9 @@ import xymusic.composeapp.generated.resources.pause_playback
 import xymusic.composeapp.generated.resources.play_circle_24px
 import xymusic.composeapp.generated.resources.played_progress_percent
 import xymusic.composeapp.generated.resources.playlist
-import xymusic.composeapp.generated.resources.playlist_add_check_24px
 import xymusic.composeapp.generated.resources.rename_playlist
 import xymusic.composeapp.generated.resources.resume_playback
 import xymusic.composeapp.generated.resources.return_album_page
-import xymusic.composeapp.generated.resources.select
 import xymusic.composeapp.generated.resources.start_playback
 import kotlin.io.encoding.ExperimentalEncodingApi
 import cn.xybbz.ui.xy.XyIconButton as IconButton
@@ -573,11 +569,10 @@ private fun MusicListOperation(
     playState: PlayStateEnum,
     onRemovePlayerHistory: (String) -> Unit,
     onPlayOrPause: () -> Unit,
-    selectControl: SelectControl,
     onSelectAll: () -> Unit,
     ifOpenSelect: Boolean,
     isSelectAll: Boolean,
-    sortContent: @Composable () -> Unit
+    sortFilterSelectContent: @Composable () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     val pauseText = stringResource(Res.string.pause_playback)
@@ -635,14 +630,8 @@ private fun MusicListOperation(
                 isSelectAll = isSelectAll,
                 onSelectAll = onSelectAll
             )
-            IconButton(onClick = {
-                selectControl.dismiss()
-            }) {
-                Icon(
-                    painter = painterResource(Res.drawable.close_24px),
-                    contentDescription = stringResource(Res.string.close_selection)
-                )
-            }
+            // 退出选择按钮由排序筛选选择组合组件承载
+            sortFilterSelectContent()
         } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -670,16 +659,8 @@ private fun MusicListOperation(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End
                 ) {
-                    sortContent()
-
-                    IconButton(onClick = {
-                        selectControl.show(true)
-                    }) {
-                        Icon(
-                            painter = painterResource(Res.drawable.playlist_add_check_24px),
-                            contentDescription = stringResource(Res.string.select)
-                        )
-                    }
+                    // 排序、筛选与选择入口统一由组合组件承载
+                    sortFilterSelectContent()
                 }
             }
         }
@@ -775,7 +756,7 @@ private fun StickyHeaderOperation(
     playState: PlayStateEnum,
     ifOpenSelect: Boolean,
     isSelectAll: Boolean,
-    sortContent: @Composable () -> Unit
+    sortFilterSelectContent: @Composable () -> Unit
 ) {
     MusicListOperation(
         playbackHistoryProgress = albumInfoViewModel.albumPlayerHistoryProgress,
@@ -795,13 +776,12 @@ private fun StickyHeaderOperation(
                 albumInfoViewModel.musicController.resume()
             }
         },
-        selectControl = albumInfoViewModel.selectControl,
         onSelectAll = {
             albumInfoViewModel.selectControl.toggleSelectionAll(onMusicListPage().itemSnapshotList.items.map { it.itemId })
         },
         ifOpenSelect = ifOpenSelect,
         isSelectAll = isSelectAll,
-        sortContent = sortContent
+        sortFilterSelectContent = sortFilterSelectContent
     )
 }
 
@@ -824,8 +804,17 @@ private fun StickyHeaderOperationParent(
         playState = playState,
         ifOpenSelect = ifOpenSelect,
         isSelectAll = isSelectAll,
-        sortContent = {
-            SelectSortBottomSheetComponent(
+        sortFilterSelectContent = {
+            // 排序、筛选与选择入口统一由组合组件承载
+            SortFilterSelectComponent(
+                ifSelecting = ifOpenSelect,
+                onToggleSelection = {
+                    if (ifOpenSelect) {
+                        albumInfoViewModel.selectControl.dismiss()
+                    } else {
+                        albumInfoViewModel.selectControl.show(true)
+                    }
+                },
                 onIfSelectOneYear = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSelectOneYear },
                 onIfStartEndYear = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSelectStartEndYear },
                 onIfSort = { albumInfoViewModel.dataSourceManager.dataSourceType?.ifAlbumInfoSort },

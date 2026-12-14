@@ -35,11 +35,10 @@ import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.platform.utils.Log
 import cn.xybbz.compositionLocal.LocalMainViewModel
 import cn.xybbz.compositionLocal.LocalNavigator
-import cn.xybbz.config.select.SelectControl
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.enums.MusicPlayTypeEnum
 import cn.xybbz.ui.components.MusicItemComponent
-import cn.xybbz.ui.components.SelectSortBottomSheetComponent
+import cn.xybbz.ui.components.SortFilterSelectComponent
 import cn.xybbz.ui.components.SwipeRefreshListComponent
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.TopAppBarTitle
@@ -54,11 +53,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.arrow_back_24px
-import xymusic.composeapp.generated.resources.close_24px
-import xymusic.composeapp.generated.resources.close_selection
 import xymusic.composeapp.generated.resources.music
-import xymusic.composeapp.generated.resources.open_selection_function
-import xymusic.composeapp.generated.resources.playlist_add_check_24px
 import xymusic.composeapp.generated.resources.random_play
 import xymusic.composeapp.generated.resources.return_home
 import xymusic.composeapp.generated.resources.shuffle_24px
@@ -84,8 +79,6 @@ fun MusicScreen(
         MusicSelectTopBarComponent(
             modifier = Modifier,
             title = stringResource(Res.string.music),
-            musicViewModel = musicViewModel,
-            onIfShowMusicDropdownMenu = { musicViewModel.dataSourceManager.dataSourceType?.ifShowMusicDropdownMenu == true },
             onRandomPlayerClick = {
                 coroutineScope.launch {
                     musicViewModel.musicPlayContext.randomMusic(
@@ -98,11 +91,20 @@ fun MusicScreen(
                     musicViewModel.selectControl.toggleSelectionAll(homeMusicPager.itemSnapshotList.items.map { it.itemId })
                 }
             },
-            selectControl = musicViewModel.selectControl,
             ifOpenSelect = selectUiState.isOpen,
             isSelectAll = selectUiState.isSelectAll,
-            sortOrFilterContent = {
-                SelectSortBottomSheetComponent(
+            sortFilterSelectContent = {
+                // 排序、筛选与选择入口统一由组合组件承载
+                SortFilterSelectComponent(
+                    ifSelecting = selectUiState.isOpen,
+                    onToggleSelection = {
+                        if (selectUiState.isOpen) {
+                            musicViewModel.selectControl.dismiss()
+                        } else {
+                            musicViewModel.selectControl.show(ifOpenSelect = true)
+                        }
+                    },
+                    ifShowSortAndFilter = { musicViewModel.dataSourceManager.dataSourceType?.ifShowMusicDropdownMenu == true },
                     onIfSelectOneYear = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicSelectOneYear },
                     onIfStartEndYear = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicSelectStartEndYear },
                     onIfSort = { musicViewModel.dataSourceManager.dataSourceType?.ifMusicSort },
@@ -187,14 +189,11 @@ fun MusicScreen(
 fun MusicSelectTopBarComponent(
     modifier: Modifier,
     title: String,
-    musicViewModel: MusicViewModel,
-    onIfShowMusicDropdownMenu: () -> Boolean,
     onRandomPlayerClick: () -> Unit,
     onSelectAll: () -> Unit,
     ifOpenSelect: Boolean,
     isSelectAll: Boolean,
-    selectControl: SelectControl,
-    sortOrFilterContent: @Composable () -> Unit
+    sortFilterSelectContent: @Composable () -> Unit
 ) {
     val navigator = LocalNavigator.current
 
@@ -227,14 +226,8 @@ fun MusicSelectTopBarComponent(
 
         }, actions = {
             if (ifOpenSelect) {
-                IconButton(onClick = {
-                    selectControl.dismiss()
-                }) {
-                    Icon(
-                        painter = painterResource(Res.drawable.close_24px),
-                        contentDescription = stringResource(Res.string.close_selection)
-                    )
-                }
+                // 选择模式下只保留组合组件内的退出选择按钮
+                sortFilterSelectContent()
             } else {
                 IconButton(onClick = composeClick {
                     onRandomPlayerClick()
@@ -245,16 +238,7 @@ fun MusicSelectTopBarComponent(
                     )
                 }
 
-                IconButton(onClick = {
-                    musicViewModel.selectControl.show(ifOpenSelect = true)
-                }) {
-                    Icon(
-                        painter = painterResource(Res.drawable.playlist_add_check_24px),
-                        contentDescription = stringResource(Res.string.open_selection_function)
-                    )
-                }
-                if (onIfShowMusicDropdownMenu())
-                    sortOrFilterContent()
+                sortFilterSelectContent()
             }
 
 

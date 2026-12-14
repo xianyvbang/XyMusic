@@ -37,7 +37,7 @@ import cn.xybbz.router.AlbumInfo
 import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.JvmVerticalGridListComponent
 import cn.xybbz.ui.components.MusicAlbumCardComponent
-import cn.xybbz.ui.components.SelectSortBottomSheetComponent
+import cn.xybbz.ui.components.SortFilterGroupComponent
 import cn.xybbz.ui.components.XyRefreshButton
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.viewmodel.AlbumViewModel
@@ -75,7 +75,7 @@ fun JvmAlbumScreen(
                 XyRefreshButton(
                     onClick = { albumPageListItems.refresh() },
                 )
-                SelectSortBottomSheetComponent(
+                SortFilterGroupComponent(
                     onIfSelectOneYear = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumSelectOneYear },
                     onIfStartEndYear = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumSelectStartEndYear },
                     onIfSort = { albumViewModel.dataSourceManager.dataSourceType?.ifAlbumSort },
