@@ -8,7 +8,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.RandomAccessFile
 import java.security.MessageDigest
@@ -29,13 +28,10 @@ internal class JvmHlsCacheStore(
     /**
      * index.json 的序列化配置。
      *
-     * 基础配置来自 [baseJson]（容忍旧版本写入的未知字段、写入默认值），
-     * 这里额外开启 prettyPrint，让缓存索引这个调试入口更容易查看。
+     * 直接复用跨模块共享的 [baseJson]：容忍旧版本写入的未知字段、写入默认值、格式化输出，
+     * 让缓存索引这个调试入口更容易查看。
      */
-    private val json = Json(from = baseJson) {
-        // 缓存索引是调试入口，格式化后更容易查看。
-        prettyPrint = true
-    }
+    private val json = baseJson
 
     /**
      * 打开或创建一个 HLS 缓存条目。

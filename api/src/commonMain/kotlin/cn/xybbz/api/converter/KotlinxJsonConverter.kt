@@ -19,7 +19,6 @@
 package cn.xybbz.api.converter
 
 import cn.xybbz.platform.json.baseJson
-import kotlinx.serialization.json.Json
 
 /*
 val module = SerializersModule {
@@ -36,10 +35,7 @@ val module = SerializersModule {
 /**
  * 网络层统一使用的 JSON 编解码器。
  *
- * 基础配置（容忍未知字段、写入默认值、不输出 null）来自跨模块共享的 [baseJson]，
- * 这里只叠加网络层特有的多态类型字段名配置。
+ * 直接复用跨模块共享的 [baseJson]（容忍未知字段、写入默认值、不输出 null、
+ * 多态字段名为 `__type`、格式化输出）。
  */
-val jsonSerializer = Json(from = baseJson) {
-    // 多态序列化时用于区分具体子类型的字段名
-    classDiscriminator = "__type"
-}
+val jsonSerializer = baseJson

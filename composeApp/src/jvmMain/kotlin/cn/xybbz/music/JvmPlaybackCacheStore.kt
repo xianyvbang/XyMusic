@@ -6,7 +6,6 @@ import io.ktor.utils.io.writeFully
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -29,11 +28,10 @@ internal class JvmPlaybackCacheStore(
     /**
      * 缓存索引 JSON 编解码器。
      *
-     * 基础配置来自 [baseJson]，这里额外开启 prettyPrint，让 index.json 便于人工排查缓存状态。
+     * 直接复用跨模块共享的 [baseJson]：容忍未知字段、写入默认值、格式化输出，
+     * 便于人工排查 index.json。
      */
-    private val json = Json(from = baseJson) {
-        prettyPrint = true
-    }
+    private val json = baseJson
 
     /**
      * 打开或创建指定歌曲的缓存条目。
