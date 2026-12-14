@@ -45,6 +45,7 @@ import cn.xybbz.ui.components.show
 import cn.xybbz.ui.components.songTableItems
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.xy.XyColumnScreen
+import cn.xybbz.ui.windows.DesktopTooltipBox
 import cn.xybbz.viewmodel.MusicViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -280,13 +281,17 @@ private fun MusicSelectTopBarComponent(
                     onClick = onRefresh,
                 )
 
-                IconButton(onClick = composeClick {
-                    onRandomPlayerClick()
-                }) {
-                    Icon(
-                        painter = painterResource(Res.drawable.shuffle_24px),
-                        contentDescription = stringResource(Res.string.random_play)
-                    )
+                // 随机播放：与选择、排序等入口保持一致，使用桌面悬停提示
+                val randomPlayText = stringResource(Res.string.random_play)
+                DesktopTooltipBox(tooltip = randomPlayText) {
+                    IconButton(onClick = composeClick {
+                        onRandomPlayerClick()
+                    }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.shuffle_24px),
+                            contentDescription = randomPlayText
+                        )
+                    }
                 }
 
                 // 排序、筛选与选择入口统一由组合组件承载
