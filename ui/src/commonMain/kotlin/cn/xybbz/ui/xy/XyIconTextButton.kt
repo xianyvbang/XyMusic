@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -85,6 +86,7 @@ private const val XyIconTextButtonDisabledContentAlpha = 0.38f
  * @param color 按钮文字和图标颜色。
  * @param backgroundColor 按钮背景色。
  * @param borderColor 可选边框颜色，适合次级按钮。
+ * @param shape 按钮外形，默认沿用主题圆角，传入 CircleShape 可得到胶囊按钮。
  * @param paddingValues 按钮内容内边距。
  * @param textStyle 按钮文字样式。
  */
@@ -100,6 +102,8 @@ fun XyIconTextButton(
     color: Color = MaterialTheme.colorScheme.onPrimary,
     backgroundColor: Color = MaterialTheme.colorScheme.primary,
     borderColor: Color? = null,
+    // 默认圆角与项目按钮语言一致，需要胶囊形态时由调用方传入 CircleShape
+    shape: Shape = RoundedCornerShape(XyTheme.dimens.corner),
     paddingValues: PaddingValues = PaddingValues(
         horizontal = XyTheme.dimens.contentPadding * 2,
         vertical = XyTheme.dimens.outerVerticalPadding,
@@ -142,7 +146,7 @@ fun XyIconTextButton(
                 role = Role.Button,
                 onClick = onClick,
             ),
-        shape = RoundedCornerShape(XyTheme.dimens.corner),
+        shape = shape,
         color = containerColor,
         contentColor = contentColor,
         border = borderColor?.let { BorderStroke(1.dp, it) },

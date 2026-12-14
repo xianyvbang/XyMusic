@@ -49,7 +49,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
@@ -67,6 +66,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -115,7 +115,6 @@ import cn.xybbz.ui.popup.MenuItemDefaultData
 import cn.xybbz.ui.popup.XyDropdownMenu
 import cn.xybbz.ui.resources.XyIcons
 import cn.xybbz.ui.theme.XyTheme
-import cn.xybbz.ui.windows.DesktopTooltipBox
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.ui.xy.XyEdit
 import cn.xybbz.ui.xy.XyImage
@@ -153,8 +152,6 @@ import xymusic.composeapp.generated.resources.more_vert_24px
 import xymusic.composeapp.generated.resources.music_xy_placeholder_foreground
 import xymusic.composeapp.generated.resources.open_operation_menu
 import xymusic.composeapp.generated.resources.pause_24px
-import xymusic.composeapp.generated.resources.pause_playback
-import xymusic.composeapp.generated.resources.play_all
 import xymusic.composeapp.generated.resources.play_arrow_24px
 import xymusic.composeapp.generated.resources.playing
 import xymusic.composeapp.generated.resources.playlist
@@ -184,9 +181,14 @@ private val JvmAlbumInfoVinylSize = 200.dp
 private val JvmAlbumInfoHeroWidth = 240.dp
 
 /**
- * 吸顶操作栏高度。
+ * 吸顶操作栏高度，压缩后与下方曲目列表的行密度更接近。
  */
-private val JvmAlbumStickyOperationHeight = 64.dp
+private val JvmAlbumStickyOperationHeight = 56.dp
+
+/**
+ * 吸顶播放胶囊按钮的底色透明度，用主色薄涂保持按钮可识别又不抢列表注意力。
+ */
+private const val JvmAlbumPlayButtonContainerAlpha = 0.12f
 
 /**
  * 专辑详情页曲目表列配置。
@@ -262,11 +264,6 @@ fun JvmAlbumInfoScreen(
     // 当前播放队列是否属于本专辑，决定页头与吸顶播放按钮的状态
     val isCurrentAlbum = albumId.isNotBlank() && musicInfo?.album == albumId
     val isPlayingCurrentAlbum = isCurrentAlbum && playState == PlayStateEnum.Playing
-    val albumPlayText = when {
-        isPlayingCurrentAlbum -> stringResource(Res.string.pause_playback)
-        isCurrentAlbum -> stringResource(Res.string.resume_playback)
-        else -> stringResource(Res.string.play_all)
-    }
     val albumPlayIcon = if (isPlayingCurrentAlbum) {
         // 暂停使用纯暂停条，避免与圆形按钮底色叠加成双层圆
         Res.drawable.pause_24px
@@ -337,16 +334,25 @@ fun JvmAlbumInfoScreen(
             playAlbum()
         }
     }
-    // 吸顶操作栏文案：优先展示当前曲目，其次展示播放进度来源
+    // 吸顶操作栏文案按播放状态区分：播放中/暂停展示当前曲目，未播放时优先补上历史曲目
     val playingText = stringResource(Res.string.playing)
     val resumeText = stringResource(Res.string.resume_playback)
-    val albumPlayLabel = when {
-        isPlayingCurrentAlbum -> "$playingText · ${musicInfo?.name.orEmpty()}"
-        isCurrentAlbum -> "$resumeText · ${musicInfo?.name.orEmpty()}"
-        albumInfoViewModel.albumPlayerHistoryProgress != null ->
-            "$resumeText: ${albumInfoViewModel.albumPlayerHistoryProgress?.musicName.orEmpty()}"
-
+    // 当前播放队列属于本专辑时取实时曲目，否则退回播放历史记录的曲目名
+    val playbackMusicName = if (isCurrentAlbum) {
+        musicInfo?.name.orEmpty()
+    } else {
+        albumInfoViewModel.albumPlayerHistoryProgress?.musicName.orEmpty()
+    }
+    val playbackStateText = when {
+        isPlayingCurrentAlbum -> playingText
+        isCurrentAlbum || playbackMusicName.isNotBlank() -> resumeText
         else -> stringResource(Res.string.start_playback)
+    }
+    // 曲目名缺失时只保留状态文案，避免出现悬空的间隔点
+    val albumPlayLabel = if (playbackMusicName.isBlank()) {
+        playbackStateText
+    } else {
+        "$playbackStateText · $playbackMusicName"
     }
     // 选择模式：批量操作由列表内的选择操作栏承载
     val toggleSelection: () -> Unit = {
@@ -574,8 +580,6 @@ fun JvmAlbumInfoScreen(
                     album = album,
                     coverUrl = coverUrls.primaryUrl,
                     fallbackCoverUrl = coverUrls.fallbackUrl,
-                    playText = albumPlayText,
-                    playIcon = albumPlayIcon,
                     qualityText = qualityText,
                     ifSavePlaybackHistory = albumInfoViewModel.ifSavePlaybackHistory,
                     ifFavorite = albumInfoViewModel.ifFavorite,
@@ -586,7 +590,6 @@ fun JvmAlbumInfoScreen(
                     onOpenArtists = {
                         artistClickHandler.openAlbumArtists(albumInfoViewModel.xyAlbumInfoData)
                     },
-                    onPlayAll = playAlbum,
                     onShuffle = shuffleAlbum,
                     onToggleFavorite = toggleAlbumFavorite,
                     modifier = Modifier
@@ -711,15 +714,12 @@ fun JvmAlbumInfoScreen(
  * @param [album] 专辑信息
  * @param [coverUrl] 主封面地址
  * @param [fallbackCoverUrl] 备用封面地址
- * @param [playText] 播放按钮文案
- * @param [playIcon] 播放按钮图标
  * @param [qualityText] 已加载曲目的音质标签
  * @param [ifSavePlaybackHistory] 是否记录播放历史
  * @param [ifFavorite] 是否已收藏
  * @param [showFavorite] 是否展示收藏入口
  * @param [onIfSavePlaybackHistory] 切换播放历史记录
  * @param [onOpenArtists] 打开专辑艺术家
- * @param [onPlayAll] 播放全部
  * @param [onShuffle] 随机播放
  * @param [onToggleFavorite] 切换收藏
  */
@@ -729,15 +729,12 @@ private fun JvmAlbumDesktopHero(
     album: XyAlbum?,
     coverUrl: String?,
     fallbackCoverUrl: String?,
-    playText: String,
-    playIcon: DrawableResource,
     qualityText: String?,
     ifSavePlaybackHistory: Boolean,
     ifFavorite: Boolean,
     showFavorite: Boolean,
     onIfSavePlaybackHistory: (Boolean) -> Unit,
     onOpenArtists: () -> Unit,
-    onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
@@ -801,17 +798,11 @@ private fun JvmAlbumDesktopHero(
                         JvmAlbumMetaChip(it, emphasized = true)
                     }
                 }
-                // 主操作区：播放全部为主按钮，随机播放为次按钮，收藏为图标按钮
+                // 主操作区：随机播放为次按钮，收藏为图标按钮
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
-                    XyIconTextButton(
-                        onClick = onPlayAll,
-                        text = playText,
-                        icon = playIcon,
-                        modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
-                    )
                     OutlinedButton(
                         onClick = onShuffle,
                         modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
@@ -1029,37 +1020,24 @@ private fun JvmAlbumStickyOperationBar(
         ) {
             if (!ifOpenSelect) {
                 playIcon?.let { painter ->
-                    DesktopTooltipBox(tooltip = playLabel) {
-                        IconButton(
-                            onClick = onPlayOrPause,
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary),
-                            colors = IconButtonDefaults.iconButtonColors(
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            ),
-                        ) {
-                            Icon(
-                                painter = painterResource(painter),
-                                contentDescription = playLabel,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
+                    // 胶囊播放按钮：图标与状态文案同属一个控件，主色薄涂做底
+                    XyIconTextButton(
+                        onClick = onPlayOrPause,
+                        text = playLabel,
+                        icon = painter,
+                        color = MaterialTheme.colorScheme.primary,
+                        // 薄涂底色先与吸顶条背景合成，避免半透明按钮在滚动时透出下层内容
+                        backgroundColor = MaterialTheme.colorScheme.primary
+                            .copy(alpha = JvmAlbumPlayButtonContainerAlpha)
+                            .compositeOver(MaterialTheme.colorScheme.background),
+                        shape = CircleShape,
+                        paddingValues = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
                 }
-                Text(
-                    text = playLabel,
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else {
-                Spacer(modifier = Modifier.weight(1f))
             }
+            // 空白占位把排序筛选与选择入口推到行尾，选择模式下播放胶囊隐藏
+            Spacer(modifier = Modifier.weight(1f))
             // 排序筛选与选择入口由组合组件统一渲染，选择模式下自动切换为退出选择按钮
             sortFilterSelectContent()
         }
