@@ -82,7 +82,7 @@ jobs:
       - name: 设置 Gradle 环境
         uses: ./.github/actions/gradle-setup
 
-      # compileSdk 36 在 GitHub runner 上不保证预装，这里显式安装。
+      # compileSdk 37.1 在 GitHub runner 上不保证预装，这里显式安装。
       - name: 安装 Android SDK
         shell: bash
         run: |
@@ -111,7 +111,7 @@ jobs:
           fi
 
           yes | "$sdkmanager_bin" --sdk_root="$sdk_root" --licenses > /dev/null || true
-          "$sdkmanager_bin" --sdk_root="$sdk_root" "platforms;android-36" "build-tools;36.0.0"
+          "$sdkmanager_bin" --sdk_root="$sdk_root" "platforms;android-37.1" "build-tools;36.0.0"
 
       # Linux runner 需要显式赋予 Gradle Wrapper 执行权限。
       - name: 准备 Gradle Wrapper

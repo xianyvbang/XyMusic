@@ -1,6 +1,7 @@
 [versions]
 agp = "9.5.3"
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "28"
 android-targetSdk = "37"
 # Android versionCode 使用的应用版本号。
