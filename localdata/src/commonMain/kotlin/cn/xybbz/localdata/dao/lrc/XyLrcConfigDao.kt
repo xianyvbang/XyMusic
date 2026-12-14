@@ -34,7 +34,7 @@ interface XyLrcConfigDao {
     @Update
     suspend fun update(xyLrcConfig: XyLrcConfig)
 
-    @Query("select * from xy_lrc_config where itemId = :itemId and connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_lrc_config where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun getLrcConfig(itemId: String): XyLrcConfig?
 
     @Query("delete from xy_lrc_config where connectionId = :connectionId")

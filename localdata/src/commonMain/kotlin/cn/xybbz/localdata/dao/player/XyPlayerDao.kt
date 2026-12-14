@@ -21,17 +21,17 @@ interface XyPlayerDao {
     @Delete
     suspend fun remove(xyPlayer: XyPlayer)
 
-    @Query("delete from xy_player where connectionId = (select connectionId from xy_settings)")
+    @Query("delete from xy_player where connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun removeByDatasource()
 
 
-    @Query("select * from xy_player where connectionId = (select connectionId from xy_settings) LIMIT 1")
+    @Query("select * from xy_player where connectionId = (select id from xy_connection_config where ifActive = 1) LIMIT 1")
     suspend fun selectPlayerByDataSource(): XyPlayer?
 
-    @Query("update xy_player set playerType = :code where connectionId = (select connectionId from xy_settings)")
+    @Query("update xy_player set playerType = :code where connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun updatePlayType(code: PlayerModeEnum)
 
-    @Query("update xy_player set musicId = :musicId where connectionId = (select connectionId from xy_settings) ")
+    @Query("update xy_player set musicId = :musicId where connectionId = (select id from xy_connection_config where ifActive = 1) ")
     suspend fun updateIndex(musicId: String)
 
     @Query("delete from xy_player where connectionId = :connectionId")

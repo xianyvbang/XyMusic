@@ -18,36 +18,21 @@
 
 package cn.xybbz.localdata.data.setting
 
-import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.Index
-import androidx.room.PrimaryKey
-import androidx.room.TypeConverters
-import cn.xybbz.database.converter.JsonStringListTypeConverter
 import cn.xybbz.localdata.common.LocalConstants
-import cn.xybbz.localdata.data.connection.ConnectionConfig
 import cn.xybbz.localdata.enums.CacheUpperLimitEnum
-import cn.xybbz.localdata.enums.DataSourceType
 import cn.xybbz.localdata.enums.LanguageType
 import cn.xybbz.localdata.enums.ThemeTypeEnum
+import kotlinx.serialization.Serializable
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@Entity(
-    tableName = "xy_settings",
-    foreignKeys = [
-        ForeignKey(
-            entity = ConnectionConfig::class,
-            parentColumns = ["id"],
-            childColumns = ["connectionId"],
-            onDelete = ForeignKey.SET_NULL
-        )
-    ],
-    indices = [Index("connectionId")]
-)
-data class XySettings @OptIn(ExperimentalUuidApi::class) constructor(
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
+/**
+ * 用户偏好设置模型。
+ * 通过 DataStore 以单个 JSON 字符串持久化，不再作为 Room 实体。
+ */
+@Serializable
+@OptIn(ExperimentalUuidApi::class)
+data class XySettings(
     /**
      * 是否开启边下边播
      */
@@ -68,14 +53,6 @@ data class XySettings @OptIn(ExperimentalUuidApi::class) constructor(
      *  2f -> "2倍"
      */
     val doubleSpeed: Float = 1f,
-    /**
-     * 连接id
-     */
-    val connectionId: Long? = null,
-    /**
-     * 链接类型
-     */
-    val dataSourceType: DataSourceType? = null,
     /**
      * 是否开启所有专辑的播放历史记录
      */
@@ -135,7 +112,6 @@ data class XySettings @OptIn(ExperimentalUuidApi::class) constructor(
     /**
      * 自定义歌词单曲接口地址
      */
-//    val customLrcSingleApi: String = "https://api.lrc.cx/jsonapi",
     val customLrcSingleApi: String = "",
     /**
      * 自定义歌词接口鉴权
@@ -144,9 +120,7 @@ data class XySettings @OptIn(ExperimentalUuidApi::class) constructor(
     /**
      * 自定义封面接口地址
      */
-//    val customCoverApi: String = "https://api.lrc.cx/cover",
     val customCoverApi: String = "",
-
     /**
      * 播放会话ID
      */
@@ -174,7 +148,6 @@ data class XySettings @OptIn(ExperimentalUuidApi::class) constructor(
     /**
      * 切换缓存目录后删除失败、等待下次启动重试的旧缓存目录。
      */
-    @field:TypeConverters(JsonStringListTypeConverter::class)
     val pendingCacheCleanupPaths: List<String> = emptyList(),
     /**
      * 是否允许 iOS 通过 iCloud Keychain 同步服务器密码。

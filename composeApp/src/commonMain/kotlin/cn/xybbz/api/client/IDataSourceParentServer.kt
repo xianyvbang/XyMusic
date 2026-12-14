@@ -385,7 +385,7 @@ abstract class IDataSourceParentServer(
         return flow {
             val connectionId = db.withTransaction {
                 val connectionId = if (connectionConfig.id != 0L) {
-                    db.connectionConfigDao.update(connectionConfig)
+                    updateConnectionConfigColumns(connectionConfig)
                     connectionConfig.id
                 } else {
                     db.connectionConfigDao.save(connectionConfig)
@@ -458,7 +458,7 @@ abstract class IDataSourceParentServer(
             )
 
 //        connectionState.updateConnection(connectionConfig)
-        settingsManager.saveConnectionId(connectionId = connectionConfig.id, connectionConfig.type)
+        settingsManager.saveConnectionId(connectionId = connectionConfig.id)
 
         val address = connectionConfig.address
 
@@ -548,10 +548,38 @@ abstract class IDataSourceParentServer(
      * 更新连接设置
      */
     override suspend fun updateConnectionConfig(connectionConfig: ConnectionConfig) {
-        db.connectionConfigDao.update(connectionConfig)
+        updateConnectionConfigColumns(connectionConfig)
         if (connectionConfig.id == getConnectionId()) {
             bindLocalConnectionConfig(connectionConfig)
         }
+    }
+
+    /**
+     * 列级落库连接配置。
+     * 不包含 ifActive，避免整行写覆盖当前连接激活状态。
+     */
+    private suspend fun updateConnectionConfigColumns(connectionConfig: ConnectionConfig) {
+        db.connectionConfigDao.updateConfigColumns(
+            serverId = connectionConfig.serverId,
+            serverName = connectionConfig.serverName,
+            serverVersion = connectionConfig.serverVersion,
+            deviceId = connectionConfig.deviceId,
+            name = connectionConfig.name,
+            address = connectionConfig.address,
+            type = connectionConfig.type,
+            userId = connectionConfig.userId,
+            username = connectionConfig.username,
+            currentPassword = connectionConfig.currentPassword,
+            iv = connectionConfig.iv,
+            credentialStoreType = connectionConfig.credentialStoreType,
+            extendInfo = connectionConfig.extendInfo,
+            lastLoginTime = connectionConfig.lastLoginTime,
+            updateTime = connectionConfig.updateTime,
+            createTime = connectionConfig.createTime,
+            ifEnabledDownload = connectionConfig.ifEnabledDownload,
+            ifEnabledDelete = connectionConfig.ifEnabledDelete,
+            id = connectionConfig.id,
+        )
     }
 
     /**
@@ -1599,7 +1627,7 @@ abstract class IDataSourceParentServer(
         // 登录阶段同步读取本地媒体库缓存，保证依赖媒体库数据的页面能立即加载
         selectMediaLibrary(connectionId = connectionConfig.id)
         updateLibraryIds(connectionState.snapshot().libraryIds, true)
-        settingsManager.saveConnectionId(connectionId = connectionConfig.id, connectionConfig.type)
+        settingsManager.saveConnectionId(connectionId = connectionConfig.id)
         sendLoginCompleted(LoginStateType.SUCCESS)
     }
 

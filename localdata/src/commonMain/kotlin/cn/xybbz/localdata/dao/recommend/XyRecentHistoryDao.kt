@@ -14,10 +14,10 @@ interface XyRecentHistoryDao {
     @Query(
         """
         SELECT songId FROM xy_daily_recommend_history
-        where connectionId = (select connectionId from xy_settings)
+        where connectionId = (select id from xy_connection_config where ifActive = 1)
         and (
-            (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-            or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+            (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+            or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
         )
     """
     )
@@ -27,10 +27,10 @@ interface XyRecentHistoryDao {
         """
         DELETE FROM xy_daily_recommend_history
         WHERE timestamp < :expireBefore
-          and connectionId = (select connectionId from xy_settings)
+          and connectionId = (select id from xy_connection_config where ifActive = 1)
           and (
-              (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-              or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+              (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+              or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
           )
     """
     )
@@ -40,18 +40,18 @@ interface XyRecentHistoryDao {
         """
         SELECT songId
         FROM xy_daily_recommend_history
-        WHERE connectionId = (SELECT connectionId FROM xy_settings)
+        WHERE connectionId = (select id from xy_connection_config where ifActive = 1)
           and (
-              (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-              or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+              (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+              or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
           )
           AND songId NOT IN (
               SELECT songId
               FROM xy_daily_recommend_history
-              WHERE connectionId = (SELECT connectionId FROM xy_settings)
+              WHERE connectionId = (select id from xy_connection_config where ifActive = 1)
                 and (
-                    (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-                    or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+                    (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+                    or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
                 )
               ORDER BY timestamp DESC, recommendIndex DESC
               LIMIT :maxSize
@@ -64,18 +64,18 @@ interface XyRecentHistoryDao {
     @Query(
         """
         DELETE FROM xy_daily_recommend_history
-        WHERE connectionId = (SELECT connectionId FROM xy_settings)
+        WHERE connectionId = (select id from xy_connection_config where ifActive = 1)
           and (
-              (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-              or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+              (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+              or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
           )
           AND songId NOT IN (
               SELECT songId
               FROM xy_daily_recommend_history
-              WHERE connectionId = (SELECT connectionId FROM xy_settings)
+              WHERE connectionId = (select id from xy_connection_config where ifActive = 1)
                 and (
-                    (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-                    or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+                    (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+                    or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
                 )
               ORDER BY timestamp DESC, recommendIndex DESC
               LIMIT :maxSize

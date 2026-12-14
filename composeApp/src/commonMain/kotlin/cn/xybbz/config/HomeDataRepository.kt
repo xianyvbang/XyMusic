@@ -166,7 +166,6 @@ class HomeDataRepository(
         val HOME_DATA_TABLES = arrayOf(
             "xy_music",
             "xy_album",
-            "xy_settings",
             "xy_connection_config",
             "xy_data_count",
             "xy_daily_recommend_history",

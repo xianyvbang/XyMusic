@@ -115,4 +115,9 @@ data class ConnectionConfig(
      * 是否开启删除功能
      */
     val ifEnabledDelete: Boolean,
+    /**
+     * 是否为当前激活连接。
+     * 全表至多一行为 true，仅通过 ConnectionConfigDao 的专用更新方法维护。
+     */
+    val ifActive: Boolean = false,
 )

@@ -64,6 +64,8 @@ kotlin {
                 implementation(libs.androidx.sqlite.bundled)
                 api(libs.androidx.room.paging)
                 implementation(libs.kotlinx.serialization.json)
+                // 用户偏好设置的 DataStore 存储
+                implementation(libs.androidx.datastore.preferences)
                 // Add KMP dependencies here
                 api(project(path = ":xy-database"))
                 implementation(project(path = ":xy-platform"))

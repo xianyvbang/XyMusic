@@ -66,7 +66,7 @@ interface ArtistDao {
     @Update
     suspend fun update(data: XyArtist)
 
-    @Query("select * from xy_artist where artistId = :id and connectionId = (select connectionId from xy_settings )")
+    @Query("select * from xy_artist where artistId = :id and connectionId = (select id from xy_connection_config where ifActive = 1 )")
     suspend fun selectById(id: String): XyArtist?
 
 
@@ -76,12 +76,12 @@ interface ArtistDao {
     @Query(
         """
         select ifFavorite from favoriteartist
-        where artistId = :itemId and connectionId = (select connectionId from xy_settings) 
+        where artistId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) 
     """
     )
     suspend fun selectFavoriteById(itemId: String): Boolean?
 
-    @Query("delete from xy_artist where connectionId = (select connectionId from xy_settings )")
+    @Query("delete from xy_artist where connectionId = (select id from xy_connection_config where ifActive = 1 )")
     suspend fun removeByDataSource()
 
     @Query("delete from xy_artist")
@@ -106,16 +106,16 @@ interface ArtistDao {
         """
         select xa.*,row_number() over (order by xa.selectChat) as indexNumber,fa.ifFavorite as favorite from xy_artist xa
         left join favoriteartist fa on fa.artistId = xa.artistId and fa.connectionId = xa.connectionId
-        where xa.connectionId = (select connectionId from xy_settings)
+        where xa.connectionId = (select id from xy_connection_config where ifActive = 1)
         order by xa.selectChat
     """
     )
     fun selectListPagingSource(): PagingSource<Int, XyArtistExt>
 
-    @Query("select * from xy_artist where artistId = :id and connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_artist where artistId = :id and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun selectExtendById(id: String): XyArtist?
 
-    @Query("select name from xy_artist where name like '%' || :search || '%' and connectionId = (select connectionId from xy_settings) limit 3")
+    @Query("select name from xy_artist where name like '%' || :search || '%' and connectionId = (select id from xy_connection_config where ifActive = 1) limit 3")
     suspend fun searchHitList(search: String): List<String>
 
     /**
@@ -126,7 +126,7 @@ interface ArtistDao {
     @Query(
         """
         select xa.* from xy_artist xa
-        inner join xy_settings xs on xs.connectionId = xa.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on active_cc.id = xa.connectionId
         where  name like '%' || :searchQuery || '%'
         limit 50
     """
@@ -136,18 +136,18 @@ interface ArtistDao {
     ): List<XyArtist>
 
 
-    @Query("select * from xy_artist where connectionId = (select connectionId from xy_settings )")
+    @Query("select * from xy_artist where connectionId = (select id from xy_connection_config where ifActive = 1 )")
     suspend fun selectAllData(): List<XyArtist>
 
     @Query(
         """
         select count(xa.artistId) from xy_artist xa
-            where xa.connectionId = (select connectionId from xy_settings)
+            where xa.connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun selectCount(): Int
 
-    @Query("select * from xy_artist where artistId in (:artistIds) and connectionId = (select connectionId from xy_settings) ")
+    @Query("select * from xy_artist where artistId in (:artistIds) and connectionId = (select id from xy_connection_config where ifActive = 1) ")
     suspend fun selectByIds(artistIds: List<String>): List<XyArtist>
 
     /**
@@ -157,7 +157,7 @@ interface ArtistDao {
         select t.indexNumber from (
         select xa.selectChat,row_number() over (order by xa.selectChat) as indexNumber,fa.ifFavorite as favorite from xy_artist xa
         left join favoriteartist fa on fa.artistId = xa.artistId and fa.connectionId = xa.connectionId
-        where xa.connectionId = (select connectionId from xy_settings)
+        where xa.connectionId = (select id from xy_connection_config where ifActive = 1)
         order by xa.selectChat
         )t where t.selectChat = :selectChat
         
@@ -167,13 +167,13 @@ interface ArtistDao {
     /**
      * 获得艺术家表中selectChar字段
      */
-    @Query("select selectChat from xy_artist where connectionId = (select connectionId from xy_settings) group by selectChat order by selectChat")
+    @Query("select selectChat from xy_artist where connectionId = (select id from xy_connection_config where ifActive = 1) group by selectChat order by selectChat")
     fun getSelectCharList(): Flow<List<String>>
 
 
     @Query(
         """
-        update favoriteartist set ifFavorite = :ifFavorite where artistId = :itemId and connectionId = (select connectionId from xy_settings)
+        update favoriteartist set ifFavorite = :ifFavorite where artistId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun updateFavoriteByItemId(ifFavorite: Boolean, itemId: String)
@@ -193,7 +193,7 @@ interface ArtistDao {
 
 
     @Query("""
-        select count(artistId) from favoriteartist where artistId = :itemId and connectionId = (select connectionId from xy_settings) 
+        select count(artistId) from favoriteartist where artistId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) 
     """)
     suspend fun selectFavoriteCount(itemId: String): Int
 }

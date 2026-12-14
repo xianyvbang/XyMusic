@@ -18,6 +18,9 @@
 
 package cn.xybbz.localdata.enums
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 enum class LanguageType(val languageCode: String,val languageName: String,val enabled: Boolean = true) {
 
     ZH_CN("zh-CN","简体中文"),

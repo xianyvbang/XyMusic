@@ -100,9 +100,9 @@ class ConnectionManagementViewModel (
 
     private fun getNowConnectionId() {
         viewModelScope.launch {
-            db.settingsDao.selectOne().collect {
-                if (it?.connectionId != null) {
-                    connectionId = it.connectionId ?: 0L
+            settingsManager.connectionId.collect {
+                if (it != null) {
+                    connectionId = it
                 }
             }
         }
@@ -154,7 +154,7 @@ class ConnectionManagementViewModel (
             //如果当前链接是最后链接,则直接删除数据里的数据
             val connectionCount = db.connectionConfigDao.selectCount()
             if (connectionCount == 0) {
-                settingsManager.saveConnectionId(null, null)
+                settingsManager.saveConnectionId(null)
                 settingsManager.updateIfConnectionConfig(false)
                 musicController.clearPlayerList()
                 sessionCoordinator.clear()

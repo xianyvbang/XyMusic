@@ -37,7 +37,6 @@ import cn.xybbz.localdata.dao.proxy.XyProxyConfigDao
 import cn.xybbz.localdata.dao.recommend.XyRecentHistoryDao
 import cn.xybbz.localdata.dao.remote.RemoteCurrentDao
 import cn.xybbz.localdata.dao.search.SearchHistoryDao
-import cn.xybbz.localdata.dao.setting.SettingsDao
 import cn.xybbz.localdata.dao.setting.SkipTimeDao
 import cn.xybbz.localdata.data.album.ArtistAlbum
 import cn.xybbz.localdata.data.album.FavoriteAlbum
@@ -75,12 +74,11 @@ import cn.xybbz.localdata.data.recommend.XyDailyRecommendHistory
 import cn.xybbz.localdata.data.remote.RemoteCurrent
 import cn.xybbz.localdata.data.search.SearchHistory
 import cn.xybbz.localdata.data.setting.SkipTime
-import cn.xybbz.localdata.data.setting.XySettings
 
 
 @Database(
-    version = 15,
-    entities = [XyMusic::class, XyAlbum::class, XySettings::class, SkipTime::class,
+    version = 16,
+    entities = [XyMusic::class, XyAlbum::class, SkipTime::class,
         RemoteCurrent::class, SearchHistory::class, Progress::class, XyArtist::class,
         EnableProgress::class, XyLibrary::class, XyPlayer::class, ConnectionConfig::class,
         XyEraItem::class, XyGenre::class, AlbumMusic::class, ArtistAlbum::class, ArtistMusic::class,
@@ -98,8 +96,6 @@ abstract class LocalDatabaseClient : DatabaseClient() {
     val musicDao: XyMusicDao by lazy { createMusicDao() }
 
     val albumDao: AlbumDao by lazy { createAlbumDao() }
-
-    val settingsDao: SettingsDao by lazy { createSettingsDao() }
 
     val skipTimeDao: SkipTimeDao by lazy { createSkipTimeDao() }
 
@@ -135,8 +131,6 @@ abstract class LocalDatabaseClient : DatabaseClient() {
     abstract fun createMusicDao(): XyMusicDao
 
     abstract fun createAlbumDao(): AlbumDao
-
-    abstract fun createSettingsDao(): SettingsDao
 
     abstract fun createSkipTimeDao(): SkipTimeDao
 

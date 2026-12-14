@@ -421,70 +421,70 @@ interface XyMusicDao {
 
     @Query(
         """
-        delete from homemusic where connectionId = (select connectionId from xy_settings)
+        delete from homemusic where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeHomeMusic()
 
     @Query(
         """
-        delete from favoritemusic where connectionId = (select connectionId from xy_settings)
+        delete from favoritemusic where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeFavoriteMusic()
 
     @Query(
         """
-        delete from albumMusic where albumId = :albumId and connectionId = (select connectionId from xy_settings)
+        delete from albumMusic where albumId = :albumId and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeAlbumMusic(albumId: String)
 
     @Query(
         """
-        delete from artistMusic where artistId = :artistId and connectionId = (select connectionId from xy_settings)
+        delete from artistMusic where artistId = :artistId and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeArtistMusic(artistId: String)
 
     @Query(
         """
-        delete from playHistoryMusic where connectionId = (select connectionId from xy_settings)
+        delete from playHistoryMusic where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removePlayHistoryMusic()
 
     @Query(
         """
-        delete from playQueueMusic where connectionId = (select connectionId from xy_settings)
+        delete from playQueueMusic where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removePlayQueueMusic()
 
     @Query(
         """
-        delete from maximumPlayMusic where connectionId = (select connectionId from xy_settings)
+        delete from maximumPlayMusic where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeMaximumPlayMusic()
 
     @Query(
         """
-        delete from newestMusic where connectionId = (select connectionId from xy_settings)
+        delete from newestMusic where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeNewestMusic()
 
     @Query(
         """
-        delete from playlistMusic where playlistId = :playlistId and connectionId = (select connectionId from xy_settings)
+        delete from playlistMusic where playlistId = :playlistId and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removePlaylistMusic(playlistId: String)
 
     @Query(
         """
-        delete from xy_daily_recommend_history where connectionId = (select connectionId from xy_settings)
+        delete from xy_daily_recommend_history where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeRecommendedMusic()
@@ -493,7 +493,7 @@ interface XyMusicDao {
         """
         delete from ArtistPopularMusic
         where artistKey = :artistKey
-        and connectionId = (select connectionId from xy_settings)
+        and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeArtistPopularMusic(artistKey: String)
@@ -511,7 +511,7 @@ interface XyMusicDao {
         """
         delete from SimilarMusic
         where sourceMusicId = :sourceMusicId
-        and connectionId = (select connectionId from xy_settings)
+        and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeSimilarMusic(sourceMusicId: String)
@@ -529,10 +529,10 @@ interface XyMusicDao {
         """
         delete from xy_daily_recommend_history
         where songId in (:itemIds)
-        and connectionId = (select connectionId from xy_settings)
+        and connectionId = (select id from xy_connection_config where ifActive = 1)
         and (
-            (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-            or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+            (mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+            or mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
         )
     """
     )
@@ -620,7 +620,7 @@ interface XyMusicDao {
     @Query(
         """
         DELETE FROM xy_music 
-        WHERE connectionId = (select connectionId from xy_settings)
+        WHERE connectionId = (select id from xy_connection_config where ifActive = 1)
           AND NOT EXISTS (SELECT 1 FROM HomeMusic hm WHERE hm.musicId = xy_music.itemId AND hm.connectionId = xy_music.connectionId)
           AND NOT EXISTS (SELECT 1 FROM AlbumMusic am WHERE am.musicId = xy_music.itemId AND am.connectionId = xy_music.connectionId)
           AND NOT EXISTS (SELECT 1 FROM ArtistMusic am WHERE am.musicId = xy_music.itemId AND am.connectionId = xy_music.connectionId)
@@ -663,7 +663,7 @@ interface XyMusicDao {
         """
         select hm.* from HomeMusic hm
         inner join xy_music mi on hm.musicId = mi.itemId and hm.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and hm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and hm.connectionId = active_cc.id
         WHERE (:ifFavorite IS NULL OR EXISTS (
             select 1 from favoritemusic fm
             where fm.musicId = mi.itemId
@@ -689,7 +689,7 @@ interface XyMusicDao {
         """
         select mi.* from favoritemusic fm
         inner join xy_music mi on fm.musicId = mi.itemId and fm.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and fm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and fm.connectionId = active_cc.id
         order by `index`
     """
     )
@@ -697,7 +697,7 @@ interface XyMusicDao {
 
     @Query(
         """
-        select DISTINCT musicId from favoritemusic fm where ifFavorite = 1 and connectionId = (select connectionId from xy_settings) 
+        select DISTINCT musicId from favoritemusic fm where ifFavorite = 1 and connectionId = (select id from xy_connection_config where ifActive = 1) 
     """
     )
     fun selectFavoriteListFlow(): Flow<List<String>>
@@ -712,7 +712,7 @@ interface XyMusicDao {
         """
         select mi.* from artistmusic am
         inner join xy_music mi on am.musicId = mi.itemId and am.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and am.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and am.connectionId = active_cc.id
         where  am.artistId = :artistId
         order by `index`
     """
@@ -729,7 +729,7 @@ interface XyMusicDao {
         """
         select mi.* from albummusic am
         inner join xy_music mi on am.musicId = mi.itemId and am.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and am.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and am.connectionId = active_cc.id
         where  am.albumId = :albumId
         order by `index`
     """
@@ -746,7 +746,7 @@ interface XyMusicDao {
         """
         select mi.* from playlistmusic pm
         inner join xy_music mi on pm.musicId = mi.itemId and pm.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and pm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and pm.connectionId = active_cc.id
         where  pm.playlistId = :playlistId
         order by `index`
     """
@@ -824,7 +824,7 @@ interface XyMusicDao {
         from HomeMusic hm
         inner join xy_music mi on hm.musicId = mi.itemId and hm.connectionId = mi.connectionId
         left join favoritemusic fm on hm.musicId = fm.musicId and fm.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and hm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and hm.connectionId = active_cc.id
         order by hm.`index`
         limit :limit offset :startIndex 
     """
@@ -841,8 +841,8 @@ interface XyMusicDao {
         """
         select mi.* from PlayHistoryMusic phm
         inner join xy_music mi on phm.musicId = mi.itemId and phm.connectionId = mi.connectionId
-         where phm.connectionId = (select connectionId from xy_settings)
-        and mi.connectionId = (select connectionId from xy_settings)
+         where phm.connectionId = (select id from xy_connection_config where ifActive = 1)
+        and mi.connectionId = (select id from xy_connection_config where ifActive = 1)
         order by phm.`index`
         limit :limit
     """
@@ -855,8 +855,8 @@ interface XyMusicDao {
         """
         select mi.* from PlayHistoryMusic phm
         inner join xy_music mi on phm.musicId = mi.itemId and phm.connectionId = mi.connectionId
-         where phm.connectionId = (select connectionId from xy_settings)
-        and mi.connectionId = (select connectionId from xy_settings)
+         where phm.connectionId = (select id from xy_connection_config where ifActive = 1)
+        and mi.connectionId = (select id from xy_connection_config where ifActive = 1)
         order by phm.`index`
         limit :limit
     """
@@ -872,7 +872,7 @@ interface XyMusicDao {
         """
         select mi.* from PlayHistoryMusic phm
         inner join xy_music mi on phm.musicId = mi.itemId and phm.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and phm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and phm.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -891,7 +891,7 @@ interface XyMusicDao {
         from playqueuemusic pqm
         inner join xy_music mi on pqm.musicId = mi.itemId and pqm.connectionId = mi.connectionId
         left join favoritemusic fm on pqm.musicId = fm.musicId and fm.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and pqm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and pqm.connectionId = active_cc.id
         order by pqm.`index`
     """
     )
@@ -900,7 +900,7 @@ interface XyMusicDao {
 
     @Query(
         """
-        select * from playqueuemusic where musicId = :itemId and connectionId = (select connectionId from xy_settings) limit 1
+        select * from playqueuemusic where musicId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) limit 1
     """
     )
     suspend fun selectPlayQueueByItemId(itemId: String): PlayQueueMusic?
@@ -912,7 +912,7 @@ interface XyMusicDao {
         """
         select mi.* from playlistmusic pqm
         inner join xy_music mi on pqm.musicId = mi.itemId and pqm.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and pqm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and pqm.connectionId = active_cc.id
         order by `index`
     """
     )
@@ -925,8 +925,8 @@ interface XyMusicDao {
         """
         select mi.* from maximumplaymusic mpm
         inner join xy_music mi on mpm.musicId = mi.itemId and mpm.connectionId = mi.connectionId
-         where mpm.connectionId = (select connectionId from xy_settings)
-        and mi.connectionId = (select connectionId from xy_settings)
+         where mpm.connectionId = (select id from xy_connection_config where ifActive = 1)
+        and mi.connectionId = (select id from xy_connection_config where ifActive = 1)
         order by mpm.`index`
         limit :limit
     """
@@ -940,8 +940,8 @@ interface XyMusicDao {
         """
         select mi.* from maximumplaymusic mpm
         inner join xy_music mi on mpm.musicId = mi.itemId and mpm.connectionId = mi.connectionId
-         where mpm.connectionId = (select connectionId from xy_settings)
-        and mi.connectionId = (select connectionId from xy_settings)
+         where mpm.connectionId = (select id from xy_connection_config where ifActive = 1)
+        and mi.connectionId = (select id from xy_connection_config where ifActive = 1)
         order by mpm.`index`
         limit :limit
     """
@@ -955,9 +955,9 @@ interface XyMusicDao {
         """
         select mi.* from xy_daily_recommend_history mpm
         inner join xy_music mi on mpm.songId = mi.itemId and mpm.connectionId = mi.connectionId
-        inner join xy_settings xs on mpm.connectionId = xs.connectionId
-        inner join xy_connection_config xcc on xcc.id = xs.connectionId
-        where mi.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mpm.connectionId = active_cc.id
+        inner join xy_connection_config xcc on xcc.id = active_cc.id
+        where mi.connectionId = active_cc.id
         and (
             (mpm.mediaLibraryId is null and xcc.libraryIds is null)
             or mpm.mediaLibraryId = xcc.libraryIds
@@ -974,11 +974,11 @@ interface XyMusicDao {
         """
         select mi.* from xy_daily_recommend_history mpm
         inner join xy_music mi on mpm.songId = mi.itemId and mpm.connectionId = mi.connectionId
-        where mpm.connectionId = (select connectionId from xy_settings)
-        and mi.connectionId = (select connectionId from xy_settings)
+        where mpm.connectionId = (select id from xy_connection_config where ifActive = 1)
+        and mi.connectionId = (select id from xy_connection_config where ifActive = 1)
         and (
-            (mpm.mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings)) is null)
-            or mpm.mediaLibraryId = (select libraryIds from xy_connection_config where id = (select connectionId from xy_settings))
+            (mpm.mediaLibraryId is null and (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1)) is null)
+            or mpm.mediaLibraryId = (select libraryIds from xy_connection_config where id = (select id from xy_connection_config where ifActive = 1))
         )
         order by mpm.timestamp, mpm.recommendIndex desc 
         limit :limit
@@ -1048,7 +1048,7 @@ interface XyMusicDao {
      * @param [itemId] 音乐 ID
      * @return [XyItem?]
      */
-    @Query("select * from xy_music where itemId = :itemId and connectionId = (select connectionId from xy_settings)limit 1")
+    @Query("select * from xy_music where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)limit 1")
     suspend fun selectById(
         itemId: String
     ): XyMusic?
@@ -1060,7 +1060,7 @@ interface XyMusicDao {
         from xy_music mi 
         left join favoritemusic fm on mi.itemId = fm.musicId and fm.connectionId = mi.connectionId
         where mi.itemId = :itemId
-        and mi.connectionId = (select connectionId from xy_settings)
+        and mi.connectionId = (select id from xy_connection_config where ifActive = 1)
         limit 1
     """
     )
@@ -1068,7 +1068,7 @@ interface XyMusicDao {
         itemId: String
     ): XyPlayMusic?
 
-    @Query("select * from xy_music where itemId in (:itemIds) and connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_music where itemId in (:itemIds) and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun selectByIds(
         itemIds: List<String>
     ): List<XyMusic>
@@ -1086,7 +1086,7 @@ interface XyMusicDao {
         from xy_music xm 
         left join favoritemusic fm on xm.itemId = fm.musicId and fm.connectionId = xm.connectionId
         where xm.itemId in (:itemIds) 
-        and xm.connectionId = (select connectionId from xy_settings)
+        and xm.connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun selectExtendByIds(
@@ -1098,7 +1098,7 @@ interface XyMusicDao {
      * @param [itemId] 音乐 ID
      * @return [XyItem?]
      */
-    @Query("select * from xy_music where itemId = :itemId and connectionId = (select connectionId from xy_settings)limit 1")
+    @Query("select * from xy_music where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)limit 1")
     fun selectByIdFlow(
         itemId: String
     ): Flow<XyMusic?>
@@ -1110,7 +1110,7 @@ interface XyMusicDao {
     @Query(
         """
         delete from xy_music where 
-        itemId = :itemId and connectionId = (select connectionId from xy_settings) 
+        itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) 
     """
     )
     suspend fun removeByItemId(itemId: String)
@@ -1120,7 +1120,7 @@ interface XyMusicDao {
      */
     @Query(
         """
-        delete from xy_music where itemId in (:itemIds) and connectionId = (select connectionId from xy_settings)
+        delete from xy_music where itemId in (:itemIds) and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeByItemIds(itemIds: List<String>)
@@ -1128,7 +1128,7 @@ interface XyMusicDao {
     /**
      * 获得当前链接里的所有音乐信息
      */
-    @Query("select * from xy_music where connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_music where connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun selectAllData(): List<XyMusic>
 
     /**
@@ -1139,7 +1139,7 @@ interface XyMusicDao {
         """
        select mi.* from artistmusic am
         inner join xy_music mi on am.musicId = mi.itemId and am.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and am.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and am.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -1170,7 +1170,7 @@ interface XyMusicDao {
     /**
      * 更新收藏状态
      */
-    @Query("update xy_music set ifFavoriteStatus = :ifFavorite where itemId = :itemId and connectionId = (select connectionId from xy_settings) ")
+    @Query("update xy_music set ifFavoriteStatus = :ifFavorite where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) ")
     suspend fun updateMusicFavorite(ifFavorite: Boolean, itemId: String)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -1194,11 +1194,11 @@ interface XyMusicDao {
     DELETE FROM playhistorymusic
     WHERE musicId IN (
         SELECT musicId FROM playhistorymusic
-         where connectionId = (select connectionId from xy_settings)
+         where connectionId = (select id from xy_connection_config where ifActive = 1)
         ORDER BY `index` ASC
-        LIMIT (SELECT COUNT(*) FROM playhistorymusic where connectionId = (select connectionId from xy_settings)) - 20
+        LIMIT (SELECT COUNT(*) FROM playhistorymusic where connectionId = (select id from xy_connection_config where ifActive = 1)) - 20
     )
-    AND connectionId = (select connectionId from xy_settings)
+    AND connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun deletePlayHistoryMusic()
@@ -1206,7 +1206,7 @@ interface XyMusicDao {
     /**
      * 更新播放次数
      */
-    @Query("update xy_music set playedCount = playedCount + 1 where itemId = :itemId and connectionId = (select connectionId from xy_settings)")
+    @Query("update xy_music set playedCount = playedCount + 1 where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun updateByPlayedCount(itemId: String)
 
     /**
@@ -1214,43 +1214,43 @@ interface XyMusicDao {
      */
     @Query(
         """
-        select count(musicId) from playhistorymusic where connectionId = (select connectionId from xy_settings)
+        select count(musicId) from playhistorymusic where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun selectPlayHistoryCount(): Long
 
-    @Query("select `index` from homemusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from homemusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectHomeIndex(): Int?
 
-    @Query("select `index` from favoritemusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from favoritemusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectFavoriteIndex(): Int?
 
-    @Query("select `index` from albummusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from albummusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectAlbumIndex(): Int?
 
-    @Query("select `index` from artistmusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from artistmusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectArtistIndex(): Int?
 
-    @Query("select `index` from playlistmusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from playlistmusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectPlaylistIndex(): Int?
 
-    @Query("select `index` from playhistorymusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from playhistorymusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectPlayHistoryIndex(): Int?
 
-    @Query("select `index` from playqueuemusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from playqueuemusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectPlayQueueIndex(): Int?
 
-    @Query("select `index` from maximumplaymusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from maximumplaymusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectMaximumPlayIndex(): Int?
 
-    @Query("select `index` from newestmusic where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from newestmusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectNewestIndex(): Int?
 
-    @Query("select `index` from playlistmusic where connectionId = (select connectionId from xy_settings) and playlistId = :playlistId and musicId in (:musicIds)")
+    @Query("select `index` from playlistmusic where connectionId = (select id from xy_connection_config where ifActive = 1) and playlistId = :playlistId and musicId in (:musicIds)")
     suspend fun selectMusicIndexByPlaylistId(playlistId: String, musicIds: List<String>): List<Int>
 
 
-    @Query("select `index` from playhistorymusic where connectionId = (select connectionId from xy_settings) order by `index` limit 1")
+    @Query("select `index` from playhistorymusic where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` limit 1")
     suspend fun selectPlayHistoryIndexAsc(): Int?
 
     /**
@@ -1260,7 +1260,7 @@ interface XyMusicDao {
         """
         select pm.*
         from playlistmusic pm 
-        inner join xy_settings xs on pm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on pm.connectionId = active_cc.id
         order by `index`
     """
     )
@@ -1273,7 +1273,7 @@ interface XyMusicDao {
         """
         select pm.*
         from playlistmusic pm 
-        inner join xy_settings xs on pm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on pm.connectionId = active_cc.id
         where pm.playlistId = :playlistId
         order by `index`
     """
@@ -1288,7 +1288,7 @@ interface XyMusicDao {
         select xm.*
         from playlistmusic pm 
         inner join xy_music xm on xm.itemId = pm.musicId and xm.connectionId = pm.connectionId
-        inner join xy_settings xs on pm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on pm.connectionId = active_cc.id
         where pm.playlistId = :playlistId
         order by `index` limit 1
     """
@@ -1298,7 +1298,7 @@ interface XyMusicDao {
     /**
      * 根据itemIds获得音乐列表
      */
-    @Query("select * from xy_music where connectionId = (select connectionId from xy_settings) and itemId in (:itemIds)")
+    @Query("select * from xy_music where connectionId = (select id from xy_connection_config where ifActive = 1) and itemId in (:itemIds)")
     suspend fun selectMusicListByItemIds(itemIds: List<String>): List<XyMusic>
 
     @Query(
@@ -1308,7 +1308,7 @@ interface XyMusicDao {
         from albummusic am
         inner join xy_music xm on am.musicId = xm.itemId and am.connectionId = xm.connectionId
         left join favoritemusic fm on xm.itemId = fm.musicId and fm.connectionId = xm.connectionId
-         inner join xy_settings xs on xm.connectionId = xs.connectionId and am.connectionId = xs.connectionId
+         inner join (select id from xy_connection_config where ifActive = 1) active_cc on xm.connectionId = active_cc.id and am.connectionId = active_cc.id
         where am.albumId = :albumId
         order by am.`index`
         limit :limit offset :startIndex
@@ -1328,7 +1328,7 @@ interface XyMusicDao {
         from artistmusic am
         inner join xy_music xm on am.musicId = xm.itemId and am.connectionId = xm.connectionId
         left join favoritemusic fm on xm.itemId = fm.musicId and fm.connectionId = xm.connectionId
-         inner join xy_settings xs on xm.connectionId = xs.connectionId and am.connectionId = xs.connectionId
+         inner join (select id from xy_connection_config where ifActive = 1) active_cc on xm.connectionId = active_cc.id and am.connectionId = active_cc.id
         where am.artistId = :artistId
         order by am.`index`
         limit :limit offset :startIndex
@@ -1346,7 +1346,7 @@ interface XyMusicDao {
                 xm.runTimeTicks,xm.plexPlayKey as plexPlayKey,'' as musicUrl, 0 as ifHls, 1 as static,0 as audioBitRate
         from favoritemusic fm
         inner join xy_music xm on fm.musicId = xm.itemId and fm.connectionId = xm.connectionId
-        inner join xy_settings xs on xm.connectionId = xs.connectionId and fm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xm.connectionId = active_cc.id and fm.connectionId = active_cc.id
         order by fm.`index`
         limit :limit offset :startIndex
     """
@@ -1359,19 +1359,19 @@ interface XyMusicDao {
     /**
      * 根据indexNumber删除数据
      */
-    @Query("delete from playlistmusic where playlistId = :playlistId and `index` in (:musicIndex) and connectionId = (select connectionId from xy_settings)")
+    @Query("delete from playlistmusic where playlistId = :playlistId and `index` in (:musicIndex) and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun removeByPlaylistMusicByIndex(playlistId: String, musicIndex: List<String>)
 
     /**
      * 根据音乐id删除数据
      */
-    @Query("delete from playlistmusic where playlistId = :playlistId and musicId in (:musicIds) and connectionId = (select connectionId from xy_settings)")
+    @Query("delete from playlistmusic where playlistId = :playlistId and musicId in (:musicIds) and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun removeByPlaylistMusicByMusicId(playlistId: String, musicIds: List<String>)
 
     /**
      * 根据音乐id删除数据
      */
-    @Query("delete from playlistmusic where playlistId = :playlistId and musicId = :musicId and connectionId = (select connectionId from xy_settings)")
+    @Query("delete from playlistmusic where playlistId = :playlistId and musicId = :musicId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun removeByPlaylistMusicByMusicId(playlistId: String, musicId: String)
 
     @Query(
@@ -1379,7 +1379,7 @@ interface XyMusicDao {
         SELECT EXISTS (
             SELECT 1
             FROM favoritemusic
-            WHERE connectionId = (SELECT connectionId FROM xy_settings)
+            WHERE connectionId = (select id from xy_connection_config where ifActive = 1)
             AND musicId = :itemId
             AND ifFavorite = 1
             AND `index` IS NOT NULL

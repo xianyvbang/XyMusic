@@ -186,7 +186,9 @@ fun JvmSettingScreen(
     val selectedQuality = TranscodeAudioBitRateType
         .getTranscodeAudioBitRate(settings.wifiNetworkAudioBitRate)
         .displayAudioBitRateText()
-    val dataSourceLabel = settings.dataSourceType?.title
+    // 当前连接类型由激活连接流提供，不再存放在偏好设置里
+    val activeConnection by settingsManager.activeConnection.collectAsState()
+    val dataSourceLabel = activeConnection?.type?.title
         ?: stringResource(Res.string.jvm_connection_config_info_screen_text_01)
 
     // 迁移音乐缓存页的兜底逻辑：历史不可展示档位（自动/不缓存）在开启缓存后统一修正为默认 2GB 档位。

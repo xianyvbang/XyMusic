@@ -1387,6 +1387,25 @@ val Migration_9_10 = object : Migration(9, 10) {
 }
 
 /**
+ * v15 到 v16 的设置迁移：
+ * 当前连接状态改由 xy_connection_config.ifActive 承载，偏好表整体移除。
+ * 偏好字段不迁移，升级后从默认值开始。
+ */
+val Migration_15_16 = object : Migration(15, 16) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE xy_connection_config ADD COLUMN ifActive INTEGER NOT NULL DEFAULT 0")
+        // 把旧设置表里的当前连接搬成激活标记
+        connection.execSQL(
+            """
+            UPDATE xy_connection_config SET ifActive = 1
+            WHERE id = (SELECT connectionId FROM xy_settings WHERE connectionId IS NOT NULL LIMIT 1)
+            """.trimIndent()
+        )
+        connection.execSQL("DROP TABLE IF EXISTS xy_settings")
+    }
+}
+
+/**
  * v14 到 v15 的设置迁移：新增待清理旧缓存目录字段。
  */
 val Migration_14_15 = object : Migration(14, 15) {

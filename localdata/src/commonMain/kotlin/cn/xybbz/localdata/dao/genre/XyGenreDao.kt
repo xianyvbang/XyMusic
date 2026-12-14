@@ -17,10 +17,10 @@ interface XyGenreDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(data: XyGenre)
 
-    @Query("delete from xy_genre where connectionId = (select xs.connectionId from xy_settings xs)")
+    @Query("delete from xy_genre where connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun remove()
 
-    @Query("select * from xy_genre where connectionId = (select xs.connectionId from xy_settings xs)")
+    @Query("select * from xy_genre where connectionId = (select id from xy_connection_config where ifActive = 1)")
     fun selectByDataSourceType(): PagingSource<Int, XyGenre>
 
     @Query("delete from xy_genre where connectionId = :connectionId")
@@ -32,9 +32,9 @@ interface XyGenreDao {
     @Query("select * from xy_genre")
     suspend fun selectAll():List<XyGenre>
 
-    @Query("select * from xy_genre where itemId = :genreId and connectionId = (select xs.connectionId from xy_settings xs)")
+    @Query("select * from xy_genre where itemId = :genreId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun selectById(genreId: String): XyGenre?
 
-    @Query("select count(itemId) from xy_genre where connectionId = (select xs.connectionId from xy_settings xs)")
+    @Query("select count(itemId) from xy_genre where connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun selectCount():Int
 }

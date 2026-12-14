@@ -18,12 +18,15 @@
 
 package cn.xybbz.localdata.enums
 
+import kotlinx.serialization.Serializable
+
 /**
  * 主题类型
  * @author 刘梦龙
  * @date 2024/12/20
  * @constructor 创建[ThemeTypeEnum]
  */
+@Serializable
 enum class ThemeTypeEnum {
 
     /**

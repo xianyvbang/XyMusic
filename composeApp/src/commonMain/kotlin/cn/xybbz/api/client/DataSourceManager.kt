@@ -215,19 +215,14 @@ open class DataSourceManager(
      * @return 当前设置对应的连接配置；没有完整连接信息时返回 null。
      */
     suspend fun restoreLocalDataSourceContext(): ConnectionConfig? {
-        // 直接读最新数据库设置，避免状态流初始值还没同步时误判连接配置。
-        val latestSettings = settingsManager.getLatest()
-        val savedConnection = latestSettings.connectionId
-            ?.let { connectionId ->
-                db.connectionConfigDao.selectAllData().firstOrNull { it.id == connectionId }
-            }
-            ?.takeIf { it.type == latestSettings.dataSourceType }
-        // 首次从外部链接进入时可能已有连接配置，但当前连接设置尚未写入；此时恢复最近添加的连接。
+        // 直接读取激活连接，避免状态流初始值还没同步时误判连接配置。
+        val savedConnection = db.connectionConfigDao.selectActiveData()
+        // 首次从外部链接进入时可能已有连接配置，但当前连接尚未激活；此时恢复最近添加的连接。
         val connectionConfig = savedConnection
             ?: db.connectionConfigDao.selectConnectionConfigOrderByCreateTime()
             ?: return null
-        if (latestSettings.connectionId != connectionConfig.id || latestSettings.dataSourceType != connectionConfig.type) {
-            settingsManager.saveConnectionId(connectionConfig.id, connectionConfig.type)
+        if (savedConnection?.id != connectionConfig.id) {
+            settingsManager.saveConnectionId(connectionConfig.id)
         }
         switchDataSource(connectionConfig.type, connectionConfig)
         return connectionConfig

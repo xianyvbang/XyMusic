@@ -16,7 +16,7 @@ object PlayerListRestoreUtils {
         downloadDb: DownloadDatabaseClient,
         musicPlayContext: MusicPlayContext,
     ) {
-        val connectionId = db.settingsDao.selectOneData()?.connectionId?.toString()
+        val connectionId = db.connectionConfigDao.selectActiveData()?.id?.toString()
         if (connectionId.isNullOrBlank()) return
         val musicList = MusicPlayAssembler.attachFilePath(
             playMusicList = db.musicDao.selectPlayQueuePlayMusicList(),

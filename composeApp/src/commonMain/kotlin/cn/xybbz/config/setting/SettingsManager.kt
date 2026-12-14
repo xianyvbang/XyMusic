@@ -19,18 +19,20 @@
 package cn.xybbz.config.setting
 
 import cn.xybbz.api.TokenServer
-import cn.xybbz.common.enums.AllDataEnum
 import cn.xybbz.common.utils.CoroutineScopeUtils
-import cn.xybbz.platform.utils.Log
-import cn.xybbz.config.music.AudioFadeController
-import cn.xybbz.config.network.NetWorkMonitor
-import cn.xybbz.config.network.OnNetworkChangeListener
+import cn.xybbz.database.withTransaction
 import cn.xybbz.localdata.config.LocalDatabaseClient
+import cn.xybbz.localdata.data.connection.ConnectionConfig
+import cn.xybbz.localdata.data.setting.SettingsStore
 import cn.xybbz.localdata.data.setting.XySettings
 import cn.xybbz.localdata.enums.CacheUpperLimitEnum
 import cn.xybbz.localdata.enums.DataSourceType
 import cn.xybbz.localdata.enums.LanguageType
 import cn.xybbz.localdata.enums.ThemeTypeEnum
+import cn.xybbz.config.music.AudioFadeController
+import cn.xybbz.config.network.NetWorkMonitor
+import cn.xybbz.config.network.OnNetworkChangeListener
+import cn.xybbz.platform.utils.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -50,30 +52,52 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * 等待设置流追平首次数据库读取的超时时间，避免极端情况下卡住启动门闩。
+ * 等待设置流追平首次读取的超时时间，避免极端情况下卡住启动门闩。
  */
 private const val SETTINGS_READY_TIMEOUT_MS = 1_000L
 
 class SettingsManager(
+    private val settingsStore: SettingsStore,
     private val db: LocalDatabaseClient,
     private val audioFadeController: AudioFadeController,
     private val netWorkMonitor: NetWorkMonitor,
     private val languagePlatformManager: LanguagePlatformManager,
-    initialSettings: XySettings = XySettings()
 ) {
     private val scope = CoroutineScopeUtils.getIo("settings-manager")
 
-    private val settingsSource =
-        db.settingsDao.selectOneDataFlow()
-            .map { it ?: XySettings() }
-            .distinctUntilChanged()
-
+    /**
+     * 用户偏好设置流，来自 DataStore。
+     */
     val settings: StateFlow<XySettings> =
-        settingsSource.stateIn(scope, SharingStarted.Eagerly, initialSettings)
+        settingsStore.settings.stateIn(scope, SharingStarted.Eagerly, XySettings())
+
+    /**
+     * 当前激活连接，null 表示尚未选择连接。
+     * 由 xy_connection_config.ifActive 承载。
+     */
+    val activeConnection: StateFlow<ConnectionConfig?> =
+        db.connectionConfigDao.selectActiveFlow()
+            .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /**
+     * 当前连接 ID。
+     */
+    val connectionId: StateFlow<Long?> = activeConnection
+        .map { it?.id }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /**
+     * 当前数据源类型。
+     */
+    val dataSourceType: StateFlow<DataSourceType?> = activeConnection
+        .map { it?.type }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
      * 设置就绪标记。
-     * 首次从数据库读取并应用设置后置为 true，UI 以此作为启动门闩，
+     * 首次读取并应用设置后置为 true，UI 以此作为启动门闩，
      * 避免首帧出现错误的主题或首屏路由。
      */
     private val _settingsReady = MutableStateFlow(false)
@@ -124,19 +148,19 @@ class SettingsManager(
     var isUnmeteredWifi: Boolean = false
 
     //是否有连接配置
-    val ifConnectionConfig = settings.map {
-        it.hasConnectionConfig
+    val ifConnectionConfig = activeConnection.map {
+        it != null
     }.distinctUntilChanged()
-        .stateIn(scope, SharingStarted.Eagerly, settings.value.hasConnectionConfig)
+        .stateIn(scope, SharingStarted.Eagerly, false)
 
     //连接前缀
-    val baseUrl = db.connectionConfigDao.selectConnectionConfigFlow()
+    val baseUrl = activeConnection
         .map { it?.address }
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     //是否显示SnackBar
-    private val _ifShowSnackBar = MutableStateFlow(settings.value.hasConnectionConfig)
+    private val _ifShowSnackBar = MutableStateFlow(false)
     val ifShowSnackBar: StateFlow<Boolean> = _ifShowSnackBar.asStateFlow()
 
     /**
@@ -166,7 +190,6 @@ class SettingsManager(
 
     /**
      * 音乐缓存上限
-     * todo 这里赋值应该改为使用方法设置
      */
     private val _maxBytesFlow = MutableStateFlow(0L)
 
@@ -174,7 +197,7 @@ class SettingsManager(
     val maxBytesFlow = _maxBytesFlow.asStateFlow()
 
     //是否要进入页面
-    val _ifEntryPage = MutableStateFlow(settings.value.hasConnectionConfig)
+    val _ifEntryPage = MutableStateFlow(false)
     val ifEntryPage = _ifEntryPage.asStateFlow()
 
 
@@ -190,9 +213,7 @@ class SettingsManager(
     }
 
     suspend fun getLatest(): XySettings {
-        return withContext(Dispatchers.IO) {
-            db.settingsDao.selectOneData() ?: XySettings()
-        }
+        return settingsStore.read()
     }
 
     suspend fun initSet() {
@@ -203,11 +224,11 @@ class SettingsManager(
             withTimeoutOrNull(SETTINGS_READY_TIMEOUT_MS.milliseconds) {
                 settings.first { it == currentSettings }
             }
-            val connectionId = currentSettings.connectionId
-            val hasConnectionConfig = currentSettings.hasConnectionConfig
+            val activeConfig = db.connectionConfigDao.selectActiveData()
+            val hasConnectionConfig = activeConfig != null
             updateIfConnectionConfig(hasConnectionConfig)
-            if (connectionId != null) {
-                TokenServer.updateBaseUrl(db.connectionConfigDao.selectById(connectionId).address)
+            if (activeConfig != null) {
+                TokenServer.updateBaseUrl(activeConfig.address)
             }
             _ifEntryPage.value = hasConnectionConfig
 
@@ -264,10 +285,17 @@ class SettingsManager(
     }
 
     /**
-     * 存储数据源类型
+     * 切换当前连接。
+     * 清空旧激活标记与置位新标记必须在同一事务内完成，保证至多一行激活。
      */
-    suspend fun saveConnectionId(connectionId: Long?, dataSourceType: DataSourceType?) {
-        updateSettings { it.copy(connectionId = connectionId, dataSourceType = dataSourceType) }
+    suspend fun saveConnectionId(connectionId: Long?) = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            db.connectionConfigDao.clearActive()
+            if (connectionId != null) {
+                db.connectionConfigDao.markActive(connectionId)
+            }
+        }
+        updateIfConnectionConfig(connectionId != null)
     }
 
 
@@ -455,18 +483,7 @@ class SettingsManager(
     //更新设置
     private suspend fun updateSettings(
         transform: (XySettings) -> XySettings
-    ): XySettings = withContext(Dispatchers.IO) {
-        val old = db.settingsDao.selectOneData() ?: XySettings()
-        val next = transform(old)
-
-        if (old.id != AllDataEnum.All.code) {
-            db.settingsDao.update(next)
-            next
-        } else {
-            val id = db.settingsDao.save(next)
-            next.copy(id = id)
-        }
-    }
+    ): XySettings = settingsStore.update(transform)
 
     /**
      * 更新缓存数据目录地址
@@ -584,6 +601,3 @@ class SettingsManager(
     }
 
 }
-
-private val XySettings.hasConnectionConfig: Boolean
-    get() = connectionId != null && dataSourceType != null

@@ -33,7 +33,7 @@ object DataSourceChangeUtils {
         sessionCoordinator: SessionCoordinator,
         settingsManager: SettingsManager
     ) {
-        settingsManager.saveConnectionId(null, null)
+        settingsManager.saveConnectionId(null)
         settingsManager.updateIfConnectionConfig(false)
         musicController.clearPlayerList()
         sessionCoordinator.clear()

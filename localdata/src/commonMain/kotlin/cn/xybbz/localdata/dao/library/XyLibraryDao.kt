@@ -16,7 +16,7 @@ interface XyLibraryDao {
     @Query("delete from xy_library where connectionId = :connectionId")
     suspend fun remove(connectionId:Long)
 
-    @Query("select * from xy_library where connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_library where connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun selectListByDataSourceType(): List<XyLibrary>
 
     @Query("select count(id) from xy_library where connectionId = :connectionId")
@@ -25,7 +25,7 @@ interface XyLibraryDao {
     @Query("select * from xy_library where connectionId = :connectionId")
     suspend fun selectListByConnectionId(connectionId: Long): List<XyLibrary>
 
-    @Query("select * from xy_library where connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_library where connectionId = (select id from xy_connection_config where ifActive = 1)")
     fun selectListByDataSourceTypeFlow(): Flow<List<XyLibrary>>
 
     @Query("delete from xy_library where connectionId = :connectionId")

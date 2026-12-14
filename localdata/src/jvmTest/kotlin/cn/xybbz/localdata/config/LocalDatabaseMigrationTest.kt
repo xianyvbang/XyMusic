@@ -203,6 +203,47 @@ class LocalDatabaseMigrationTest {
     }
 
     /**
+     * v15 到 v16 迁移应把设置表中的当前连接转成激活标记，并移除设置表。
+     */
+    @Test
+    fun migrationFifteenToSixteenMovesActiveConnectionAndDropsSettings() {
+        val dbFile = Files.createTempFile("xy-settings-migration-test", ".db").toFile()
+        try {
+            BundledSQLiteDriver().open(dbFile.absolutePath).use { connection ->
+                connection.execSQL(
+                    "CREATE TABLE `xy_connection_config` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)"
+                )
+                connection.execSQL(
+                    "CREATE TABLE `xy_settings` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `connectionId` INTEGER)"
+                )
+                connection.execSQL("INSERT INTO `xy_connection_config` (`id`) VALUES (1), (2)")
+                connection.execSQL("INSERT INTO `xy_settings` (`id`, `connectionId`) VALUES (1, 2)")
+
+                Migration_15_16.migrate(connection)
+
+                assertEquals(
+                    1,
+                    queryLong(
+                        connection,
+                        "SELECT COUNT(*) FROM pragma_table_info('xy_connection_config') WHERE name = 'ifActive'"
+                    )
+                )
+                assertEquals(1, countRows(connection, "xy_connection_config", "id = 2 AND ifActive = 1"))
+                assertEquals(1, countRows(connection, "xy_connection_config", "id = 1 AND ifActive = 0"))
+                assertEquals(
+                    0,
+                    queryLong(
+                        connection,
+                        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'xy_settings'"
+                    )
+                )
+            }
+        } finally {
+            dbFile.delete()
+        }
+    }
+
+    /**
      * 打开临时 SQLite 数据库，创建 v9 schema 后运行 v9→v11 迁移。
      */
     private fun withMigratedDatabase(

@@ -73,7 +73,6 @@ object DatabaseUtils {
             db.recentHistoryDao.removeAll()
             db.lrcConfigDao.removeAll()
             db.proxyConfigDao.removeAll()
-            db.settingsDao.remove()
         }
         downloadDb.withTransaction {
             // 兜底清空下载表，覆盖删除流程中已无对应文件或记录状态异常的残留记录。

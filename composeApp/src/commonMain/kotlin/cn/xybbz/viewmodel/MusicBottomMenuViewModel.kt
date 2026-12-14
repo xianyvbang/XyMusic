@@ -83,7 +83,7 @@ class MusicBottomMenuViewModel(
     val downloadMusicIdsFlow =
         downloadDb.downloadDao.getAllMusicTaskUidsFlow(
             notTypeData = DownloadTypes.APK.toString(),
-            mediaLibraryId = settingsManager.get().connectionId.toString()
+            mediaLibraryId = settingsManager.connectionId.value?.toString()
         )
     val favoriteSet = db.musicDao.selectFavoriteListFlow()
 
@@ -152,9 +152,8 @@ class MusicBottomMenuViewModel(
     //region 播放速度
     private fun getDoubleSpeed() {
         viewModelScope.launch {
-            db.settingsDao.selectDoubleSpeed().distinctUntilChanged().collect {
-                if (it != null)
-                    doubleSpeed = it
+            settingsManager.settings.map { it.doubleSpeed }.distinctUntilChanged().collect {
+                doubleSpeed = it
             }
         }
 

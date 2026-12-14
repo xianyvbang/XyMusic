@@ -181,7 +181,7 @@ class DownloadCacheController(
             if (currentTaskId != null && currentTaskId != itemId) {
                 cancelCurrentCache()
             }
-            val nowIfStatic = when (settingsManager.get().dataSourceType?.ifHls) {
+            val nowIfStatic = when (settingsManager.dataSourceType.value?.ifHls) {
                 true if !ifStatic -> false
                 false if !ifStatic
                     -> true

@@ -14,6 +14,7 @@ import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.enums.CacheUpperLimitEnum
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -47,7 +48,7 @@ class PlayerInitializer(
                     }
                 }
                 dataSourceScope.launch {
-                    volumeServer.updateVolume(db.settingsDao.selectOneData()?.jvmVolume ?: 60)
+                    volumeServer.updateVolume(settingsManager.settings.first().jvmVolume ?: 60)
                 }
                 settingsManager.setOnListener(object : OnSettingsChangeListener {
                     override fun onCacheMaxBytesChanged(

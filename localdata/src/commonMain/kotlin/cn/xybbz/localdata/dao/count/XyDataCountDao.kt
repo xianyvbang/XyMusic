@@ -19,10 +19,10 @@ interface XyDataCountDao {
     @Query("select * from xy_data_count where connectionId = :connectionId")
     suspend fun selectOne(connectionId: Long): XyDataCount?
 
-    @Query("select * from xy_data_count where connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_data_count where connectionId = (select id from xy_connection_config where ifActive = 1)")
     fun selectOneFlow(): Flow<XyDataCount?>
 
-    @Query("select * from xy_data_count where connectionId = (select connectionId from xy_settings)")
+    @Query("select * from xy_data_count where connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun selectOne(): XyDataCount?
 
     @Query("select * from xy_data_count where connectionId = :connectionId")

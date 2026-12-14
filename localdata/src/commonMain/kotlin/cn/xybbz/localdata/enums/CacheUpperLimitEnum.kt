@@ -1,5 +1,7 @@
 package cn.xybbz.localdata.enums
 
+import kotlinx.serialization.Serializable
+
 /**
  * 缓存上限枚举
  * @author 刘梦龙
@@ -7,6 +9,7 @@ package cn.xybbz.localdata.enums
  * @constructor 创建[CacheUpperLimitEnum]
  * @param [code] 编码
  */
+@Serializable
 enum class CacheUpperLimitEnum(val code: Int) {
 
     Auto(0),

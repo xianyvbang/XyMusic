@@ -20,35 +20,55 @@ package cn.xybbz.localdata.dao.connection
 
 import androidx.room.Dao
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
-import androidx.room.Upsert
 import cn.xybbz.localdata.data.connection.ConnectionConfig
+import cn.xybbz.localdata.enums.CredentialStoreType
+import cn.xybbz.localdata.enums.DataSourceType
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ConnectionConfigDao {
 
-    @Upsert
+    /**
+     * 新增连接配置，ifActive 由激活方法单独维护。
+     */
+    @Insert
     suspend fun save(data: ConnectionConfig): Long
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveBatch(data: List<ConnectionConfig>)
+    /**
+     * 当前激活连接。
+     * 加 limit 1 防御历史脏数据出现多行激活。
+     */
+    @Query("select * from xy_connection_config where ifActive = 1 limit 1")
+    suspend fun selectActiveData(): ConnectionConfig?
 
-    @Update
-    suspend fun update(data: ConnectionConfig)
+    /**
+     * 当前激活连接的变化流。
+     */
+    @Query("select * from xy_connection_config where ifActive = 1 limit 1")
+    fun selectActiveFlow(): Flow<ConnectionConfig?>
 
-    @Update
-    suspend fun updateBatch(datas: List<ConnectionConfig>)
+    /**
+     * 清除当前激活标记。
+     * 调用方必须与 markActive 处于同一事务。
+     */
+    @Query("update xy_connection_config set ifActive = 0 where ifActive = 1")
+    suspend fun clearActive()
 
-    @Query("select * from xy_connection_config where id = (select connectionId from xy_settings) ")
+    /**
+     * 将指定连接标记为激活。
+     * 调用方必须与 clearActive 处于同一事务。
+     */
+    @Query("update xy_connection_config set ifActive = 1 where id = :connectionId")
+    suspend fun markActive(connectionId: Long)
+
+    @Query("select * from xy_connection_config where ifActive = 1 limit 1")
     suspend fun selectConnectionConfig(): ConnectionConfig?
 
     @Query("select * from xy_connection_config order by createTime desc limit 1 ")
     suspend fun selectConnectionConfigOrderByCreateTime(): ConnectionConfig?
 
-    @Query("select * from xy_connection_config where id = (select connectionId from xy_settings) ")
+    @Query("select * from xy_connection_config where ifActive = 1 limit 1")
     fun selectConnectionConfigFlow(): Flow<ConnectionConfig?>
 
     @Query("select * from xy_connection_config")
@@ -91,4 +111,49 @@ interface ConnectionConfigDao {
 
     @Query("update xy_connection_config set name = :name where id = :connectionId")
     suspend fun updateName(name: String, connectionId: Long)
+
+    /**
+     * 列级更新连接配置。
+     * 不包含 ifActive（当前连接状态）与 libraryIds（只经 updateLibraryId 变更），
+     * 避免整行写把当前连接状态覆盖掉。
+     */
+    @Query(
+        """
+        update xy_connection_config set
+            serverId = :serverId, serverName = :serverName, serverVersion = :serverVersion,
+            deviceId = :deviceId, name = :name, address = :address, type = :type,
+            userId = :userId, username = :username, currentPassword = :currentPassword,
+            iv = :iv, credentialStoreType = :credentialStoreType, extendInfo = :extendInfo,
+            lastLoginTime = :lastLoginTime, updateTime = :updateTime, createTime = :createTime,
+            ifEnabledDownload = :ifEnabledDownload, ifEnabledDelete = :ifEnabledDelete
+        where id = :id
+        """
+    )
+    suspend fun updateConfigColumns(
+        serverId: String,
+        serverName: String,
+        serverVersion: String,
+        deviceId: String,
+        name: String,
+        address: String,
+        type: DataSourceType,
+        userId: String,
+        username: String,
+        currentPassword: String,
+        iv: String,
+        credentialStoreType: CredentialStoreType,
+        extendInfo: String?,
+        lastLoginTime: Long,
+        updateTime: Long,
+        createTime: Long,
+        ifEnabledDownload: Boolean,
+        ifEnabledDelete: Boolean,
+        id: Long,
+    )
+
+    /**
+     * 仅更新凭据存储类型，用于 iCloud 开关迁移。
+     */
+    @Query("update xy_connection_config set credentialStoreType = :type where id = :id")
+    suspend fun updateCredentialStoreType(type: CredentialStoreType, id: Long)
 }

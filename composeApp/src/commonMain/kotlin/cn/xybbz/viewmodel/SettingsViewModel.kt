@@ -19,7 +19,6 @@ import cn.xybbz.download.core.DownloaderConfig
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.enums.CredentialStoreType
 import cn.xybbz.platform.ContextWrapper
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
@@ -162,10 +161,8 @@ class SettingsViewModel(
      */
     private fun getSetting() {
         viewModelScope.launch {
-            db.settingsDao.selectOne().distinctUntilChanged().collect {
-                if (it != null) {
-                    settingDataNow = it
-                }
+            settingsManager.settings.collect {
+                settingDataNow = it
             }
         }
     }
@@ -236,7 +233,10 @@ class SettingsViewModel(
             if (updatedConfig != connectionConfig) updatedConfig else null
         }
         if (migratedConfigs.isNotEmpty()) {
-            db.connectionConfigDao.updateBatch(migratedConfigs)
+            // 仅更新凭据存储类型列，避免整行写覆盖当前连接激活状态
+            migratedConfigs.forEach { config ->
+                db.connectionConfigDao.updateCredentialStoreType(config.credentialStoreType, config.id)
+            }
         }
     }
 }

@@ -18,6 +18,8 @@
 
 package cn.xybbz.localdata.enums
 
+import kotlinx.serialization.Serializable
+
 /**
  * 数据加载类型
  * 数据源类型枚举
@@ -27,6 +29,7 @@ package cn.xybbz.localdata.enums
  * @param [describe] 描述
  * @param [title] 标题
  */
+@Serializable
 enum class DataSourceType(
     val describe: String,
     val title: String,

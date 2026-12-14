@@ -182,24 +182,24 @@ interface AlbumDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveFavoriteAlbum(data: FavoriteAlbum)
 
-    @Query("select `index` from homealbum where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from homealbum where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectHomeIndex(): Int?
 
-    @Query("select `index` from artistalbum where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from artistalbum where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectArtistIndex(): Int?
 
-    @Query("select `index` from newestalbum where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from newestalbum where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectNewestIndex(): Int?
 
-    @Query("select `index` from playhistoryalbum where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from playhistoryalbum where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectPlayHistoryIndex(): Int?
 
     /** 查询最多播放专辑当前使用的最大排序索引。 */
-    @Query("select `index` from maximumplayalbum where connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from maximumplayalbum where connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectMaximumPlayIndex(): Int?
 
     /** 查询指定流派专辑当前使用的最大排序索引。 */
-    @Query("select `index` from genrealbum where genreId = :genreId and connectionId = (select connectionId from xy_settings) order by `index` desc limit 1")
+    @Query("select `index` from genrealbum where genreId = :genreId and connectionId = (select id from xy_connection_config where ifActive = 1) order by `index` desc limit 1")
     suspend fun selectGenreIndex(genreId: String): Int?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -208,13 +208,13 @@ interface AlbumDao {
     @Update
     suspend fun update(data: XyAlbum)
 
-    @Query("update xy_album set name = :name where itemId = :itemId and connectionId = (select connectionId from xy_settings)")
+    @Query("update xy_album set name = :name where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun updateName(itemId: String, name: String)
 
-    @Query("update xy_album set pic = (select pic from xy_music where itemId = (select musicId from playlistmusic where playlistId = :itemId and connectionId = (select connectionId from xy_settings) limit 1) and connectionId = (select connectionId from xy_settings)) where itemId = :itemId and connectionId = (select connectionId from xy_settings)")
+    @Query("update xy_album set pic = (select pic from xy_music where itemId = (select musicId from playlistmusic where playlistId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) limit 1) and connectionId = (select id from xy_connection_config where ifActive = 1)) where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun updatePic(itemId: String)
 
-    @Query("update xy_album set pic = :pic,musicCount = (select count(musicId) from playlistmusic where playlistId = :itemId and connectionId = (select connectionId from xy_settings)) where itemId = :itemId and connectionId = (select connectionId from xy_settings)")
+    @Query("update xy_album set pic = :pic,musicCount = (select count(musicId) from playlistmusic where playlistId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)) where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun updatePicAndCount(itemId: String, pic: String)
 
     /**
@@ -227,7 +227,7 @@ interface AlbumDao {
         """
         select xa.* from artistalbum aa
         inner join xy_album xa on aa.albumId = xa.itemId and aa.connectionId = xa.connectionId
-        inner join xy_settings xs on xa.connectionId = xs.connectionId and aa.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id and aa.connectionId = active_cc.id
         where  aa.artistId = :artistId
     """
     )
@@ -241,7 +241,7 @@ interface AlbumDao {
         """
         select mi.* from genrealbum ga
         inner join xy_album mi on ga.albumId = mi.itemId and ga.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and ga.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and ga.connectionId = active_cc.id
         where ga.genreId = :genreId
         order by `index`
     """
@@ -256,7 +256,7 @@ interface AlbumDao {
         """
         select mi.* from homealbum ha
         inner join xy_album mi on ha.albumId = mi.itemId and ha.connectionId = mi.connectionId
-        inner join xy_settings xs on mi.connectionId = xs.connectionId and ha.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on mi.connectionId = active_cc.id and ha.connectionId = active_cc.id
         order by `index`
     """
     )
@@ -312,21 +312,21 @@ interface AlbumDao {
 
     @Query(
         """
-        delete from homealbum where connectionId = (select connectionId from xy_settings)
+        delete from homealbum where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeHomeAlbum()
 
     @Query(
         """
-        delete from ArtistAlbum where artistId = :artistId and connectionId = (select connectionId from xy_settings)
+        delete from ArtistAlbum where artistId = :artistId and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeArtistAlbum(artistId: String)
 
     @Query(
         """
-        delete from NewestAlbum where connectionId = (select connectionId from xy_settings)
+        delete from NewestAlbum where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeNewestAlbum()
@@ -334,21 +334,21 @@ interface AlbumDao {
 
     @Query(
         """
-        delete from playhistoryalbum where connectionId = (select connectionId from xy_settings)
+        delete from playhistoryalbum where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removePlayHistoryAlbum()
 
     @Query(
         """
-        delete from maximumplayalbum where connectionId = (select connectionId from xy_settings)
+        delete from maximumplayalbum where connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeMaximumPlayAlbum()
 
     @Query(
         """
-        delete from genrealbum where genreId = :genreId and connectionId = (select connectionId from xy_settings)
+        delete from genrealbum where genreId = :genreId and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun removeGenreAlbum(genreId: String)
@@ -359,7 +359,7 @@ interface AlbumDao {
     @Query(
         """
         DELETE FROM xy_album 
-        WHERE connectionId = (select connectionId from xy_settings)
+        WHERE connectionId = (select id from xy_connection_config where ifActive = 1)
           AND NOT EXISTS (SELECT 1 FROM homealbum ha WHERE ha.albumId = xy_album.itemId AND ha.connectionId = xy_album.connectionId)
           AND NOT EXISTS (SELECT 1 FROM genrealbum ga WHERE ga.albumId = xy_album.itemId AND ga.connectionId = xy_album.connectionId)
           AND NOT EXISTS (SELECT 1 FROM newestalbum na WHERE na.albumId = xy_album.itemId AND na.connectionId = xy_album.connectionId)
@@ -452,7 +452,7 @@ interface AlbumDao {
     @Query("delete from favoritealbum where connectionId = :connectionId")
     suspend fun removeFavoriteAlbumByConnectionId(connectionId: Long)
 
-    @Query("delete from xy_album where itemId = :itemId and connectionId = (select connectionId from xy_settings)")
+    @Query("delete from xy_album where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)")
     suspend fun removeById(itemId: String)
 
     /**
@@ -465,7 +465,7 @@ interface AlbumDao {
     @Query(
         """
         delete from xy_album where ifPlaylist = 1
-        and connectionId = (select connectionId from xy_settings)
+        and connectionId = (select id from xy_connection_config where ifActive = 1)
         and itemId not in (:keepItemIds)
     """
     )
@@ -478,7 +478,7 @@ interface AlbumDao {
         """
         select itemId,pic,name,artistIds,artists,genreIds,connectionId,year,
         premiereDate,ifPlaylist,musicCount,createTime from xy_album
-        where itemId = :itemId and connectionId = (select connectionId from xy_settings) 
+        where itemId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) 
     """
     )
     suspend fun selectById(itemId: String): XyAlbum?
@@ -489,7 +489,7 @@ interface AlbumDao {
     @Query(
         """
         select ifFavorite from favoritealbum
-        where albumId = :itemId and connectionId = (select connectionId from xy_settings) 
+        where albumId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) 
     """
     )
     suspend fun selectFavoriteById(itemId: String): Boolean?
@@ -502,7 +502,7 @@ interface AlbumDao {
         select xa.itemId,xa.pic,xa.name,xa.artistIds,xa.artists,xa.genreIds,xa.connectionId,xa.year,
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime from newestalbum na
         inner join xy_album xa on na.albumId = xa.itemId and na.connectionId = xa.connectionId
-        inner join xy_settings xs on xa.connectionId = xs.connectionId and na.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id and na.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -514,7 +514,7 @@ interface AlbumDao {
         select xa.itemId,xa.pic,xa.name,xa.artistIds,xa.artists,xa.genreIds,xa.connectionId,xa.year,
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime from newestalbum na
         inner join xy_album xa on na.albumId = xa.itemId and na.connectionId = xa.connectionId
-        inner join xy_settings xs on xa.connectionId = xs.connectionId and na.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id and na.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -530,7 +530,7 @@ interface AlbumDao {
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime,
         (select count(musicId) from playlistmusic where connectionId = xa.connectionId and playlistId = xa.itemId) as musicCount
         from xy_album xa
-        inner join xy_settings xs on xa.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id
         where ifPlaylist = 1
         order by xa.createTime
     """
@@ -546,7 +546,7 @@ interface AlbumDao {
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime,
         (select count(musicId) from playlistmusic where connectionId = xa.connectionId and playlistId = xa.itemId) as musicCount
         from xy_album xa
-        inner join xy_settings xs on xa.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id
         where ifPlaylist = 1
         order by xa.createTime
     """
@@ -570,7 +570,7 @@ interface AlbumDao {
         """
         select albumId from ArtistAlbum
         where artistId = :artistId
-        and connectionId = (select connectionId from xy_settings)
+        and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun selectListByArtistId(artistId: String): List<String>
@@ -584,7 +584,7 @@ interface AlbumDao {
         select xa.itemId,xa.pic,xa.name,xa.artistIds,xa.artists,xa.genreIds,xa.connectionId,xa.year,
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime from maximumplayalbum mpm
         inner join xy_album xa on mpm.albumId = xa.itemId and mpm.connectionId = xa.connectionId
-        inner join xy_settings xs on xa.connectionId = xs.connectionId and mpm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id and mpm.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -598,7 +598,7 @@ interface AlbumDao {
         select xa.itemId,xa.pic,xa.name,xa.artistIds,xa.artists,xa.genreIds,xa.connectionId,xa.year,
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime from maximumplayalbum mpm
         inner join xy_album xa on mpm.albumId = xa.itemId and mpm.connectionId = xa.connectionId
-        inner join xy_settings xs on xa.connectionId = xs.connectionId and mpm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id and mpm.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -615,7 +615,7 @@ interface AlbumDao {
         select xa.itemId,xa.pic,xa.name,xa.artistIds,xa.artists,xa.genreIds,xa.connectionId,xa.year,
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime from playhistoryalbum phm
         inner join xy_album xa on phm.albumId = xa.itemId and phm.connectionId = xa.connectionId
-        inner join xy_settings xs on xa.connectionId = xs.connectionId and phm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id and phm.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -629,7 +629,7 @@ interface AlbumDao {
         select xa.itemId,xa.pic,xa.name,xa.artistIds,xa.artists,xa.genreIds,xa.connectionId,xa.year,
         xa.premiereDate,xa.ifPlaylist,xa.musicCount,xa.createTime from playhistoryalbum phm
         inner join xy_album xa on phm.albumId = xa.itemId and phm.connectionId = xa.connectionId
-        inner join xy_settings xs on xa.connectionId = xs.connectionId and phm.connectionId = xs.connectionId
+        inner join (select id from xy_connection_config where ifActive = 1) active_cc on xa.connectionId = active_cc.id and phm.connectionId = active_cc.id
         order by `index`
         limit :limit
     """
@@ -641,13 +641,13 @@ interface AlbumDao {
 
     @Query(
         """
-        update favoritealbum set ifFavorite = :ifFavorite where albumId = :itemId and connectionId = (select connectionId from xy_settings)
+        update favoritealbum set ifFavorite = :ifFavorite where albumId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1)
     """
     )
     suspend fun updateFavoriteByItemId(ifFavorite: Boolean, itemId: String)
 
     @Query("""
-        select count(albumId) from favoritealbum where albumId = :itemId and connectionId = (select connectionId from xy_settings) 
+        select count(albumId) from favoritealbum where albumId = :itemId and connectionId = (select id from xy_connection_config where ifActive = 1) 
     """)
     suspend fun selectFavoriteCount(itemId: String): Int
 }
