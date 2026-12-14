@@ -26,14 +26,6 @@ internal class JvmHlsCacheStore(
 ) {
 
     /**
-     * index.json 的序列化配置。
-     *
-     * 直接复用跨模块共享的 [baseJson]：容忍旧版本写入的未知字段、写入默认值、格式化输出，
-     * 让缓存索引这个调试入口更容易查看。
-     */
-    private val json = baseJson
-
-    /**
      * 打开或创建一个 HLS 缓存条目。
      *
      * 同一个 safeCacheKey 会映射到固定目录；如果目录里的索引属于同一首歌
@@ -408,7 +400,7 @@ internal class JvmHlsCacheStore(
         }
         return runCatching {
             // 索引损坏时不向外抛异常，让调用方按无缓存继续播放。
-            json.decodeFromString<HlsCacheIndex>(indexFile.readText())
+            baseJson.decodeFromString<HlsCacheIndex>(indexFile.readText())
         }.getOrNull()
     }
 
@@ -446,7 +438,7 @@ internal class JvmHlsCacheStore(
      */
     private fun persistIndex(entry: JvmHlsCacheEntry) {
         entry.directory.mkdirs()
-        entry.indexFile.writeText(json.encodeToString(entry.index))
+        entry.indexFile.writeText(baseJson.encodeToString(entry.index))
     }
 
     /**

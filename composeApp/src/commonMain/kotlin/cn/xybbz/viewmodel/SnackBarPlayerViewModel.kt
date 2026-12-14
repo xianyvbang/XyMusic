@@ -22,7 +22,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Transaction
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.api.converter.jsonSerializer
+import cn.xybbz.platform.json.baseJson
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.music.DownloadCacheCommonController
 import cn.xybbz.config.music.MusicCommonController
@@ -80,7 +80,7 @@ class SnackBarPlayerViewModel(
                     cover = musicData.pic,
                     duration = musicData.runTimeTicks,
                     mediaLibraryId = dataSourceManager.getConnectionId().toString(),
-                    data = jsonSerializer.encodeToString(musicData)
+                    data = baseJson.encodeToString(musicData)
                 )
             }
             if (requests.isNotEmpty()) {

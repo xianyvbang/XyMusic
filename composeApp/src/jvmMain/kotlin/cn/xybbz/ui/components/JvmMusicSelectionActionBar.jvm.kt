@@ -51,7 +51,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.api.converter.jsonSerializer
+import cn.xybbz.platform.json.baseJson
 import cn.xybbz.common.enums.getDownloadType
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.music.MusicCommonController
@@ -187,7 +187,7 @@ fun JvmMusicSelectionActionBar(
                     cover = musicData.pic,
                     duration = musicData.runTimeTicks,
                     mediaLibraryId = mediaLibraryId,
-                    data = jsonSerializer.encodeToString(musicData)
+                    data = baseJson.encodeToString(musicData)
                 )
             }
             if (requests.isNotEmpty()) {

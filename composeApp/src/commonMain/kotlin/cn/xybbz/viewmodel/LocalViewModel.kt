@@ -22,7 +22,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cn.xybbz.assembler.MusicPlayAssembler
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.api.converter.jsonSerializer
+import cn.xybbz.platform.json.baseJson
 import cn.xybbz.common.enums.DownloadTypes
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
@@ -190,7 +190,7 @@ class LocalViewModel(
     /** 把下载记录解析为本地歌曲，数据缺失时返回 null。 */
     private fun XyDownload.toLocalMusicOrNull(): XyMusic? {
         return data?.let {
-            runCatching { jsonSerializer.decodeFromString<XyMusic>(it) }.getOrNull()
+            runCatching { baseJson.decodeFromString<XyMusic>(it) }.getOrNull()
         }
     }
 

@@ -20,6 +20,7 @@ package cn.xybbz.api.converter
 
 import cn.xybbz.api.client.subsonic.data.SubsonicResponse
 import cn.xybbz.api.client.subsonic.data.throwIfFailed
+import cn.xybbz.platform.json.baseJson
 import io.ktor.http.ContentType
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.ContentConverter
@@ -35,7 +36,7 @@ import io.ktor.utils.io.charsets.Charset
  * @param delegate 实际执行 JSON 编解码的转换器
  */
 class ValidatingJsonConverter(
-    private val delegate: ContentConverter = KotlinxSerializationConverter(jsonSerializer)
+    private val delegate: ContentConverter = KotlinxSerializationConverter(baseJson)
 ) : ContentConverter {
 
     /**

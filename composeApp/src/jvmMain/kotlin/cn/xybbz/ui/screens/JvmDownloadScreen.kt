@@ -71,7 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.api.converter.jsonSerializer
+import cn.xybbz.platform.json.baseJson
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.common.utils.openFolderInSystemFileManager
 import cn.xybbz.compositionLocal.LocalNavigator
@@ -1021,7 +1021,7 @@ private fun XyDownload.progressFraction(): Float {
 private fun XyDownload.toMusicOrNull(): XyMusic? {
     return data?.let {
         runCatching {
-            jsonSerializer.decodeFromString<XyMusic>(it)
+            baseJson.decodeFromString<XyMusic>(it)
         }.getOrNull()
     }
 }

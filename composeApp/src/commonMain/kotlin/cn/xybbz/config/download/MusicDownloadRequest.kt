@@ -1,7 +1,7 @@
 package cn.xybbz.config.download
 
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.api.converter.jsonSerializer
+import cn.xybbz.platform.json.baseJson
 import cn.xybbz.common.enums.getDownloadType
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.download.DownloaderManager
@@ -32,7 +32,7 @@ suspend fun DownloaderManager.enqueueMusicDownload(
             cover = musicData.pic,
             duration = musicData.runTimeTicks,
             mediaLibraryId = dataSourceManager.getConnectionId().toString(),
-            data = jsonSerializer.encodeToString(musicData),
+            data = baseJson.encodeToString(musicData),
         )
     )
     MessageUtils.sendPopTip(Res.string.add_download_list)

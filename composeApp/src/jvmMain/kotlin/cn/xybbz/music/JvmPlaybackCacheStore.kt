@@ -26,14 +26,6 @@ internal class JvmPlaybackCacheStore(
 ) {
 
     /**
-     * 缓存索引 JSON 编解码器。
-     *
-     * 直接复用跨模块共享的 [baseJson]：容忍未知字段、写入默认值、格式化输出，
-     * 便于人工排查 index.json。
-     */
-    private val json = baseJson
-
-    /**
      * 打开或创建指定歌曲的缓存条目。
      *
      * 如果 index.json 损坏，只清理当前歌曲目录并重建索引，避免单首歌的坏缓存影响整个播放缓存。
@@ -493,7 +485,7 @@ internal class JvmPlaybackCacheStore(
             return null
         }
         return runCatching {
-            json.decodeFromString<PlaybackCacheIndex>(indexFile.readText())
+            baseJson.decodeFromString<PlaybackCacheIndex>(indexFile.readText())
         }.getOrNull()
     }
 
@@ -531,7 +523,7 @@ internal class JvmPlaybackCacheStore(
      */
     private fun persistIndex(entry: JvmPlaybackCacheEntry) {
         entry.directory.mkdirs()
-        entry.indexFile.writeText(json.encodeToString(entry.index))
+        entry.indexFile.writeText(baseJson.encodeToString(entry.index))
     }
 
     /**
