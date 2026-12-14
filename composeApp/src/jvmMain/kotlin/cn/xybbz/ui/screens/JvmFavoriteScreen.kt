@@ -36,6 +36,7 @@ import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.JvmSelectionToggleButton
 import cn.xybbz.ui.components.SongTableColumns
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
 import cn.xybbz.ui.components.show
@@ -93,6 +94,7 @@ fun JvmFavoriteScreen(
             trailing = {
                 // 刷新：重新拉取收藏列表的分页数据
                 XyRefreshButton(
+                    isRefreshing = favoriteMusicListPage.isRefreshLoading,
                     onClick = { favoriteMusicListPage.refresh() },
                 )
                 JvmSelectionToggleButton(

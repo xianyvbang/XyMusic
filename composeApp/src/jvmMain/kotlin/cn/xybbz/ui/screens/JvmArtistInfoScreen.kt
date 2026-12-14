@@ -95,6 +95,7 @@ import cn.xybbz.ui.components.MusicArtistCardComponent
 import cn.xybbz.ui.components.SongTableColumns
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.components.jvmLazyColumnBottomComponent
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
@@ -333,6 +334,7 @@ fun JvmArtistInfoScreen(
                 actions = {
                     // 刷新：重新拉取艺术家档案、简介及音乐/专辑分页数据
                     XyRefreshButton(
+                        isRefreshing = musicPage.isRefreshLoading || albumPageList.isRefreshLoading,
                         onClick = {
                             musicPage.refresh()
                             albumPageList.refresh()

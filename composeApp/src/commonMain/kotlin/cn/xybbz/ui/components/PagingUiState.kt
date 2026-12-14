@@ -69,6 +69,19 @@ data class PagingUiState(
 }
 
 /**
+ * 分页刷新是否正在进行。
+ *
+ * 同时兼容源分页与 RemoteMediator 的刷新状态，供页头刷新按钮等
+ * 非列表区域的加载反馈使用。
+ */
+internal val LazyPagingItems<*>.isRefreshLoading: Boolean
+    get() {
+        val combinedLoadStates = loadState
+        return combinedLoadStates.refresh is LoadState.Loading ||
+            combinedLoadStates.mediator?.refresh is LoadState.Loading
+    }
+
+/**
  * 将 `LazyPagingItems` 转换为界面层使用的 [PagingUiState]。
  *
  * 这里会统一计算首次加载、刷新、空数据、加载更多、分页结束和错误状态，

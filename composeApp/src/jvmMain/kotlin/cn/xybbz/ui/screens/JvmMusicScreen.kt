@@ -39,6 +39,7 @@ import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.SortFilterSelectComponent
 import cn.xybbz.ui.components.SongTableColumns
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
 import cn.xybbz.ui.components.show
@@ -105,6 +106,7 @@ fun JvmMusicScreen(
                     )
                 }
             },
+            isRefreshing = homeMusicPager.isRefreshLoading,
             onRefresh = {
                 // 刷新：重新拉取音乐列表的分页数据
                 homeMusicPager.refresh()
@@ -255,6 +257,7 @@ private fun MusicSelectTopBarComponent(
     modifier: Modifier,
     title: String,
     onRandomPlayerClick: () -> Unit,
+    isRefreshing: Boolean,
     onRefresh: () -> Unit,
     ifOpenSelect: Boolean,
     sortFilterSelectContent: @Composable () -> Unit
@@ -278,6 +281,7 @@ private fun MusicSelectTopBarComponent(
             trailing = {
                 // 刷新：重新拉取音乐列表的分页数据
                 XyRefreshButton(
+                    isRefreshing = isRefreshing,
                     onClick = onRefresh,
                 )
 

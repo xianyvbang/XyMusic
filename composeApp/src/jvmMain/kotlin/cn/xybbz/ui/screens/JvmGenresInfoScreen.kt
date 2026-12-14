@@ -19,6 +19,7 @@ import cn.xybbz.ui.components.JvmVerticalGridListComponent
 import cn.xybbz.ui.components.MusicAlbumCardComponent
 import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.viewmodel.GenresInfoViewModel
 import org.jetbrains.compose.resources.painterResource
@@ -59,6 +60,7 @@ fun JvmGenresInfoScreen(
             actions = {
                 // 刷新：重新拉取当前流派下的专辑分页数据
                 XyRefreshButton(
+                    isRefreshing = albumListPage.isRefreshLoading,
                     onClick = { albumListPage.refresh() },
                 )
             }

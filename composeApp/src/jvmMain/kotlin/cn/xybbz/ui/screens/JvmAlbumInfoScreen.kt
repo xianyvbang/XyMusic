@@ -104,6 +104,7 @@ import cn.xybbz.ui.components.TopAppBarComponent
 import cn.xybbz.ui.components.XyDialogIcon
 import cn.xybbz.ui.components.XyDialogTone
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.components.getExportPlaylistsAlertDialogObject
 import cn.xybbz.ui.components.importPlaylistsCompose
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
@@ -403,6 +404,7 @@ fun JvmAlbumInfoScreen(
                 // 专辑详情提供独立的刷新入口；歌单的刷新入口已在管理菜单中，避免重复
                 if (dataType != MusicDataTypeEnum.PLAYLIST) {
                     XyRefreshButton(
+                        isRefreshing = musicListPage.isRefreshLoading,
                         onClick = {
                             musicListPage.refresh()
                             albumInfoViewModel.getAlbumInfoData()

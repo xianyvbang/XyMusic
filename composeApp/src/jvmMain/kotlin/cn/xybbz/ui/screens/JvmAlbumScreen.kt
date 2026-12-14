@@ -39,6 +39,7 @@ import cn.xybbz.ui.components.JvmVerticalGridListComponent
 import cn.xybbz.ui.components.MusicAlbumCardComponent
 import cn.xybbz.ui.components.SortFilterGroupComponent
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.viewmodel.AlbumViewModel
 import org.jetbrains.compose.resources.painterResource
@@ -73,6 +74,7 @@ fun JvmAlbumScreen(
             trailing = {
                 // 刷新：重新拉取专辑列表的分页数据
                 XyRefreshButton(
+                    isRefreshing = albumPageListItems.isRefreshLoading,
                     onClick = { albumPageListItems.refresh() },
                 )
                 SortFilterGroupComponent(

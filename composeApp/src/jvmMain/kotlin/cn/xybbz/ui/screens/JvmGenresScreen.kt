@@ -13,6 +13,7 @@ import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.JvmVerticalGridListComponent
 import cn.xybbz.ui.components.MusicGenreCardComponent
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.ext.composeClick
 import cn.xybbz.ui.xy.XyColumnScreen
 import cn.xybbz.viewmodel.GenresViewModel
@@ -43,6 +44,7 @@ fun JvmGenresScreen(
             trailing = {
                 // 刷新：重新拉取流派列表的分页数据
                 XyRefreshButton(
+                    isRefreshing = genreLazyPagingItems.isRefreshLoading,
                     onClick = { genreLazyPagingItems.refresh() },
                 )
             },

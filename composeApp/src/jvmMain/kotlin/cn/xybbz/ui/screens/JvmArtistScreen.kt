@@ -17,6 +17,7 @@ import cn.xybbz.ui.components.JvmPageTitleBar
 import cn.xybbz.ui.components.JvmVerticalGridListComponent
 import cn.xybbz.ui.components.MusicArtistCardComponent
 import cn.xybbz.ui.components.XyRefreshButton
+import cn.xybbz.ui.components.isRefreshLoading
 import cn.xybbz.ui.components.rememberMusicArtistInfoLoader
 import cn.xybbz.ui.components.rememberMusicArtistClickHandler
 import cn.xybbz.ui.xy.XyColumnScreen
@@ -60,6 +61,7 @@ fun JvmArtistScreen(
             trailing = {
                 // 刷新：重新拉取艺术家列表的分页数据
                 XyRefreshButton(
+                    isRefreshing = artistListPaging.isRefreshLoading,
                     onClick = { artistListPaging.refresh() },
                 )
                 val isFavoriteFilter = artistViewModel.ifFavorite == true
