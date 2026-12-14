@@ -66,6 +66,8 @@ kotlin {
                 implementation(libs.cryptography.core)
                 implementation(libs.cryptography.provider.optimal)
                 implementation(libs.cryptography.random)
+                // 跨模块共享的 JSON 基础配置（baseJson），类型出现在公共 API 签名中，故使用 api
+                api(libs.kotlinx.serialization.json)
             }
         }
 

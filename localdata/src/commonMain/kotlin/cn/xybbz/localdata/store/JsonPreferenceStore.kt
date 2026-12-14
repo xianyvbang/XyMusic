@@ -20,6 +20,7 @@ package cn.xybbz.localdata.store
 
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import cn.xybbz.platform.json.baseJson
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -44,11 +45,12 @@ class JsonPreferenceStore<T>(
 
     /**
      * 容忍未知与缺失字段的编解码器，便于后续增删字段。
+     *
+     * 基础配置来自 [baseJson]，这里额外开启 coerceInputValues：
+     * 枚举等字段出现未知值时回退默认值，避免单个字段异常导致整份偏好被重置。
      */
-    private val json = Json {
-        ignoreUnknownKeys = true
+    private val json = Json(from = baseJson) {
         coerceInputValues = true
-        encodeDefaults = true
     }
 
     /**

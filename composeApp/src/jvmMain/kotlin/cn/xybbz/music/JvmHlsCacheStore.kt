@@ -1,5 +1,6 @@
 package cn.xybbz.music
 
+import cn.xybbz.platform.json.baseJson
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.Dispatchers
@@ -28,14 +29,10 @@ internal class JvmHlsCacheStore(
     /**
      * index.json 的序列化配置。
      *
-     * 索引文件可能由旧版本应用写入，因此读取时忽略未知字段；
-     * 写入时保留默认值，方便人工排查缓存状态。
+     * 基础配置来自 [baseJson]（容忍旧版本写入的未知字段、写入默认值），
+     * 这里额外开启 prettyPrint，让缓存索引这个调试入口更容易查看。
      */
-    private val json = Json {
-        // 兼容旧版本或未来版本写入的索引字段。
-        ignoreUnknownKeys = true
-        // 默认字段也写入 index.json，避免排查时字段缺失造成歧义。
-        encodeDefaults = true
+    private val json = Json(from = baseJson) {
         // 缓存索引是调试入口，格式化后更容易查看。
         prettyPrint = true
     }

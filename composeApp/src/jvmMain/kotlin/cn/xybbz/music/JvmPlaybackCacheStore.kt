@@ -1,5 +1,6 @@
 package cn.xybbz.music
 
+import cn.xybbz.platform.json.baseJson
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.writeFully
 import kotlinx.serialization.Serializable
@@ -28,11 +29,9 @@ internal class JvmPlaybackCacheStore(
     /**
      * 缓存索引 JSON 编解码器。
      *
-     * ignoreUnknownKeys 用于兼容后续索引字段扩展；encodeDefaults 让 index.json 自描述更完整。
+     * 基础配置来自 [baseJson]，这里额外开启 prettyPrint，让 index.json 便于人工排查缓存状态。
      */
-    private val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
+    private val json = Json(from = baseJson) {
         prettyPrint = true
     }
 
