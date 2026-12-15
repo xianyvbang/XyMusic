@@ -110,6 +110,9 @@ kotlin {
         jvmMain {
             dependencies {
 //                implementation(libs.kotlin.stdlib)
+                // kotlin-logging 在 JVM 端仅编译期依赖 slf4j，运行期需要注入日志实现及绑定，
+                // 否则 JVM 单测或未单独引入日志后端的模块初始化 Log 时会因缺少 LoggerFactory 失败。
+                runtimeOnly(libs.logback.classic)
             }
         }
     }
