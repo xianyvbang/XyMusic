@@ -147,18 +147,6 @@ open class DataSourceManager(
     val dataSourceServerFlow: StateFlow<IDataSourceParentServer?> = _dataSourceServerFlow.asStateFlow()
 
     /**
-     * 当前连接 ID 的内部可写状态。
-     * 0 表示还没有可用连接，避免下游在启动期读取旧连接。
-     */
-    private val _connectionIdFlow = MutableStateFlow(0L)
-
-    /**
-     * 当前连接 ID 的只读流。
-     * 首页下载统计等依赖连接 ID 的观察者通过它延后启动，避免首帧前直接调用 DataSourceManager 方法。
-     */
-    val connectionIdFlow: StateFlow<Long> = _connectionIdFlow.asStateFlow()
-
-    /**
      * 安全读取当前数据源服务。
      * 启动自动登录还未切换数据源时返回 null，让调用方走空态兜底。
      */
@@ -375,7 +363,6 @@ open class DataSourceManager(
         ) {
             // 已经是同一个连接时，只重新绑定本地上下文并更新连接 ID，避免重复切换服务对象。
             currentDataSourceServerOrNull()?.bindLocalConnectionConfig(connectionConfig)
-            _connectionIdFlow.value = connectionConfig.id
             return
         }
         updateDataSourceType(dataSourceType)
@@ -385,8 +372,6 @@ open class DataSourceManager(
         val newServer = getDataSourceServerByType(dataSourceType, false)
         // 发布服务前先绑定本地连接配置，getConnectionId 不再依赖额外缓存状态。
         connectionConfig?.let(newServer::bindLocalConnectionConfig)
-        // 当前生效的连接 ID 由这里统一发出，给首页和下载统计等场景订阅。
-        _connectionIdFlow.value = connectionConfig?.id ?: 0L
         // 发布非空服务对象后，MainScreen 即可创建主壳；自动登录仍可继续后台执行。
         _dataSourceServerFlow.value = newServer
         // 旧服务已不再被任何状态引用，关闭其 HttpClient 连接池与协程作用域，避免反复切换泄漏。
@@ -1449,8 +1434,6 @@ open class DataSourceManager(
         _dataSourceServerFlow.value = null
         dataSourceServer?.close()
         dataSourceType = null
-        // 连接被释放时同步清空连接 ID，避免下游继续监听旧连接的数据。
-        _connectionIdFlow.value = 0L
         // 清空自动登录状态，防止下一次启动/切换复用旧状态展示。
     }
 

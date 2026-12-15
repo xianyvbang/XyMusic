@@ -149,6 +149,59 @@ interface XyDownloadDao {
         mediaLibraryId: String?
     ): Flow<Int>
 
+    /**
+     * 当前激活连接下已下载音乐 ID 流。
+     * 下载表已并入主库，直接关联激活连接配置表，切换连接时 Room 会自动触发重查。
+     */
+    @Query(
+        """
+        SELECT d.uid FROM xy_download d
+        INNER JOIN xy_connection_config cc ON d.mediaLibraryId = CAST(cc.id AS TEXT)
+        WHERE cc.ifActive = 1
+          AND d.status = :status
+          AND d.typeData != :notTypeData
+        ORDER BY d.createTime DESC
+        """
+    )
+    fun getActiveConnectionMusicTaskUidsFlow(
+        notTypeData: String,
+        status: DownloadStatus = DownloadStatus.COMPLETED
+    ): Flow<List<String>>
+
+    /**
+     * 当前激活连接下指定状态的音乐任务数量流。
+     */
+    @Query(
+        """
+        SELECT count(d.id) FROM xy_download d
+        INNER JOIN xy_connection_config cc ON d.mediaLibraryId = CAST(cc.id AS TEXT)
+        WHERE cc.ifActive = 1
+          AND d.status = :status
+          AND d.typeData != :notTypeData
+        """
+    )
+    fun getActiveConnectionMusicTasksCountFlow(
+        notTypeData: String,
+        status: DownloadStatus
+    ): Flow<Int>
+
+    /**
+     * 当前激活连接下指定状态集合（如下载中）的音乐任务数量流。
+     */
+    @Query(
+        """
+        SELECT count(d.id) FROM xy_download d
+        INNER JOIN xy_connection_config cc ON d.mediaLibraryId = CAST(cc.id AS TEXT)
+        WHERE cc.ifActive = 1
+          AND d.status IN (:status)
+          AND d.typeData != :notTypeData
+        """
+    )
+    fun getActiveConnectionMusicTasksDownloadCountFlow(
+        notTypeData: String,
+        status: List<DownloadStatus>
+    ): Flow<Int>
+
     @Query("SELECT * FROM xy_download where typeData != :notTypeData and (:mediaLibraryId IS NULL OR mediaLibraryId = :mediaLibraryId) ORDER BY createTime DESC")
     suspend fun getAllMusicTasks(
         notTypeData: String,

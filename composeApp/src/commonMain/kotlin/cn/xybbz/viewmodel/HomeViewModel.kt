@@ -48,16 +48,12 @@ import cn.xybbz.localdata.enums.PlayerModeEnum
 import cn.xybbz.startup.AppSessionState
 import cn.xybbz.startup.SessionCoordinator
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -92,20 +88,11 @@ class HomeViewModel(
 
     val favoriteSet = db.musicDao.selectFavoriteListFlow()
 
-    /** 当前连接下已完成下载的音乐 ID 流，供首页歌曲分区展示已下载状态。 */
-    @OptIn(ExperimentalCoroutinesApi::class)
+    /** 当前激活连接下已完成下载的音乐 ID 流，供首页歌曲分区展示已下载状态。 */
     val downloadMusicIdsFlow: Flow<List<String>> =
-        dataSourceManager.connectionIdFlow
-            .flatMapLatest { connectionId ->
-                if (connectionId == 0L) {
-                    flowOf(emptyList())
-                } else {
-                    db.downloadDao.getAllMusicTaskUidsFlow(
-                        notTypeData = DownloadTypes.APK.toString(),
-                        mediaLibraryId = connectionId.toString()
-                    )
-                }
-            }
+        db.downloadDao.getActiveConnectionMusicTaskUidsFlow(
+            notTypeData = DownloadTypes.APK.toString()
+        )
 
 
     /**
@@ -148,45 +135,35 @@ class HomeViewModel(
     }
 
     /**
-     * 监听当前连接下的下载统计。
-     * 连接 ID 由 DataSourceManager 恢复本地上下文后发出，避免首页初始化时直接读取未恢复的数据源。
+     * 监听当前激活连接下的下载统计。
+     * 下载表已在主库中，查询直接关联激活连接配置，切换连接时由 Room 自动触发重查。
      */
     private fun startDownloadDataObservers() {
         // 取消之前的 Job，避免重复监听
         localMusicCountJob?.cancel()
         downloadCountJob?.cancel()
 
-        // 本地音乐数量；切换连接时 collectLatest 会自动取消旧连接的统计监听。
+        // 本地音乐数量。
         localMusicCountJob = viewModelScope.launch {
-            dataSourceManager.connectionIdFlow
-                .filter { it != 0L }
-                .collectLatest { connectionId ->
-                    db.downloadDao
-                        .getAllMusicTasksCountFlow(
-                            notTypeData = DownloadTypes.APK.toString(),
-                            status = DownloadStatus.COMPLETED,
-                            mediaLibraryId = connectionId.toString()
-                        )
-                        .collect { count ->
-                            localCount = if (count == 0) null else count.toString()
-                        }
+            db.downloadDao
+                .getActiveConnectionMusicTasksCountFlow(
+                    notTypeData = DownloadTypes.APK.toString(),
+                    status = DownloadStatus.COMPLETED
+                )
+                .collect { count ->
+                    localCount = if (count == 0) null else count.toString()
                 }
         }
 
-        // 下载列表数量；等待有效连接 ID 后再创建数据库 Flow。
+        // 下载列表数量。
         downloadCountJob = viewModelScope.launch {
-            dataSourceManager.connectionIdFlow
-                .filter { it != 0L }
-                .collectLatest { connectionId ->
-                    db.downloadDao
-                        .getAllMusicTasksDownloadCountFlow(
-                            notTypeData = DownloadTypes.APK.toString(),
-                            status = listOf(DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING),
-                            mediaLibraryId = connectionId.toString()
-                        )
-                        .collect { count ->
-                            downloadCount = count
-                        }
+            db.downloadDao
+                .getActiveConnectionMusicTasksDownloadCountFlow(
+                    notTypeData = DownloadTypes.APK.toString(),
+                    status = listOf(DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING)
+                )
+                .collect { count ->
+                    downloadCount = count
                 }
         }
     }
