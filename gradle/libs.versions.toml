@@ -5,9 +5,9 @@ android-compileSdkMinor = "1"
 android-minSdk = "28"
 android-targetSdk = "37"
 # Android versionCode 使用的应用版本号。
-app-versionCode = "9"
+app-versionCode = "10"
 # Android versionName 与桌面端 packageVersion 共用的应用版本名。
-app-versionName = "0.2.15"
+app-versionName = "0.2.16"
 androidx-activity = "1.13.0"
 appcompat = "1.8.0"
 androidx-core = "1.19.1"
