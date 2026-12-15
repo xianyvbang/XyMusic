@@ -37,6 +37,7 @@ import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.empty_info
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 应用会话协调器。
@@ -206,7 +207,7 @@ class SessionCoordinator(
         if (netWorkMonitor.isOnline.value) {
             return
         }
-        withTimeoutOrNull(NETWORK_READY_TIMEOUT_MS) {
+        withTimeoutOrNull(NETWORK_READY_TIMEOUT_MS.milliseconds) {
             netWorkMonitor.isOnline.first { it }
         }
     }

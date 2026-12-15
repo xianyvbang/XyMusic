@@ -221,28 +221,6 @@ open class DataSourceManager(
     }
 
     /**
-     * 按指定连接 ID 和数据源类型恢复本地数据源服务对象。
-     * 只做本地服务切换和连接绑定，不发起网络请求。
-     *
-     * @param connectionId 本地连接配置 ID。
-     * @param dataSourceType 数据源类型。
-     * @return 恢复出的本地连接配置；参数不完整时返回 null。
-     */
-    suspend fun restoreLocalDataSourceContext(
-        connectionId: Long?,
-        dataSourceType: DataSourceType?
-    ): ConnectionConfig? {
-        if (connectionId == null || dataSourceType == null) {
-            // 没有完整连接信息时，直接返回空，让调用方走连接页或空态兜底。
-            return null
-        }
-        val connectionConfig = db.connectionConfigDao.selectById(connectionId)
-        // 这里只恢复本地连接上下文，不发起网络登录，保证首页可以先渲染。
-        switchDataSource(dataSourceType, connectionConfig)
-        return connectionConfig
-    }
-
-    /**
      * 执行一次带监听回调的连接登录。
      * 手动切换连接和首页后置登录都走这里，避免回调顺序分散在多个入口。
      *
@@ -257,61 +235,15 @@ open class DataSourceManager(
     ): LoginStateData {
         var result = LoginStateData()
         loginCoordinator.runManualLogin {
-            result = loginConnectionLocked(loginType, connectionConfig, onProgress)
-        }
-        return result
-    }
-
-    /**
-     * 在登录锁内执行一次带监听回调的连接登录。
-     */
-    private suspend fun loginConnectionLocked(
-        loginType: LoginType = LoginType.API,
-        connectionConfig: ConnectionConfig,
-        onProgress: (ClientLoginInfoState, LoginStateData) -> Unit = { _, _ -> },
-    ): LoginStateData {
-        // 统一封装登录前后回调，避免启动入口和手动切换连接重复写监听逻辑。
-        for (listener in listeners) {
-            listener.autoLoginBefore(connectionConfig)
-        }
-        val result = serverLoginLocked(loginType, connectionConfig, onProgress)
-        for (listener in listeners) {
-            listener.autoLoginSuccessAfter(connectionConfig)
-        }
-        return result
-    }
-
-    /**
-     * 根据下载类型获得数据源
-     */
-    fun getApiClient(downloadTypes: DownloadTypes): DownloadFactory {
-        return when (downloadTypes) {
-            DownloadTypes.APK -> {
-                versionApiClient
+            // 统一封装登录前后回调，避免启动入口和手动切换连接重复写监听逻辑。
+            for (listener in listeners) {
+                listener.autoLoginBefore(connectionConfig)
             }
-
-            else -> {
-                requireDataSourceServer().getApiClient()
-            }
-        }
-    }
-
-    /**
-     * 登陆服务端
-     */
-    /**
-     * 在登录锁内执行服务端登录。
-     */
-    private suspend fun serverLoginLocked(
-        loginType: LoginType = LoginType.API,
-        connectionConfig: ConnectionConfig,
-        onProgress: (ClientLoginInfoState, LoginStateData) -> Unit = { _, _ -> },
-    ): LoginStateData {
-        // 手动刷新登录时先同步本地连接配置，避免 UI 和后续同步读取到旧连接上下文。
-        currentDataSourceServerOrNull()?.bindLocalConnectionConfig(connectionConfig)
-        var result = LoginStateData()
-        // serverLogin 只消费 autoLogin 发出的状态；异常已经在数据源 flow 内转成 ClientLoginInfoState。
-        autoLogin(loginType, connectionConfig).collect { loginState ->
+            // 手动刷新登录时先同步本地连接配置，避免 UI 和后续同步读取到旧连接上下文。
+            currentDataSourceServerOrNull()?.bindLocalConnectionConfig(connectionConfig)
+            result = LoginStateData()
+            // serverLogin 只消费 autoLogin 发出的状态；异常已经在数据源 flow 内转成 ClientLoginInfoState。
+            autoLogin(loginType, connectionConfig).collect { loginState ->
                 val loginSateInfo = getLoginSateInfo(loginState)
                 result = loginSateInfo
                 onProgress(loginState, result)
@@ -329,8 +261,27 @@ open class DataSourceManager(
                         delay = 2000
                     )
                 }
+            }
+            for (listener in listeners) {
+                listener.autoLoginSuccessAfter(connectionConfig)
+            }
         }
         return result
+    }
+
+    /**
+     * 根据下载类型获得数据源
+     */
+    fun getApiClient(downloadTypes: DownloadTypes): DownloadFactory {
+        return when (downloadTypes) {
+            DownloadTypes.APK -> {
+                versionApiClient
+            }
+
+            else -> {
+                requireDataSourceServer().getApiClient()
+            }
+        }
     }
 
     /**
