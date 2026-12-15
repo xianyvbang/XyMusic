@@ -177,14 +177,6 @@ open class DataSourceManager(
             ?: throw IllegalStateException("Data source server is not initialized")
 
     /**
-     * 当前发布的数据源服务是否已完成客户端初始化。
-     * switchDataSource 只会发布对象、不会执行登录，交互式登录也可能发生在临时对象上，
-     * 因此会话在置为就绪前必须通过这里校验，避免对未初始化的服务发起请求。
-     */
-    fun isCurrentServerInitialized(): Boolean =
-        currentDataSourceServerOrNull()?.isApiClientInitialized() == true
-
-    /**
      * 媒体库 ID 变化流。
      * 跳过初始值，只把用户切库或服务端刷新后的变化交给首页刷新逻辑。
      */

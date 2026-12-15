@@ -233,20 +233,16 @@ class SessionCoordinator(
         _state.value = AppSessionState.NoConnection
     }
 
-    /** 接收连接页完成的交互式登录，避免依赖首页创建时机。 */
-    suspend fun markInteractiveLoginSuccess(connection: ConnectionConfig? = null) {
-        // 优先使用登录流程刚写入数据库的连接，避免清空数据库后仍然复用会话里的旧连接，
+    /**
+     * 接收连接页在正式服务上完成的交互式登录，避免依赖首页创建时机。
+     * 临时服务对象的探测登录不会改变当前会话，不调用这里。
+     */
+    suspend fun markInteractiveLoginSuccess() {
+        // 使用登录流程刚写入数据库的连接，避免清空数据库后仍然复用会话里的旧连接，
         // 导致 Ready 状态值没有变化、StateFlow 不发射，首页等页面收不到刷新信号。
-        val currentConnection = connection
-            ?: dataSourceManager.restoreLocalDataSourceContext()
+        val currentConnection = dataSourceManager.restoreLocalDataSourceContext()
             ?: state.value.connection
             ?: return
-        // 交互式登录可能发生在临时对象上，当前发布的服务未必完成 HttpClient 初始化；
-        // 此时直接置为就绪会让后续远程请求命中未初始化的 lateinit 字段，必须补一次真实登录。
-        if (!dataSourceManager.isCurrentServerInitialized()) {
-            sessionMutex.withLock { login(currentConnection) }
-            return
-        }
         prepareSessionServices()
         initializePlayerIfNeeded()
         setReady(currentConnection)

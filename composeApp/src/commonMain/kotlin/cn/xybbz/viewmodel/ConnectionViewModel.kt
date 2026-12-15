@@ -325,8 +325,9 @@ class ConnectionViewModel(
                 dataSourceManager.release()
                 usingFormalServer = false
             }
-            if (loginSateInfo.isLoginSuccess) {
-                // 连接页完成登录后立即更新会话状态，首页无需等待自身创建或监听旧事件。
+            if (loginSateInfo.isLoginSuccess && usingFormalServer) {
+                // 只有使用正式服务登录成功才需要同步会话状态，首页无需等待自身创建或监听旧事件；
+                // 临时对象仅用于探测并保存新连接，不影响当前会话，也不再触发二次登录。
                 viewModelScope.launch {
                     sessionCoordinator.markInteractiveLoginSuccess()
                 }
