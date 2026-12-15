@@ -38,6 +38,8 @@
 -dontwarn org.apache.logging.log4j.**
 -dontwarn org.codehaus.commons.compiler.**
 -dontwarn org.codehaus.janino.**
+# Logback 的 JansiConsoleAppender 可选依赖 JLine Jansi，桌面包未引入该依赖。
+-dontwarn org.jline.jansi.**
 -keep class io.netty.util.internal.logging.** { *; }
 
 # ---------------------- Optional Network Backends ---------------------- #
