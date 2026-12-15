@@ -1,6 +1,6 @@
 package cn.xybbz.download.core
 
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.utils.ensureDirectoryWithFileKit
 import cn.xybbz.platform.ContextWrapper
 import io.ktor.utils.io.ByteReadChannel

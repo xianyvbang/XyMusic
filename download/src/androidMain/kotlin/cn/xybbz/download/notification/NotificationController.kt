@@ -15,8 +15,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.ForegroundInfo
 import cn.xybbz.download.R
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import java.util.Locale
 
 // Android 通知细节全部留在 androidMain，commonMain 只调度状态。

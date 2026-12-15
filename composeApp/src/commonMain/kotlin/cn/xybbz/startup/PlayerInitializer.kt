@@ -10,7 +10,6 @@ import cn.xybbz.config.music.PlayerEventCoordinator
 import cn.xybbz.config.setting.OnSettingsChangeListener
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.config.volume.VolumeServer
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.enums.CacheUpperLimitEnum
 import kotlinx.coroutines.CancellationException
@@ -24,7 +23,6 @@ import kotlinx.coroutines.launch
  */
 class PlayerInitializer(
     private val db: LocalDatabaseClient,
-    private val downloadDb: DownloadDatabaseClient,
     private val musicController: MusicCommonController,
     private val musicPlayContext: MusicPlayContext,
     private val playerEventCoordinator: PlayerEventCoordinator,
@@ -42,7 +40,6 @@ class PlayerInitializer(
                     if (settingsManager.get().ifRestorePlayQueue) {
                         PlayerListRestoreUtils.restoreCurrentDataSourcePlayerList(
                             db = db,
-                            downloadDb = downloadDb,
                             musicPlayContext = musicPlayContext,
                         )
                     }
@@ -83,7 +80,6 @@ class PlayerInitializer(
         dataSourceManager.dataSourceScope().launch {
             PlayerListRestoreUtils.restoreCurrentDataSourcePlayerList(
                 db = db,
-                downloadDb = downloadDb,
                 musicPlayContext = musicPlayContext,
             )
         }

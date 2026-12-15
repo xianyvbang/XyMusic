@@ -28,9 +28,8 @@ import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.download.DownloaderManager
 import cn.xybbz.download.core.DownloadListener
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.utils.playableDownloadFilePath
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.config.LocalDatabaseClient
@@ -59,7 +58,6 @@ data class DownloadedMusicRow(
 @KoinViewModel
 class LocalViewModel(
     val db: LocalDatabaseClient,
-    val downloadDb: DownloadDatabaseClient,
     private val dataSourceManager: DataSourceManager,
     val musicController: MusicCommonController,
     val musicPlayContext: MusicPlayContext,
@@ -71,7 +69,7 @@ class LocalViewModel(
 
     /** 本地已完成歌曲数量，用于空态与全选判断。 */
     val localMusicCount: StateFlow<Int> =
-        downloadDb.downloadDao.getAllMusicTasksCountFlow(
+        db.downloadDao.getAllMusicTasksCountFlow(
             notTypeData = DownloadTypes.APK.toString(),
             status = DownloadStatus.COMPLETED,
             mediaLibraryId = dataSourceManager.getConnectionId().toString()
@@ -93,7 +91,7 @@ class LocalViewModel(
         loadPage = { cursor ->
             // JSON 解析耗时，放到默认调度器执行
             withContext(Dispatchers.Default) {
-                val tasks = downloadDb.downloadDao.selectMusicTasksByStatusAfter(
+                val tasks = db.downloadDao.selectMusicTasksByStatusAfter(
                     notTypeData = DownloadTypes.APK.toString(),
                     status = DownloadStatus.COMPLETED,
                     mediaLibraryId = dataSourceManager.getConnectionId().toString(),
@@ -148,7 +146,7 @@ class LocalViewModel(
 
     /** 查询当前媒体库下全部已完成音乐任务 id，用于全选。 */
     suspend fun getAllLocalDownloadIds(): List<Long> =
-        downloadDb.downloadDao.selectMusicTaskIdsByStatus(
+        db.downloadDao.selectMusicTaskIdsByStatus(
             notTypeData = DownloadTypes.APK.toString(),
             status = DownloadStatus.COMPLETED,
             mediaLibraryId = dataSourceManager.getConnectionId().toString()

@@ -39,7 +39,6 @@ import cn.xybbz.config.music.PlayerEvent
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.config.volume.VolumeServer
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.artist.XyArtist
 import cn.xybbz.localdata.data.music.XyMusic
@@ -72,7 +71,6 @@ import kotlin.time.Duration.Companion.minutes
 class MusicBottomMenuViewModel(
     private val settingsManager: SettingsManager,
     private val db: LocalDatabaseClient,
-    private val downloadDb: DownloadDatabaseClient,
     val musicController: MusicCommonController,
     private val musicPlayContext: MusicPlayContext,
     val dataSourceManager: DataSourceManager,
@@ -81,7 +79,7 @@ class MusicBottomMenuViewModel(
 ) : ViewModel() {
 
     val downloadMusicIdsFlow =
-        downloadDb.downloadDao.getAllMusicTaskUidsFlow(
+        db.downloadDao.getAllMusicTaskUidsFlow(
             notTypeData = DownloadTypes.APK.toString(),
             mediaLibraryId = settingsManager.connectionId.value?.toString()
         )
@@ -280,7 +278,7 @@ class MusicBottomMenuViewModel(
         viewModelScope.launch {
             val playMusic = MusicPlayAssembler.attachFilePath(
                 playMusic = db.musicDao.selectExtendById(itemId),
-                downloadDb = downloadDb,
+                db = db,
                 mediaLibraryId = dataSourceManager.getConnectionId().toString()
             )
             playMusic?.let {

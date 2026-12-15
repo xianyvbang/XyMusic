@@ -73,7 +73,6 @@ subprojects {
                         "cn.xybbz.startup",
                         "cn.xybbz.api.base",
                         "cn.xybbz.api.enums",
-                        "cn.xybbz.download.database",
                     )
                 }
             }

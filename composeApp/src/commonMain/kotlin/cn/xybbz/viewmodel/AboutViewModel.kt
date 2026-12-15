@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import cn.xybbz.api.client.version.data.ReleasesData
 import cn.xybbz.config.info.getPlatformInfo as getPlatformInfoOf
 import cn.xybbz.config.update.AppUpdateManager
-import cn.xybbz.download.database.data.XyDownload
+import cn.xybbz.localdata.data.download.XyDownload
 import cn.xybbz.platform.ContextWrapper
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import kotlinx.coroutines.launch

@@ -36,7 +36,6 @@ import cn.xybbz.platform.utils.Log
 import cn.xybbz.config.download.enqueueMusicDownload
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.download.utils.playableDownloadFilePath
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.album.XyAlbum
@@ -56,7 +55,6 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class SearchViewModel(
     private val db: LocalDatabaseClient,
-    private val downloadDb: DownloadDatabaseClient,
     private val dataSourceManager: DataSourceManager,
     val musicController: MusicCommonController,
     private val downloaderManager: DownloaderManager,
@@ -70,7 +68,7 @@ class SearchViewModel(
                 if (connectionId == 0L) {
                     flowOf(emptyList())
                 } else {
-                    downloadDb.downloadDao.getAllMusicTaskUidsFlow(
+                    db.downloadDao.getAllMusicTaskUidsFlow(
                         notTypeData = DownloadTypes.APK.toString(),
                         mediaLibraryId = connectionId.toString()
                     )
@@ -206,7 +204,7 @@ class SearchViewModel(
 
     fun addMusic(music: XyMusic) {
         viewModelScope.launch {
-            val download = downloadDb.downloadDao.getMusicCompleteTaskByUid(
+            val download = db.downloadDao.getMusicCompleteTaskByUid(
                 notTypeData = DownloadTypes.APK.toString(),
                 uid = music.itemId,
                 mediaLibraryId = dataSourceManager.getConnectionId().toString()

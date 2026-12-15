@@ -5,20 +5,20 @@ import cn.xybbz.download.core.DownloadDispatcherImpl
 import cn.xybbz.download.core.DownloadImpl
 import cn.xybbz.download.core.DownloaderConfig
 import cn.xybbz.download.core.HttpClientFactory
-import cn.xybbz.download.database.DownloadDatabaseClient
+import cn.xybbz.localdata.dao.download.XyDownloadDao
 import cn.xybbz.platform.ContextWrapper
 
 class DownloaderManager(
     contextWrapper: ContextWrapper,
-    val db: DownloadDatabaseClient,
+    val downloadDao: XyDownloadDao,
     var config: DownloaderConfig = DownloaderConfig.Builder(contextWrapper).build(),
     val downloadDispatcher: DownloadDispatcherImpl = DownloadDispatcherImpl(
         contextWrapper,
-        db,
+        downloadDao,
         config = config
     ),
     val httpClientFactory: HttpClientFactory,
-) : IDownloader by DownloadImpl(downloadDispatcher, db) {
+) : IDownloader by DownloadImpl(downloadDispatcher, downloadDao) {
     init {
         DownloadGlobal.setDownloaderManager(this)
     }

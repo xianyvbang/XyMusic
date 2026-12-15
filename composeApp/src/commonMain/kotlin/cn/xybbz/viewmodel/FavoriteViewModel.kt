@@ -28,7 +28,6 @@ import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.select.SelectControl
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.startup.SessionCoordinator
@@ -41,7 +40,6 @@ import org.koin.core.annotation.KoinViewModel
 class FavoriteViewModel(
     val dataSourceManager: DataSourceManager,
     val db: LocalDatabaseClient,
-    val downloadDb: DownloadDatabaseClient,
     val musicPlayContext: MusicPlayContext,
     val musicController: MusicCommonController,
     val downloaderManager: DownloaderManager,
@@ -52,7 +50,7 @@ class FavoriteViewModel(
 ) : ViewModel() {
 
     val downloadMusicIdsFlow =
-        downloadDb.downloadDao.getAllMusicTaskUidsFlow(
+        db.downloadDao.getAllMusicTaskUidsFlow(
             notTypeData = DownloadTypes.APK.toString(),
             mediaLibraryId = dataSourceManager.getConnectionId().toString()
         )

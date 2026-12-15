@@ -1,7 +1,7 @@
 package cn.xybbz.assembler
 
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.download.utils.playableDownloadFilePath
+import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.localdata.data.music.XyPlayMusic
 
@@ -35,13 +35,13 @@ object MusicPlayAssembler {
 
     suspend fun toPlayMusicList(
         musicList: List<XyMusic>?,
-        downloadDb: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         mediaLibraryId: String? = null
     ): List<XyPlayMusic>? {
         val safeMusicList = musicList ?: return null
         val downloadMap = buildDownloadMap(
             itemIds = safeMusicList.map { it.itemId },
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = mediaLibraryId
         )
 
@@ -56,25 +56,25 @@ object MusicPlayAssembler {
 
     suspend fun toPlayMusic(
         music: XyMusic?,
-        downloadDb: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         mediaLibraryId: String? = null
     ): XyPlayMusic? {
         return toPlayMusicList(
             musicList = music?.let(::listOf),
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = mediaLibraryId
         )?.firstOrNull()
     }
 
     suspend fun attachFilePath(
         playMusicList: List<XyPlayMusic>?,
-        downloadDb: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         mediaLibraryId: String? = null
     ): List<XyPlayMusic>? {
         val safePlayMusicList = playMusicList ?: return null
         val downloadMap = buildDownloadMap(
             itemIds = safePlayMusicList.map { it.itemId },
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = mediaLibraryId
         )
 
@@ -85,26 +85,26 @@ object MusicPlayAssembler {
 
     suspend fun attachFilePath(
         playMusic: XyPlayMusic?,
-        downloadDb: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         mediaLibraryId: String? = null
     ): XyPlayMusic? {
         return attachFilePath(
             playMusicList = playMusic?.let(::listOf),
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = mediaLibraryId
         )?.firstOrNull()
     }
 
     private suspend fun buildDownloadMap(
         itemIds: List<String>,
-        downloadDb: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         mediaLibraryId: String?
     ): Map<String, String> {
         if (itemIds.isEmpty()) {
             return emptyMap()
         }
 
-        return downloadDb.downloadDao
+        return db.downloadDao
             .getDataByUids(
                 musicIds = itemIds,
                 mediaLibraryId = mediaLibraryId

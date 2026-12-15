@@ -1,8 +1,8 @@
 package cn.xybbz.download.core
 
 import cn.xybbz.config.download.state.DownloadState
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.platform.ContextWrapper
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.flow.Flow

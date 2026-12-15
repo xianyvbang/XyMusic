@@ -47,7 +47,6 @@ import cn.xybbz.config.security.CredentialStoreException
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.database.withTransaction
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.entity.data.Sort
 import cn.xybbz.entity.data.music.TranscodingAndMusicUrlData
 import cn.xybbz.localdata.config.LocalDatabaseClient
@@ -141,7 +140,6 @@ abstract class IDataSourceParentServer(
 ) : IDataSourceServer, IoScoped() {
 
     protected val db: LocalDatabaseClient = get()
-    private val downloadDb: DownloadDatabaseClient = get()
     protected val settingsManager: SettingsManager = get()
     protected val contextWrapper: ContextWrapper = get()
     protected val downloaderManager: DownloaderManager = get()
@@ -812,7 +810,7 @@ abstract class IDataSourceParentServer(
     ): List<XyPlayMusic>? {
         return MusicPlayAssembler.attachFilePath(
             playMusicList = db.musicDao.selectMusicExtendList(pageSize, pageNum * pageSize),
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = getConnectionId().toString()
         )
     }
@@ -827,7 +825,7 @@ abstract class IDataSourceParentServer(
     ): List<XyPlayMusic>? {
         return MusicPlayAssembler.attachFilePath(
             playMusicList = db.musicDao.selectMusicExtendListByAlbumId(albumId, pageSize, pageNum * pageSize),
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = getConnectionId().toString()
         )
     }
@@ -846,7 +844,7 @@ abstract class IDataSourceParentServer(
                 pageSize,
                 pageNum * pageSize
             ),
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = getConnectionId().toString()
         )
     }
@@ -860,7 +858,7 @@ abstract class IDataSourceParentServer(
     ): List<XyPlayMusic>? {
         return MusicPlayAssembler.attachFilePath(
             playMusicList = db.musicDao.selectMusicExtendListByFavorite(pageSize, pageNum * pageSize),
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = getConnectionId().toString()
         )
     }
@@ -1482,7 +1480,7 @@ abstract class IDataSourceParentServer(
     suspend fun transitionPlayMusic(musicList: List<XyMusic>?): List<XyPlayMusic>? {
         return MusicPlayAssembler.toPlayMusicList(
             musicList = musicList,
-            downloadDb = downloadDb,
+            db = db,
             mediaLibraryId = getConnectionId().toString()
         )
     }

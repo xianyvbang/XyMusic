@@ -39,7 +39,6 @@ import cn.xybbz.config.storage.MemoryStorageInfo
 import cn.xybbz.config.storage.clearPlatformCache
 import cn.xybbz.config.storage.getMemoryStorageInfo
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.platform.ContextWrapper
 import cn.xybbz.platform.format.formatBytes
@@ -68,7 +67,6 @@ class MemoryManagementViewModel(
     private val contextWrapper: ContextWrapper,
     private val downloadCacheController: DownloadCacheCommonController,
     private val db: LocalDatabaseClient,
-    private val downloadDb: DownloadDatabaseClient,
     private val settingsManager: SettingsManager,
     private val dataSourceManager: DataSourceManager,
     private val musicController: MusicCommonController,
@@ -159,7 +157,7 @@ class MemoryManagementViewModel(
         // 自定义缓存目录可能不在默认缓存根目录下，需要单独传入统计口径。
         val extraCachePaths = listOf(musicCachePath).filter { path -> path.isNotBlank() }
         val storageInfo = withContext(Dispatchers.IO) {
-            getMemoryStorageInfo(contextWrapper, db, downloadDb, extraCachePaths)
+            getMemoryStorageInfo(contextWrapper, db, extraCachePaths)
         }
         updateStorageInfo(storageInfo)
     }
@@ -291,7 +289,7 @@ class MemoryManagementViewModel(
                 // 清库后同步重置会话状态，避免会话里仍保留已删除的旧连接，
                 // 重新登录时 Ready 状态不发生变化，导致首页等页面不刷新数据。
                 sessionCoordinator.clear()
-                DatabaseUtils.clearAllDatabaseData(db, downloadDb, downloaderManager)
+                DatabaseUtils.clearAllDatabaseData(db, downloaderManager)
                 settingsManager.initSet()
             }
             databaseSize = "0B"

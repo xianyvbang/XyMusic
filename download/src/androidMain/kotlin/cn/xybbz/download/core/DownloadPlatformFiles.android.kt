@@ -2,7 +2,7 @@ package cn.xybbz.download.core
 
 import android.os.Environment
 import android.os.StatFs
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.utils.ensureDirectoryWithFileKit
 import cn.xybbz.download.utils.resolvePublicDownloadsSubdirectory
 import cn.xybbz.platform.ContextWrapper

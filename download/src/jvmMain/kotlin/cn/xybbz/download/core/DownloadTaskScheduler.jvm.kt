@@ -2,7 +2,7 @@ package cn.xybbz.download.core
 
 import cn.xybbz.config.download.state.DownloadState
 import cn.xybbz.download.DownloadGlobal
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.internal.DownloadCancellationException
 import cn.xybbz.download.internal.DownloadLogger
 import cn.xybbz.platform.ContextWrapper
@@ -67,9 +67,9 @@ actual class DownloadTaskScheduler actual constructor(
 
     private suspend fun executeDownload(downloadId: Long) {
         val downloadGlobal = DownloadGlobal.downloaderManagerGlobal
-        val downloadTask = downloadGlobal.db.downloadDao.selectById(downloadId) ?: return
+        val downloadTask = downloadGlobal.downloadDao.selectById(downloadId) ?: return
         val statusChange = suspend {
-            downloadGlobal.db.downloadDao.getStatusById(downloadId)
+            downloadGlobal.downloadDao.getStatusById(downloadId)
         }
         val httpClient = downloadGlobal.httpClientFactory.createHttpClient()
 

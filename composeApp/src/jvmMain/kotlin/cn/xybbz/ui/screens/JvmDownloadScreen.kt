@@ -77,8 +77,8 @@ import cn.xybbz.common.utils.openFolderInSystemFileManager
 import cn.xybbz.compositionLocal.LocalNavigator
 import cn.xybbz.config.image.rememberRawCoverUrls
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.localdata.enums.MusicDataTypeEnum

@@ -1387,6 +1387,44 @@ val Migration_9_10 = object : Migration(9, 10) {
 }
 
 /**
+ * v16 到 v17 的下载表迁移：
+ * 下载任务表并入主库，表结构与旧下载库 v2 保持一致。
+ */
+val Migration_16_17 = object : Migration(16, 17) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `xy_download` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `url` TEXT NOT NULL,
+                `fileName` TEXT NOT NULL,
+                `filePath` TEXT NOT NULL,
+                `fileSize` INTEGER NOT NULL,
+                `tempFilePath` TEXT NOT NULL,
+                `expectedMd5` TEXT,
+                `typeData` TEXT NOT NULL,
+                `progress` REAL NOT NULL,
+                `totalBytes` INTEGER NOT NULL,
+                `downloadedBytes` INTEGER NOT NULL,
+                `status` TEXT NOT NULL,
+                `error` TEXT,
+                `uid` TEXT,
+                `title` TEXT,
+                `cover` TEXT,
+                `duration` INTEGER,
+                `mediaLibraryId` TEXT,
+                `libraryId` TEXT,
+                `extend` TEXT,
+                `data` TEXT,
+                `updateTime` INTEGER NOT NULL,
+                `createTime` INTEGER NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+}
+
+/**
  * v15 到 v16 的设置迁移：
  * 当前连接状态改由 xy_connection_config.ifActive 承载，偏好表整体移除。
  * 偏好字段不迁移，升级后从默认值开始。

@@ -1,6 +1,6 @@
 package cn.xybbz.download.core
 
-import cn.xybbz.download.database.data.XyDownload
+import cn.xybbz.localdata.data.download.XyDownload
 
 
 /**

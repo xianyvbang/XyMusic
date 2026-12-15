@@ -120,7 +120,6 @@ fun JvmFavoriteScreen(
             dataSourceManager = favoriteViewModel.dataSourceManager,
             musicPlayContext = favoriteViewModel.musicPlayContext,
             db = favoriteViewModel.db,
-            downloadDb = favoriteViewModel.downloadDb,
             musicController = favoriteViewModel.musicController,
             downloaderManager = favoriteViewModel.downloaderManager,
         )

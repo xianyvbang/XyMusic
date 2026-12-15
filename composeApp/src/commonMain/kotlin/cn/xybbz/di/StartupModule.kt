@@ -9,7 +9,7 @@ import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.music.PlayerEventCoordinator
 import cn.xybbz.config.network.NetWorkMonitor
 import cn.xybbz.config.volume.VolumeServer
-import cn.xybbz.download.database.DownloadDatabaseClient
+import cn.xybbz.localdata.config.LegacyDownloadDataMigrator
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.startup.PlayerInitializer
 import cn.xybbz.startup.SessionCoordinator
@@ -32,12 +32,14 @@ class StartupModule {
         proxyConfigServer: ProxyConfigServer,
         settingsManager: SettingsManager,
         sessionCoordinator: SessionCoordinator,
+        legacyDownloadDataMigrator: LegacyDownloadDataMigrator,
     ): StartupInitializer {
         return StartupInitializer(
             homeDataRepository = homeDataRepository,
             proxyConfigServer = proxyConfigServer,
             settingsManager = settingsManager,
             sessionCoordinator = sessionCoordinator,
+            legacyDownloadDataMigrator = legacyDownloadDataMigrator,
         )
     }
 
@@ -58,7 +60,6 @@ class StartupModule {
     @Singleton
     fun playerInitializer(
         db: LocalDatabaseClient,
-        downloadDb: DownloadDatabaseClient,
         musicController: MusicCommonController,
         musicPlayContext: MusicPlayContext,
         playerEventCoordinator: PlayerEventCoordinator,
@@ -67,7 +68,6 @@ class StartupModule {
     ): PlayerInitializer {
         return PlayerInitializer(
             db = db,
-            downloadDb = downloadDb,
             musicController = musicController,
             musicPlayContext = musicPlayContext,
             playerEventCoordinator = playerEventCoordinator,

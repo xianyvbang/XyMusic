@@ -16,13 +16,16 @@
  *
  */
 
-package cn.xybbz.download.database.data
+package cn.xybbz.localdata.data.download
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import kotlin.time.Clock
 
+/**
+ * 下载任务表实体
+ */
 @Entity(tableName = "xy_download")
 data class XyDownload(
     @PrimaryKey(autoGenerate = true)
@@ -42,7 +45,7 @@ data class XyDownload(
 
     var status: DownloadStatus = DownloadStatus.QUEUED,
 
-    var error:String? = null,
+    var error: String? = null,
     val uid: String? = null,
     val title: String? = null,
     val cover: String? = null,

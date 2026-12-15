@@ -4,7 +4,7 @@ import cn.xybbz.api.client.version.VersionApiClient
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.config.update.AppUpdateManager
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
+import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.platform.ContextWrapper
 import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
@@ -22,14 +22,14 @@ class UpdateModule {
         versionApiClient: VersionApiClient,
         settingsManager: SettingsManager,
         downloaderManager: DownloaderManager,
-        downloadDb: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         contextWrapper: ContextWrapper,
     ): AppUpdateManager {
         return AppUpdateManager(
             versionApiClient = versionApiClient,
             settingsManager = settingsManager,
             downloaderManager = downloaderManager,
-            downloadDb = downloadDb,
+            db = db,
             contextWrapper = contextWrapper,
         )
     }

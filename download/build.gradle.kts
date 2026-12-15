@@ -2,8 +2,6 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.androidLint)
-    alias(libs.plugins.androidx.room)
-    alias(libs.plugins.kotlin.ksp)
 }
 
 kotlin {
@@ -74,10 +72,10 @@ kotlin {
                 implementation(libs.kotlin.ktor.logging)
                 implementation(libs.kotlin.ktor.content.negotiation)
                 implementation(libs.kotlin.ktor.json)
-                implementation(libs.androidx.room.runtime)
-                implementation(libs.androidx.sqlite.bundled)
                 // 普通文件复制、移动、删除和目录创建统一使用 FileKit 的 KMP 文件 API。
                 implementation(libs.filekit.core)
+                // 下载任务表已并入主库，下载模块通过主库 DAO 读写任务。
+                implementation(project(path = ":localdata"))
                 //work 后台调度-定时任务
                 implementation(project(path = ":xy-database"))
                 implementation(project(path = ":xy-platform"))
@@ -97,7 +95,6 @@ kotlin {
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
                 implementation(libs.kotlin.ktor.android)
-                implementation(libs.androidx.room.sqlite.wrapper)
                 implementation(libs.androidx.work.runtime.ktx)
 
             }
@@ -126,15 +123,3 @@ kotlin {
 
 }
 
-room {
-    schemaDirectory("$projectDir/schemas")
-}
-
-dependencies {
-    add("kspAndroid", libs.androidx.room.compiler)
-    add("kspJvm", libs.androidx.room.compiler)
-    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
-    add("kspIosArm64", libs.androidx.room.compiler)
-
-    // Add any other platform target you use in your project, for example kspDesktop
-}

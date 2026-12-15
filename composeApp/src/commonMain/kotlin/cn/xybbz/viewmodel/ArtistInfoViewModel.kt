@@ -32,7 +32,6 @@ import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.select.SelectControl
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.artist.XyArtist
 import cn.xybbz.localdata.data.music.XyMusic
@@ -54,7 +53,6 @@ class ArtistInfoViewModel(
     val musicPlayContext: MusicPlayContext,
     val musicController: MusicCommonController,
     val db: LocalDatabaseClient,
-    val downloadDb: DownloadDatabaseClient,
     val selectControl: SelectControl,
     // 下载管理器：列表选择模式批量下载时复用
     val downloaderManager: DownloaderManager,
@@ -63,7 +61,7 @@ class ArtistInfoViewModel(
 ) : ViewModel() {
 
     val downloadMusicIdsFlow =
-        downloadDb.downloadDao.getAllMusicTaskUidsFlow(
+        db.downloadDao.getAllMusicTaskUidsFlow(
             notTypeData = DownloadTypes.APK.toString(),
             mediaLibraryId = dataSourceManager.getConnectionId().toString()
         )

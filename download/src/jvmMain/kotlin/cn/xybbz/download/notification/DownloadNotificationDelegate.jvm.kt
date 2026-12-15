@@ -1,6 +1,6 @@
 package cn.xybbz.download.notification
 
-import cn.xybbz.download.database.data.XyDownload
+import cn.xybbz.localdata.data.download.XyDownload
 import cn.xybbz.platform.ContextWrapper
 
 // JVM 端通知先留空，后续需要桌面通知时再补实现。

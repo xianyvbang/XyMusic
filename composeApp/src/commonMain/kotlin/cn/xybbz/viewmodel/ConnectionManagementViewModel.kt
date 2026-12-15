@@ -31,7 +31,6 @@ import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.startup.SessionCoordinator
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.connection.ConnectionConfig
 import kotlinx.coroutines.Dispatchers
@@ -50,11 +49,6 @@ class ConnectionManagementViewModel (
     private val credentialManager: ConnectionCredentialManager,
     private val sessionCoordinator: SessionCoordinator,
 ) : ViewModel(), KoinComponent {
-
-    /**
-     * 下载库只在删除连接时使用，改为懒解析，避免进入页面就打开第二个数据库。
-     */
-    private val downloadDb: DownloadDatabaseClient by lazy { get() }
 
     /**
      * 下载管理器只在删除连接时使用，改为懒解析，避免进入页面就初始化下载调度与通知。
@@ -126,7 +120,7 @@ class ConnectionManagementViewModel (
         withContext(Dispatchers.IO) {
             val mediaLibraryId = connectionId.toString()
             val downloadTasks =
-                downloadDb.downloadDao.getAllTasksSuspend(mediaLibraryId = mediaLibraryId)
+                db.downloadDao.getAllTasksSuspend(mediaLibraryId = mediaLibraryId)
             val downloadIds = downloadTasks.map { it.id }.toLongArray()
 
             if (downloadIds.isNotEmpty()) {

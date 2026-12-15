@@ -18,9 +18,9 @@
 
 package cn.xybbz.download.core
 
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.dao.download.XyDownloadDao
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.internal.DownloadIoScoped
 import cn.xybbz.download.internal.DownloadLogger
 import cn.xybbz.download.utils.FileNameResolver
@@ -32,7 +32,7 @@ import kotlin.time.Clock
 
 class DownloadImpl(
     private val downloadDispatcher: DownloadDispatcherImpl,
-    private val db: DownloadDatabaseClient,
+    private val downloadDao: XyDownloadDao,
 ) : IDownloader, DownloadIoScoped() {
 
     // 监听器只在模块内维护一份快照列表，避免把平台并发容器带进 commonMain。
@@ -111,7 +111,7 @@ class DownloadImpl(
                 )
 
                 if (!request.uid.isNullOrBlank()) {
-                    val downloadTask = db.downloadDao.getMusicTaskByUid(
+                    val downloadTask = downloadDao.getMusicTaskByUid(
                         notTypeData = request.type,
                         uid = request.uid,
                         mediaLibraryId = request.mediaLibraryId
@@ -191,15 +191,15 @@ class DownloadImpl(
 
         // 预处理失败的任务也直接入库，便于上层看到失败状态。
         if (failTasks.isNotEmpty()) {
-            db.downloadDao.insert(*failTasks.toTypedArray())
+            downloadDao.insert(*failTasks.toTypedArray())
         }
         // 3. 持久化：将新任务批量写入数据库
         if (successTasksToInsert.isNotEmpty()) {
             //todo 这里需要判断是否为重复下载,如果是重复下载则只是更新数据
-            val successIds = db.downloadDao.insert(*successTasksToInsert.toTypedArray())
+            val successIds = downloadDao.insert(*successTasksToInsert.toTypedArray())
 
             // 4. 根据新 ID 从数据库重新获取完整的、带有正确 ID 的任务对象
-            val newTasksWithCorrectIds = db.downloadDao.getByIds(successIds)
+            val newTasksWithCorrectIds = downloadDao.getByIds(successIds)
 
             // 5. 委托：将带有正确 ID 的任务交给 Dispatcher 处理
             if (newTasksWithCorrectIds.isNotEmpty()) {

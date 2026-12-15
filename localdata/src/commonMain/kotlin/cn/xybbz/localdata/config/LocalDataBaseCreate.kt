@@ -23,6 +23,7 @@ fun getLocalRoomDatabase(contextWrapper: ContextWrapper): LocalDatabaseClient {
         Migration_12_13,
         Migration_13_14,
         Migration_14_15,
-        Migration_15_16
+        Migration_15_16,
+        Migration_16_17
     )
 }

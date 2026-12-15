@@ -1,4 +1,4 @@
-package cn.xybbz.download.enums
+package cn.xybbz.localdata.enums
 
 /**
  * 下载状态枚举

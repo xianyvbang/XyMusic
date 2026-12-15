@@ -59,8 +59,7 @@ import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.select.SelectControl
 import cn.xybbz.download.DownloaderManager
 import cn.xybbz.download.core.DownloadRequest
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.ui.theme.XyTheme
 import kotlinx.coroutines.launch
@@ -131,8 +130,7 @@ internal fun resolveMusicSelectionActionItems(
  * @param allMusicIds 当前列表全部音乐 id，用于全选
  * @param dataSourceManager 数据源管理器，用于判断删除、下载能力
  * @param musicPlayContext 播放上下文，用于播放选中音乐
- * @param db 本地音乐数据库
- * @param downloadDb 下载数据库
+ * @param db 本地主库，用于查询本地音乐和下载任务
  * @param musicController 播放控制器，用于取消收藏后同步收藏状态
  * @param downloaderManager 下载管理器，用于批量下载选中音乐
  */
@@ -143,7 +141,6 @@ fun JvmMusicSelectionActionBar(
     dataSourceManager: DataSourceManager,
     musicPlayContext: MusicPlayContext,
     db: LocalDatabaseClient,
-    downloadDb: DownloadDatabaseClient,
     musicController: MusicCommonController,
     downloaderManager: DownloaderManager,
     modifier: Modifier = Modifier,
@@ -167,7 +164,7 @@ fun JvmMusicSelectionActionBar(
             val itemIds = selectControl.selectMusicIdList.toList()
             val mediaLibraryId = dataSourceManager.getConnectionId().toString()
             // 已下载完成的歌曲不再重复入队，只有从本地歌曲中删除后才允许重新下载
-            val downloadedIds = downloadDb.downloadDao
+            val downloadedIds = db.downloadDao
                 .getDataByUids(
                     musicIds = itemIds,
                     status = DownloadStatus.COMPLETED,
@@ -298,7 +295,6 @@ fun JvmMusicSelectionActionBar(
                             selectControl.onAddPlaySelect(
                                 musicPlayContext,
                                 db,
-                                downloadDb,
                                 dataSourceManager
                             )
                         }
@@ -410,8 +406,7 @@ fun JvmSelectionAnimatedVisibility(
  * @param allMusicIds 当前列表全部音乐 id，用于全选
  * @param dataSourceManager 数据源管理器，用于判断删除、下载能力
  * @param musicPlayContext 播放上下文，用于播放选中音乐
- * @param db 本地音乐数据库
- * @param downloadDb 下载数据库
+ * @param db 本地主库，用于查询本地音乐和下载任务
  * @param musicController 播放控制器，用于取消收藏后同步收藏状态
  * @param downloaderManager 下载管理器，用于批量下载选中音乐
  * @param modifier 外层修饰符
@@ -424,7 +419,6 @@ fun JvmMusicSelectionPanel(
     dataSourceManager: DataSourceManager,
     musicPlayContext: MusicPlayContext,
     db: LocalDatabaseClient,
-    downloadDb: DownloadDatabaseClient,
     musicController: MusicCommonController,
     downloaderManager: DownloaderManager,
     modifier: Modifier = Modifier,
@@ -439,7 +433,6 @@ fun JvmMusicSelectionPanel(
             dataSourceManager = dataSourceManager,
             musicPlayContext = musicPlayContext,
             db = db,
-            downloadDb = downloadDb,
             musicController = musicController,
             downloaderManager = downloaderManager,
             // 统一页面内边距，与列表内容的左右对齐

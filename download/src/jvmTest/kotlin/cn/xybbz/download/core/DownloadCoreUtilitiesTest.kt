@@ -3,21 +3,18 @@ package cn.xybbz.download.core
 import cn.xybbz.config.download.state.DownloadState
 import cn.xybbz.database.getJvmDatabaseFiles
 import cn.xybbz.database.getRoomDatabase
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.database.Migration_1_2
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
 import cn.xybbz.download.internal.DownloadIoScoped
 import cn.xybbz.download.utils.deleteFileIfEmptyWithFileKit
 import cn.xybbz.download.utils.deleteFileWithFileKit
 import cn.xybbz.download.utils.fileLengthWithFileKit
 import cn.xybbz.download.utils.moveFileWithFileKit
 import cn.xybbz.download.utils.playableDownloadFilePath
+import cn.xybbz.localdata.config.LocalDatabaseClient
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.platform.ContextWrapper
 import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.platform.format.formatBytes
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import androidx.sqlite.execSQL
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
@@ -638,80 +635,6 @@ class DownloadCoreUtilitiesTest {
     }
 
     /**
-     * 1→2 迁移应给旧下载表补齐 expectedMd5 列，并让旧数据默认保持 null。
-     */
-    @Test
-    fun migrationOneToTwoAddsExpectedMd5ColumnWithNullDefault() {
-        val dbFile = Files.createTempFile("xy-download-migration-test", ".db").toFile()
-
-        try {
-            BundledSQLiteDriver().open(dbFile.absolutePath).use { connection ->
-                connection.execSQL(
-                    """
-                    CREATE TABLE xy_download (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                        url TEXT NOT NULL,
-                        fileName TEXT NOT NULL,
-                        filePath TEXT NOT NULL,
-                        fileSize INTEGER NOT NULL,
-                        tempFilePath TEXT NOT NULL,
-                        typeData TEXT NOT NULL,
-                        progress REAL NOT NULL,
-                        totalBytes INTEGER NOT NULL,
-                        downloadedBytes INTEGER NOT NULL,
-                        status TEXT NOT NULL,
-                        error TEXT,
-                        uid TEXT,
-                        title TEXT,
-                        cover TEXT,
-                        duration INTEGER,
-                        mediaLibraryId TEXT,
-                        libraryId TEXT,
-                        extend TEXT,
-                        data TEXT,
-                        updateTime INTEGER NOT NULL,
-                        createTime INTEGER NOT NULL
-                    )
-                    """.trimIndent()
-                )
-                connection.execSQL(
-                    """
-                    INSERT INTO xy_download (
-                        url, fileName, filePath, fileSize, tempFilePath,
-                        typeData, progress, totalBytes, downloadedBytes,
-                        status, updateTime, createTime
-                    ) VALUES (
-                        'https://example.test/song.mp3', 'song.mp3', '/music/song.mp3', 5, '/tmp/song.tmp',
-                        'SUBSONIC', 0.0, 0, 0,
-                        'QUEUED', 1, 1
-                    )
-                    """.trimIndent()
-                )
-
-                Migration_1_2.migrate(connection)
-
-                val columns = mutableSetOf<String>()
-                connection.prepare("PRAGMA table_info(xy_download)").use { statement ->
-                    while (statement.step()) {
-                        columns.add(statement.getText(1))
-                    }
-                }
-                var oldRowExpectedMd5IsNull = false
-                connection.prepare("SELECT expectedMd5 FROM xy_download WHERE id = 1").use { statement ->
-                    if (statement.step()) {
-                        oldRowExpectedMd5IsNull = statement.isNull(0)
-                    }
-                }
-
-                assertTrue(columns.contains("expectedMd5"))
-                assertTrue(oldRowExpectedMd5IsNull)
-            }
-        } finally {
-            dbFile.delete()
-        }
-    }
-
-    /**
      * JVM 数据库文件列表应指向上下文指定的持久数据库目录，而不是系统临时目录。
      */
     @Test
@@ -747,7 +670,7 @@ class DownloadCoreUtilitiesTest {
         val contextWrapper = createTestContextWrapper(root)
         val dbName = createTestDatabaseName()
         cleanupTestDatabase(dbName, contextWrapper)
-        val db = getRoomDatabase<DownloadDatabaseClient>(dbName, contextWrapper, Migration_1_2)
+        val db = getRoomDatabase<LocalDatabaseClient>(dbName, contextWrapper)
 
         try {
             db.downloadDao.selectById(-1L)
@@ -790,13 +713,13 @@ class DownloadCoreUtilitiesTest {
     /**
      * 创建 JVM 下载数据库实例。
      */
-    private fun createTestDownloadDatabase(dbName: String): DownloadDatabaseClient {
+    private fun createTestDownloadDatabase(dbName: String): LocalDatabaseClient {
         val contextWrapper = testDatabaseContexts.computeIfAbsent(dbName) {
             val root = createTempDirectory()
             testDatabaseRoots[dbName] = root
             createTestContextWrapper(root)
         }
-        return getRoomDatabase(dbName, contextWrapper)
+        return getRoomDatabase<LocalDatabaseClient>(dbName, contextWrapper)
     }
 
     /**
@@ -828,23 +751,23 @@ class DownloadCoreUtilitiesTest {
     /**
      * 创建只用于删除路径测试的下载器实例。
      */
-    private fun createTestDownloader(db: DownloadDatabaseClient, root: File): DownloadImpl {
+    private fun createTestDownloader(db: LocalDatabaseClient, root: File): DownloadImpl {
         val contextWrapper = createTestContextWrapper(root)
         val dispatcher = DownloadDispatcherImpl(
             contextWrapper = contextWrapper,
-            db = db,
+            downloadDao = db.downloadDao,
             config = DownloaderConfig.Builder(contextWrapper)
                 .setFinalDirectory(root.absolutePath)
                 .build(),
         )
-        return DownloadImpl(dispatcher, db)
+        return DownloadImpl(dispatcher, db.downloadDao)
     }
 
     /**
      * 插入一条下载任务并返回数据库生成的任务 ID。
      */
     private suspend fun insertDownloadTask(
-        db: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         finalFile: File,
         tempFile: File,
         uid: String = "song-id",

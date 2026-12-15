@@ -1,6 +1,6 @@
 package cn.xybbz.download.notification
 
-import cn.xybbz.download.database.data.XyDownload
+import cn.xybbz.localdata.data.download.XyDownload
 import cn.xybbz.platform.ContextWrapper
 
 // iOS 端通知先留空，当前只保证跨平台结构完整。

@@ -33,7 +33,6 @@ import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.recommender.DailyRecommender
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.music.XyMusic
@@ -46,7 +45,6 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class DailyRecommendViewModel(
     private val db: LocalDatabaseClient,
-    private val downloadDb: DownloadDatabaseClient,
     private val dataSourceManager: DataSourceManager,
     val musicPlayContext: MusicPlayContext,
     val musicController: MusicCommonController,
@@ -57,7 +55,7 @@ class DailyRecommendViewModel(
 ) : ViewModel() {
 
     val downloadMusicIdsFlow =
-        downloadDb.downloadDao.getAllMusicTaskUidsFlow(
+        db.downloadDao.getAllMusicTaskUidsFlow(
             notTypeData = DownloadTypes.APK.toString(),
             mediaLibraryId = dataSourceManager.getConnectionId().toString()
         )
@@ -128,7 +126,7 @@ class DailyRecommendViewModel(
         viewModelScope.launch {
             val playMusicList = MusicPlayAssembler.toPlayMusicList(
                 musicList = recommendedMusicList,
-                downloadDb = downloadDb,
+                db = db,
                 mediaLibraryId = dataSourceManager.getConnectionId().toString()
             ) ?: emptyList()
             musicPlayContext.musicList(

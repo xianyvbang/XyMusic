@@ -436,7 +436,6 @@ fun JvmArtistInfoScreen(
                                 dataSourceManager = artistInfoViewModel.dataSourceManager,
                                 musicPlayContext = artistInfoViewModel.musicPlayContext,
                                 db = artistInfoViewModel.db,
-                                downloadDb = artistInfoViewModel.downloadDb,
                                 musicController = artistInfoViewModel.musicController,
                                 downloaderManager = artistInfoViewModel.downloaderManager,
                             )

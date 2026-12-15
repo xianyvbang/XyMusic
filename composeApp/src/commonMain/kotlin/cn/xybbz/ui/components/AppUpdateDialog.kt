@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.ui.xy.XyButton
 import cn.xybbz.ui.xy.XyTextSubSmall
 import cn.xybbz.viewmodel.AboutViewModel

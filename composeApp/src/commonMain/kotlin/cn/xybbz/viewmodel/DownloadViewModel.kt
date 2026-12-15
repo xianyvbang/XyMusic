@@ -28,9 +28,9 @@ import cn.xybbz.api.client.DataSourceManager
 import cn.xybbz.common.enums.DownloadTypes
 import cn.xybbz.download.DownloaderManager
 import cn.xybbz.download.core.DownloadListener
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.config.LocalDatabaseClient
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.localdata.data.music.XyMusic
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,7 +43,7 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class DownloadViewModel(
-    val downloadDb: DownloadDatabaseClient,
+    val db: LocalDatabaseClient,
     private val datasourceServer: DataSourceManager,
     private val downloaderManager: DownloaderManager
 ) : ViewModel() {
@@ -58,7 +58,7 @@ class DownloadViewModel(
 
     /** 当前全部音乐下载任务数量。 */
     val downloadTaskCount: StateFlow<Int> =
-        downloadDb.downloadDao.selectMusicTaskCountFlow(
+        db.downloadDao.selectMusicTaskCountFlow(
             notTypeData = DownloadTypes.APK.toString(),
             mediaLibraryId = datasourceServer.getConnectionId().toString()
         )
@@ -70,7 +70,7 @@ class DownloadViewModel(
 
     /** 当前下载中任务数量。 */
     val activeDownloadTaskCount: StateFlow<Int> =
-        downloadDb.downloadDao.getAllMusicTasksDownloadCountFlow(
+        db.downloadDao.getAllMusicTasksDownloadCountFlow(
             notTypeData = DownloadTypes.APK.toString(),
             status = activeStatuses,
             mediaLibraryId = datasourceServer.getConnectionId().toString()
@@ -90,7 +90,7 @@ class DownloadViewModel(
         scope = viewModelScope,
         idOf = { it.id },
         loadPage = { cursor ->
-            val tasks = downloadDb.downloadDao.selectMusicTasksAfter(
+            val tasks = db.downloadDao.selectMusicTasksAfter(
                 notTypeData = DownloadTypes.APK.toString(),
                 mediaLibraryId = datasourceServer.getConnectionId().toString(),
                 lastCreateTime = cursor?.createTime,
@@ -110,7 +110,7 @@ class DownloadViewModel(
         scope = viewModelScope,
         idOf = { it.id },
         loadPage = { cursor ->
-            val tasks = downloadDb.downloadDao.selectActiveMusicTasksAfter(
+            val tasks = db.downloadDao.selectActiveMusicTasksAfter(
                 notTypeData = DownloadTypes.APK.toString(),
                 statuses = activeStatuses,
                 mediaLibraryId = datasourceServer.getConnectionId().toString(),
@@ -233,7 +233,7 @@ class DownloadViewModel(
     /** 暂停当前全部进行中的任务（不依赖已加载分页数据）。 */
     fun pauseAllActive() {
         viewModelScope.launch {
-            val ids = downloadDb.downloadDao.selectActiveMusicTaskIds(
+            val ids = db.downloadDao.selectActiveMusicTaskIds(
                 notTypeData = DownloadTypes.APK.toString(),
                 statuses = activeStatuses,
                 mediaLibraryId = datasourceServer.getConnectionId().toString()
@@ -247,7 +247,7 @@ class DownloadViewModel(
     /** 继续当前全部已暂停/失败的任务。 */
     fun resumeAllActive() {
         viewModelScope.launch {
-            val ids = downloadDb.downloadDao.selectActiveMusicTaskIds(
+            val ids = db.downloadDao.selectActiveMusicTaskIds(
                 notTypeData = DownloadTypes.APK.toString(),
                 statuses = activeStatuses,
                 mediaLibraryId = datasourceServer.getConnectionId().toString()
@@ -261,7 +261,7 @@ class DownloadViewModel(
     /** 删除当前全部进行中的任务。 */
     fun deleteAllActive() {
         viewModelScope.launch {
-            val ids = downloadDb.downloadDao.selectActiveMusicTaskIds(
+            val ids = db.downloadDao.selectActiveMusicTaskIds(
                 notTypeData = DownloadTypes.APK.toString(),
                 statuses = activeStatuses,
                 mediaLibraryId = datasourceServer.getConnectionId().toString()
@@ -311,7 +311,7 @@ class DownloadViewModel(
                 isSelectAll = false
             } else {
                 // 只查 id，不加载完整对象、不解析 JSON
-                val ids = downloadDb.downloadDao.selectMusicTaskIds(
+                val ids = db.downloadDao.selectMusicTaskIds(
                     notTypeData = DownloadTypes.APK.toString(),
                     mediaLibraryId = datasourceServer.getConnectionId().toString()
                 )

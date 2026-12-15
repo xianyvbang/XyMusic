@@ -3,6 +3,7 @@ package cn.xybbz.startup
 import cn.xybbz.config.HomeDataRepository
 import cn.xybbz.config.proxy.ProxyConfigServer
 import cn.xybbz.config.setting.SettingsManager
+import cn.xybbz.localdata.config.LegacyDownloadDataMigrator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -17,6 +18,7 @@ class StartupInitializer(
     private val proxyConfigServer: ProxyConfigServer,
     private val settingsManager: SettingsManager,
     private val sessionCoordinator: SessionCoordinator,
+    private val legacyDownloadDataMigrator: LegacyDownloadDataMigrator,
 ) {
 
     /**
@@ -27,6 +29,8 @@ class StartupInitializer(
     fun start(coroutineScope: CoroutineScope) {
 
         coroutineScope.launch(Dispatchers.IO) {
+            // 旧下载库必须在会话恢复和下载器 rehydrate 之前完成导入。
+            legacyDownloadDataMigrator.migrateIfNeeded()
             settingsManager.initSet()
 
             // 首页缓存独立于会话登录，挂到应用级作用域并行初始化，避免随登录取消被连带取消。

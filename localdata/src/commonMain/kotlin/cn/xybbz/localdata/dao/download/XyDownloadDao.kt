@@ -16,21 +16,30 @@
  *
  */
 
-package cn.xybbz.download.database.dao
+package cn.xybbz.localdata.dao.download
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * 下载任务数据访问接口
+ */
 @Dao
 interface XyDownloadDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(vararg xyDownload: XyDownload): List<Long>
+
+    /**
+     * 仅在主键不存在时插入下载任务，供旧库数据迁移使用，避免覆盖主库中已有任务。
+     */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(vararg xyDownload: XyDownload): List<Long>
 
     @Query("select * from xy_download where id = :id")
     suspend fun selectById(id: Long): XyDownload?

@@ -2,7 +2,6 @@ package cn.xybbz.config.storage
 
 import android.os.Environment
 import cn.xybbz.platform.ContextWrapper
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import java.io.File
 import java.io.IOException
@@ -15,14 +14,12 @@ import java.nio.file.attribute.BasicFileAttributes
 actual fun getMemoryStorageInfo(
     contextWrapper: ContextWrapper,
     db: LocalDatabaseClient,
-    downloadDb: DownloadDatabaseClient,
     extraCachePaths: List<String>,
 ): MemoryStorageInfo {
     val context = contextWrapper.context
     // Room 数据库路径用于单独展示数据库大小，并在应用数据统计中排除数据库目录。
     val databaseFiles = listOf(
         runCatching { db.openHelper.writableDatabase.path }.getOrNull().orEmpty(),
-        runCatching { downloadDb.openHelper.writableDatabase.path }.getOrNull().orEmpty(),
     )
         .filter { it.isNotBlank() }
         .flatMap(::roomDatabaseFiles)

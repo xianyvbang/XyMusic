@@ -24,6 +24,7 @@ import cn.xybbz.database.DatabaseClient
 import cn.xybbz.localdata.dao.album.AlbumDao
 import cn.xybbz.localdata.dao.connection.ConnectionConfigDao
 import cn.xybbz.localdata.dao.count.XyDataCountDao
+import cn.xybbz.localdata.dao.download.XyDownloadDao
 import cn.xybbz.localdata.dao.era.XyEraItemDao
 import cn.xybbz.localdata.dao.genre.XyGenreDao
 import cn.xybbz.localdata.dao.library.XyLibraryDao
@@ -50,6 +51,7 @@ import cn.xybbz.localdata.data.artist.FavoriteArtist
 import cn.xybbz.localdata.data.artist.XyArtist
 import cn.xybbz.localdata.data.connection.ConnectionConfig
 import cn.xybbz.localdata.data.count.XyDataCount
+import cn.xybbz.localdata.data.download.XyDownload
 import cn.xybbz.localdata.data.era.XyEraItem
 import cn.xybbz.localdata.data.genre.XyGenre
 import cn.xybbz.localdata.data.library.XyLibrary
@@ -77,7 +79,7 @@ import cn.xybbz.localdata.data.setting.SkipTime
 
 
 @Database(
-    version = 16,
+    version = 17,
     entities = [XyMusic::class, XyAlbum::class, SkipTime::class,
         RemoteCurrent::class, SearchHistory::class, Progress::class, XyArtist::class,
         EnableProgress::class, XyLibrary::class, XyPlayer::class, ConnectionConfig::class,
@@ -87,7 +89,8 @@ import cn.xybbz.localdata.data.setting.SkipTime
         PlaylistMusic::class, PlayQueueMusic::class, XyDataCount::class, PlayHistoryAlbum::class,
         MaximumPlayAlbum::class, FavoriteAlbum::class, FavoriteArtist::class,
         XyDailyRecommendHistory::class, XyProxyConfig::class,
-        XyLrcConfig::class, ArtistPopularMusic::class, SimilarMusic::class],
+        XyLrcConfig::class, ArtistPopularMusic::class, SimilarMusic::class,
+        XyDownload::class],
     exportSchema = true
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -127,6 +130,8 @@ abstract class LocalDatabaseClient : DatabaseClient() {
 
     val lrcConfigDao: XyLrcConfigDao by lazy { createXyLrcConfigDao() }
 
+    val downloadDao: XyDownloadDao by lazy { createDownloadDao() }
+
 
     abstract fun createMusicDao(): XyMusicDao
 
@@ -161,5 +166,7 @@ abstract class LocalDatabaseClient : DatabaseClient() {
     abstract fun createXyProxyConfigDao(): XyProxyConfigDao
 
     abstract fun createXyLrcConfigDao(): XyLrcConfigDao
+
+    abstract fun createDownloadDao(): XyDownloadDao
 
 }

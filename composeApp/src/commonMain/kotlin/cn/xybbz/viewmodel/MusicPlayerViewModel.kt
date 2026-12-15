@@ -31,7 +31,6 @@ import cn.xybbz.config.lrc.LrcServer
 import cn.xybbz.config.music.DownloadCacheCommonController
 import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.entity.data.LrcEntryData
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.music.XyMusic
@@ -51,7 +50,6 @@ class MusicPlayerViewModel (
     val dataSourceManager: DataSourceManager,
     val downloadCacheController: DownloadCacheCommonController,
     val lrcServer: LrcServer,
-    private val downloadDb: DownloadDatabaseClient,
     private val db: LocalDatabaseClient
 ) : ViewModel() {
 
@@ -154,7 +152,7 @@ class MusicPlayerViewModel (
             db.musicDao.save(music)
             MusicPlayAssembler.toPlayMusic(
                 music = music,
-                downloadDb = downloadDb,
+                db = db,
                 mediaLibraryId = dataSourceManager.getConnectionId().toString()
             )?.let {
                 musicPlayContext.addNextPlayer(it)

@@ -1,6 +1,6 @@
 package cn.xybbz.download.notification
 
-import cn.xybbz.download.database.data.XyDownload
+import cn.xybbz.localdata.data.download.XyDownload
 import cn.xybbz.platform.ContextWrapper
 
 // 通知展示能力直接走 expect/actual，commonMain 只调用统一的通知动作。

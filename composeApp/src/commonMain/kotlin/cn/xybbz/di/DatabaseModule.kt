@@ -1,7 +1,6 @@
 package cn.xybbz.di
 
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.database.getDownloadRoomDatabase
+import cn.xybbz.localdata.config.LegacyDownloadDataMigrator
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.config.getLocalRoomDatabase
 import cn.xybbz.platform.ContextWrapper
@@ -17,9 +16,12 @@ class DatabaseModule {
     fun db(contextWrapper: ContextWrapper): LocalDatabaseClient {
         return getLocalRoomDatabase(contextWrapper)
     }
-    
+
     @Single
-    fun downloadDb(contextWrapper: ContextWrapper): DownloadDatabaseClient {
-        return getDownloadRoomDatabase(contextWrapper)
+    fun legacyDownloadDataMigrator(
+        db: LocalDatabaseClient,
+        contextWrapper: ContextWrapper,
+    ): LegacyDownloadDataMigrator {
+        return LegacyDownloadDataMigrator(db, contextWrapper)
     }
 }

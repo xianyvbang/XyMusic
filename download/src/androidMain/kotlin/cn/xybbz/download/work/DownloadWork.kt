@@ -8,7 +8,7 @@ import cn.xybbz.config.download.state.DownloadState
 import cn.xybbz.download.DownloadGlobal
 import cn.xybbz.platform.constants.PlatformConstants
 import cn.xybbz.download.core.DownloadPlatformFiles
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.internal.DownloadCancellationException
 import cn.xybbz.platform.ContextWrapper
 
@@ -22,9 +22,9 @@ class DownloadWork(
         val downloadId = inputData.getLong(PlatformConstants.DOWNLOAD_ID, -1L)
         if (downloadId == -1L) return Result.failure()
         val downloadTask =
-            downloadGlobal.db.downloadDao.selectById(downloadId) ?: return Result.failure()
+            downloadGlobal.downloadDao.selectById(downloadId) ?: return Result.failure()
         val statusChange = suspend {
-            downloadGlobal.db.downloadDao.getStatusById(downloadId)
+            downloadGlobal.downloadDao.getStatusById(downloadId)
         }
         val notificationId = downloadId.toInt()
         val httpClientDownloadCore = HttpClientDownloadCore()
@@ -105,7 +105,7 @@ class DownloadWork(
     }
 
     private suspend fun handleCancellation(taskId: Long, tempFilePath: String) {
-        downloadGlobal.db.downloadDao.updateStatus(taskId, DownloadStatus.CANCEL)
+        downloadGlobal.downloadDao.updateStatus(taskId, DownloadStatus.CANCEL)
         DownloadPlatformFiles.deleteFile(tempFilePath)
     }
 }

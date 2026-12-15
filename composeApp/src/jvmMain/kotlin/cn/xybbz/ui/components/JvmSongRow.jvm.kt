@@ -54,7 +54,6 @@ import cn.xybbz.platform.utils.DateUtil
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.image.rememberMusicCoverUrls
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.entity.data.ext.joinToString
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.music.XyMusic
@@ -394,7 +393,6 @@ private fun rememberSongRowContextMenuItems(
     dataSourceManager: DataSourceManager = koinInject(),
     musicPlayContext: MusicPlayContext = koinInject(),
     db: LocalDatabaseClient = koinInject(),
-    downloadDb: DownloadDatabaseClient = koinInject(),
     sidebarPlaylistViewModel: SidebarPlaylistViewModel = koinViewModel<SidebarPlaylistViewModel>(),
 ): List<MenuItemDefaultData> {
     val coroutineScope = rememberCoroutineScope()
@@ -434,7 +432,7 @@ private fun rememberSongRowContextMenuItems(
                 coroutineScope.launch {
                     val playMusic = MusicPlayAssembler.attachFilePath(
                         playMusic = db.musicDao.selectExtendById(music.itemId),
-                        downloadDb = downloadDb,
+                        db = db,
                         mediaLibraryId = dataSourceManager.getConnectionId().toString(),
                     )
                     playMusic?.let { musicPlayContext.addNextPlayer(it) }

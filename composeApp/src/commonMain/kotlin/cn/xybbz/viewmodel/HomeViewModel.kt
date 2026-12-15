@@ -39,8 +39,7 @@ import cn.xybbz.config.music.MusicCommonController
 import cn.xybbz.config.music.MusicPlayContext
 import cn.xybbz.config.recommender.DailyRecommender
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.entity.data.music.OnMusicPlayParameter
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.data.connection.ConnectionConfig
@@ -67,7 +66,6 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class HomeViewModel(
     private val db: LocalDatabaseClient,
-    private val downloadDb: DownloadDatabaseClient,
     val dataSourceManager: DataSourceManager,
     val musicPlayContext: MusicPlayContext,
     val musicController: MusicCommonController,
@@ -102,7 +100,7 @@ class HomeViewModel(
                 if (connectionId == 0L) {
                     flowOf(emptyList())
                 } else {
-                    downloadDb.downloadDao.getAllMusicTaskUidsFlow(
+                    db.downloadDao.getAllMusicTaskUidsFlow(
                         notTypeData = DownloadTypes.APK.toString(),
                         mediaLibraryId = connectionId.toString()
                     )
@@ -163,7 +161,7 @@ class HomeViewModel(
             dataSourceManager.connectionIdFlow
                 .filter { it != 0L }
                 .collectLatest { connectionId ->
-                    downloadDb.downloadDao
+                    db.downloadDao
                         .getAllMusicTasksCountFlow(
                             notTypeData = DownloadTypes.APK.toString(),
                             status = DownloadStatus.COMPLETED,
@@ -180,7 +178,7 @@ class HomeViewModel(
             dataSourceManager.connectionIdFlow
                 .filter { it != 0L }
                 .collectLatest { connectionId ->
-                    downloadDb.downloadDao
+                    db.downloadDao
                         .getAllMusicTasksDownloadCountFlow(
                             notTypeData = DownloadTypes.APK.toString(),
                             status = listOf(DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING),
@@ -394,7 +392,7 @@ class HomeViewModel(
         viewModelScope.launch {
             val playMusicList = MusicPlayAssembler.toPlayMusicList(
                 musicList = musicList,
-                downloadDb = downloadDb,
+                db = db,
                 mediaLibraryId = dataSourceManager.getConnectionId().toString()
             ) ?: emptyList()
             musicPlayContext.musicList(

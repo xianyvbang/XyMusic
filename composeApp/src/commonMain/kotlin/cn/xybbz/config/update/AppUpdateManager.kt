@@ -14,9 +14,9 @@ import cn.xybbz.config.info.getPlatformInfo
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.download.DownloaderManager
 import cn.xybbz.download.core.DownloadRequest
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.config.LocalDatabaseClient
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.platform.ContextWrapper
 import cn.xybbz.platform.utils.GitHubVersionVersionUtils
 import cn.xybbz.platform.utils.Log
@@ -41,7 +41,7 @@ class AppUpdateManager(
     private val versionApiClient: VersionApiClient,
     private val settingsManager: SettingsManager,
     private val downloaderManager: DownloaderManager,
-    private val downloadDb: DownloadDatabaseClient,
+    private val db: LocalDatabaseClient,
     private val contextWrapper: ContextWrapper,
 ) {
 
@@ -83,7 +83,7 @@ class AppUpdateManager(
         currentVersion = getPlatformInfo(contextWrapper).platformVersion
         // 订阅最近一次更新任务，实时驱动进度展示与完成后自动安装。
         scope.launch {
-            downloadDb.downloadDao.getOneApkFlow(DownloadTypes.APK.name).collect { task ->
+            db.downloadDao.getOneApkFlow(DownloadTypes.APK.name).collect { task ->
                 // 只保留与当前最新更新包地址一致的任务，避免历史安装包被误安装。
                 val currentTask = task?.takeIf { it.url == selectUpdateAsset()?.browserDownloadUrl }
                 apkDownloadInfo = currentTask
@@ -125,7 +125,7 @@ class AppUpdateManager(
                 selectUpdateAsset()?.let { asset ->
                     settingsManager.setLastApkUrl(asset.browserDownloadUrl)
                     // 检查完成后同步一次已有任务状态，保证再次进入关于页时仍能看到进度。
-                    apkDownloadInfo = downloadDb.downloadDao.getByTypeAndUrl(
+                    apkDownloadInfo = db.downloadDao.getByTypeAndUrl(
                         typeData = DownloadTypes.APK.name,
                         url = asset.browserDownloadUrl,
                     )
@@ -167,7 +167,7 @@ class AppUpdateManager(
         pendingInstallUrl = downloadUrl
         scope.launch {
             try {
-                val existingTask = downloadDb.downloadDao.getByTypeAndUrl(
+                val existingTask = db.downloadDao.getByTypeAndUrl(
                     typeData = DownloadTypes.APK.name,
                     url = downloadUrl,
                 )

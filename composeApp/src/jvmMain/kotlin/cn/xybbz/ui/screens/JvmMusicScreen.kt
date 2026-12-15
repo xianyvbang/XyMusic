@@ -169,7 +169,6 @@ fun JvmMusicScreen(
             dataSourceManager = musicViewModel.dataSourceManager,
             musicPlayContext = musicViewModel.musicPlayContext,
             db = musicViewModel.db,
-            downloadDb = musicViewModel.downloadDb,
             musicController = musicViewModel.musicController,
             downloaderManager = musicViewModel.downloaderManager,
         )

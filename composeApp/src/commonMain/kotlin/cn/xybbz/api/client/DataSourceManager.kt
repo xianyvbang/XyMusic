@@ -41,7 +41,6 @@ import cn.xybbz.config.info.shouldShowLoginMessageTips
 import cn.xybbz.config.scope.IoScoped
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.download.DownloaderManager
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.entity.data.LoginStateData
 import cn.xybbz.entity.data.LrcEntryData
 import cn.xybbz.entity.data.ResourceData
@@ -1397,10 +1396,8 @@ open class DataSourceManager(
         if (musicIds.isEmpty()) {
             return
         }
-        // 按需获取下载库，避免 DataSourceManager 构造阶段和 DownloaderManager 形成依赖环。
-        val downloadDb: DownloadDatabaseClient = get()
         // 只查询当前连接下的音乐下载任务，避免误删 APK 或其它连接的下载文件。
-        val downloadIds = downloadDb.downloadDao.getMusicTasksByUids(
+        val downloadIds = db.downloadDao.getMusicTasksByUids(
             musicIds = musicIds,
             notTypeData = DownloadTypes.APK.toString(),
             mediaLibraryId = getConnectionId().toString(),

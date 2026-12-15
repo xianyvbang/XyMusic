@@ -1,6 +1,6 @@
 package cn.xybbz.download.notification
 
-import cn.xybbz.download.database.data.XyDownload
+import cn.xybbz.localdata.data.download.XyDownload
 import cn.xybbz.platform.ContextWrapper
 
 // Android 端直接复用现有通知控制器，commonMain 不再依赖接口实现类。

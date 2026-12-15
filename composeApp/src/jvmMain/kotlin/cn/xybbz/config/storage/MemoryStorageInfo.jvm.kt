@@ -1,7 +1,5 @@
 package cn.xybbz.config.storage
 
-import cn.xybbz.download.database.getDownloadDatabaseFiles
-import cn.xybbz.download.database.DownloadDatabaseClient
 import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.localdata.config.getLocalDatabaseFiles
 import cn.xybbz.platform.ContextWrapper
@@ -26,11 +24,10 @@ private val whitespaceRegex = Regex("\\s+")
 actual fun getMemoryStorageInfo(
     contextWrapper: ContextWrapper,
     db: LocalDatabaseClient,
-    downloadDb: DownloadDatabaseClient,
     extraCachePaths: List<String>,
 ): MemoryStorageInfo {
     // JVM 端数据库文件位于持久数据库目录，包含主文件和 Room/SQLite 可能生成的附属文件。
-    val databaseFiles = getLocalDatabaseFiles(contextWrapper) + getDownloadDatabaseFiles(contextWrapper)
+    val databaseFiles = getLocalDatabaseFiles(contextWrapper)
     val defaultCacheRoot = contextWrapper.cacheDirectory.absoluteFile
     // 自定义缓存目录可能位于默认缓存根目录之外，需要单独计入缓存占用。
     val extraCacheDirectories = extraCachePaths

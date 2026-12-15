@@ -1,6 +1,6 @@
 package cn.xybbz.download.core
 
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.utils.deleteFileIfEmptyWithFileKit
 import cn.xybbz.download.utils.deleteFileWithFileKit
 import cn.xybbz.download.utils.fileLengthWithFileKit

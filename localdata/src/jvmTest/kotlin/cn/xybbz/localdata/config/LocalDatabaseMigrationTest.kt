@@ -244,6 +244,49 @@ class LocalDatabaseMigrationTest {
     }
 
     /**
+     * v16 到 v17 迁移应创建下载任务表，并保持主库已有数据不变。
+     */
+    @Test
+    fun migrationSixteenToSeventeenCreatesDownloadTableAndKeepsExistingData() {
+        val dbFile = Files.createTempFile("xy-download-table-migration-test", ".db").toFile()
+        try {
+            BundledSQLiteDriver().open(dbFile.absolutePath).use { connection ->
+                connection.execSQL(
+                    "CREATE TABLE `xy_existing_data` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)"
+                )
+                connection.execSQL("INSERT INTO `xy_existing_data` (`id`, `name`) VALUES (1, 'keep-me')")
+
+                Migration_16_17.migrate(connection)
+
+                assertEquals(1, countRows(connection, "xy_existing_data", "id = 1 AND name = 'keep-me'"))
+                assertEquals(
+                    23,
+                    queryLong(
+                        connection,
+                        "SELECT COUNT(*) FROM pragma_table_info('xy_download')"
+                    )
+                )
+                assertEquals(
+                    1,
+                    queryLong(
+                        connection,
+                        "SELECT COUNT(*) FROM pragma_table_info('xy_download') WHERE name = 'expectedMd5' AND \"notnull\" = 0"
+                    )
+                )
+                assertEquals(
+                    1,
+                    queryLong(
+                        connection,
+                        "SELECT COUNT(*) FROM pragma_table_info('xy_download') WHERE name = 'id' AND pk = 1"
+                    )
+                )
+            }
+        } finally {
+            dbFile.delete()
+        }
+    }
+
+    /**
      * 打开临时 SQLite 数据库，创建 v9 schema 后运行 v9→v11 迁移。
      */
     private fun withMigratedDatabase(

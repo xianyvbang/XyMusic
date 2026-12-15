@@ -23,7 +23,7 @@ import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.download.DownloaderManager
 import cn.xybbz.download.core.DownloaderConfig
 import cn.xybbz.download.core.HttpClientFactory
-import cn.xybbz.download.database.DownloadDatabaseClient
+import cn.xybbz.localdata.config.LocalDatabaseClient
 import cn.xybbz.platform.ContextWrapper
 import io.ktor.client.HttpClient
 import org.koin.core.annotation.Configuration
@@ -37,7 +37,7 @@ class DownloadModule {
     @Singleton
     fun downLoadManager(
         contextWrapper: ContextWrapper,
-        db: DownloadDatabaseClient,
+        db: LocalDatabaseClient,
         settingsManager: SettingsManager,
         dataSourceManager: DataSourceManager
     ): DownloaderManager {
@@ -45,7 +45,7 @@ class DownloadModule {
         val downLoadManager =
             DownloaderManager(
                 contextWrapper,
-                db,
+                db.downloadDao,
                 // 自定义下载目录为空时沿用平台默认目录；目录不可用的情况由下载引擎在执行时回落到默认目录。
                 config = DownloaderConfig.Builder(contextWrapper)
                     .setMaxConcurrentDownloads(settings.maxConcurrentDownloads)

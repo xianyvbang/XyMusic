@@ -18,9 +18,9 @@
 
 package cn.xybbz.download.core
 
-import cn.xybbz.download.database.DownloadDatabaseClient
-import cn.xybbz.download.database.data.XyDownload
-import cn.xybbz.download.enums.DownloadStatus
+import cn.xybbz.localdata.dao.download.XyDownloadDao
+import cn.xybbz.localdata.data.download.XyDownload
+import cn.xybbz.localdata.enums.DownloadStatus
 import cn.xybbz.download.internal.DownloadIoScoped
 import cn.xybbz.download.internal.DownloadLogger
 import cn.xybbz.download.notification.DownloadNotificationDelegate
@@ -37,7 +37,7 @@ import kotlin.time.Clock
 
 class DownloadDispatcherImpl(
     internal val contextWrapper: ContextWrapper,
-    private val db: DownloadDatabaseClient,
+    private val downloadDao: XyDownloadDao,
     private val taskScheduler: DownloadTaskScheduler = DownloadTaskScheduler(contextWrapper),
     var config: DownloaderConfig,
     val notificationDelegate: DownloadNotificationDelegate = DownloadNotificationDelegate(
@@ -69,7 +69,7 @@ class DownloadDispatcherImpl(
             pausedTasks.clear()
             failedTasks.clear()
 
-            db.downloadDao.getAllTasksSuspend(mediaLibraryId).forEach { task ->
+            downloadDao.getAllTasksSuspend(mediaLibraryId).forEach { task ->
                 when (task.status) {
                     DownloadStatus.QUEUED -> readyTasks.add(task)
                     DownloadStatus.DOWNLOADING -> {
@@ -112,7 +112,7 @@ class DownloadDispatcherImpl(
                 task?.let {
                     it.status = DownloadStatus.PAUSED
                     pausedTasks[it.id] = it
-                    db.downloadDao.updateStatus(it.id, DownloadStatus.PAUSED)
+                    downloadDao.updateStatus(it.id, DownloadStatus.PAUSED)
                 }
             }
             promoteAndExecute()
@@ -124,13 +124,13 @@ class DownloadDispatcherImpl(
             ids.forEach { id ->
                 val task = pausedTasks.remove(id)
                     ?: failedTasks.remove(id)
-                    ?: db.downloadDao.selectById(id)
+                    ?: downloadDao.selectById(id)
                         ?.takeIf { it.status == DownloadStatus.PAUSED || it.status == DownloadStatus.FAILED }
 
                 task?.let {
                     it.status = DownloadStatus.QUEUED
                     readyTasks.add(it)
-                    db.downloadDao.updateStatus(it.id, DownloadStatus.QUEUED)
+                    downloadDao.updateStatus(it.id, DownloadStatus.QUEUED)
                 }
             }
             promoteAndExecute()
@@ -151,7 +151,7 @@ class DownloadDispatcherImpl(
 
             if (tasksToCancel.isNotEmpty()) {
                 val taskIds = tasksToCancel.map { it.id }
-                db.downloadDao.updateStatuses(taskIds, DownloadStatus.CANCEL, time)
+                downloadDao.updateStatuses(taskIds, DownloadStatus.CANCEL, time)
 
                 tasksToCancel.forEach { task ->
                     taskScheduler.cancel(task.id)
@@ -192,7 +192,7 @@ class DownloadDispatcherImpl(
         val idsToDelete = ids.distinct()
         val tasksToDelete = linkedMapOf<Long, XyDownload>()
         // 先从数据库加载任务，覆盖已完成任务不在内存队列中但仍需要删除文件的场景。
-        db.downloadDao.getByIds(idsToDelete).forEach { task ->
+        downloadDao.getByIds(idsToDelete).forEach { task ->
             tasksToDelete[task.id] = task
         }
 
@@ -224,7 +224,7 @@ class DownloadDispatcherImpl(
             }
         }
         // 文件清理完成后再删除数据库记录，确保异常时仍可通过记录追踪残留路径。
-        db.downloadDao.deleteById(*idsToDelete.toLongArray())
+        downloadDao.deleteById(*idsToDelete.toLongArray())
         promoteAndExecute()
     }
 
@@ -256,7 +256,7 @@ class DownloadDispatcherImpl(
                     task.status = DownloadStatus.FAILED
                     task.error = failureReason
                     failedTasks[task.id] = task
-                    db.downloadDao.updateOnError(task.id, DownloadStatus.FAILED, failureReason, time)
+                    downloadDao.updateOnError(task.id, DownloadStatus.FAILED, failureReason, time)
                     _taskUpdateEventFlow.emit(task.copy(updateTime = time))
                     continue
                 }
@@ -270,7 +270,7 @@ class DownloadDispatcherImpl(
 
     private suspend fun startDownloadWorker(task: XyDownload) {
         // 真正的后台执行细节交给平台调度器，这里只负责切状态和触发。
-        db.downloadDao.updateStatus(task.id, DownloadStatus.DOWNLOADING)
+        downloadDao.updateStatus(task.id, DownloadStatus.DOWNLOADING)
         taskScheduler.enqueue(task.id)
     }
 
@@ -314,7 +314,7 @@ class DownloadDispatcherImpl(
             dbSnapshots?.let { snapshots ->
                 withContext(Dispatchers.IO) {
                     snapshots.forEach { runningTask ->
-                        db.downloadDao.updateProgress(
+                        downloadDao.updateProgress(
                             runningTask.id,
                             runningTask.progress,
                             runningTask.downloadedBytes,
@@ -347,21 +347,21 @@ class DownloadDispatcherImpl(
                     when (status) {
                         DownloadStatus.COMPLETED -> {
                             if (finalPath != null) {
-                                db.downloadDao.updateOnSuccess(downloadId, status, finalPath, time)
+                                downloadDao.updateOnSuccess(downloadId, status, finalPath, time)
                             }
                         }
 
                         DownloadStatus.PAUSED -> {
                             pausedTasks[task.id] = task
-                            db.downloadDao.updateStatus(downloadId, status)
+                            downloadDao.updateStatus(downloadId, status)
                         }
 
                         DownloadStatus.FAILED -> {
                             failedTasks[task.id] = task
-                            db.downloadDao.updateOnError(downloadId, status, error, time)
+                            downloadDao.updateOnError(downloadId, status, error, time)
                         }
 
-                        DownloadStatus.CANCEL -> db.downloadDao.updateStatus(downloadId, status)
+                        DownloadStatus.CANCEL -> downloadDao.updateStatus(downloadId, status)
                         else -> Unit
                     }
                 }

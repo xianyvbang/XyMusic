@@ -634,7 +634,6 @@ fun JvmAlbumInfoScreen(
                     dataSourceManager = albumInfoViewModel.dataSourceManager,
                     musicPlayContext = albumInfoViewModel.musicPlayContext,
                     db = albumInfoViewModel.db,
-                    downloadDb = albumInfoViewModel.downloadDb,
                     musicController = albumInfoViewModel.musicController,
                     downloaderManager = albumInfoViewModel.downloaderManager,
                 )
