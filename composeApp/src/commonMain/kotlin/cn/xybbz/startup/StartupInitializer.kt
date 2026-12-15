@@ -29,17 +29,13 @@ class StartupInitializer(
         coroutineScope.launch(Dispatchers.IO) {
             settingsManager.initSet()
 
-            // 这些是主界面可用前需要恢复的轻量配置和首页缓存。
-            val homeDataJob = launch {
+            // 首页缓存独立于会话登录，挂到应用级作用域并行初始化，避免随登录取消被连带取消。
+            coroutineScope.launch(Dispatchers.IO) {
                 homeDataRepository.initData()
             }
-            val proxyConfigJob = launch {
-                proxyConfigServer.initConfig()
-            }
-
-            homeDataJob.join()
-            proxyConfigJob.join()
-            // 本地首页缓存准备完成后启动会话，首页可以先展示缓存再等待网络登录。
+            // 代理配置是登录的硬前置，必须等待初始化完成后再恢复会话。
+            proxyConfigServer.initConfig()
+            // 当前已在 IO 协程中，直接挂起启动会话，不再额外 launch 一层。
             sessionCoordinator.start(coroutineScope)
         }
     }

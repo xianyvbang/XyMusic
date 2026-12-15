@@ -9,6 +9,7 @@ import cn.xybbz.localdata.data.connection.ConnectionConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,16 +98,19 @@ class SessionCoordinator(
     /** 进入后台时是否中断了进行中的登录，回到前台后需要补一次登录。 */
     private var loginInterruptedInBackground = false
 
-    /** 在应用启动时开始一次连接恢复流程。 */
-    fun start(scope: CoroutineScope) {
+    /** 在应用启动时开始一次连接恢复流程，直接在当前协程执行，避免额外 launch 一层。 */
+    suspend fun start(scope: CoroutineScope) {
         if (!started.compareAndSet(expectedValue = false, newValue = true)) {
             return
         }
         appScope = scope
         /** 交互式登录可能先于应用级启动器完成，此时直接接管现有会话。 */
-        if (state.value !is AppSessionState.Ready) {
-            sessionJob = scope.launch { restoreAndLogin() }
+        if (state.value is AppSessionState.Ready) {
+            return
         }
+        // 记录当前协程任务，供后台中断、切换连接和清理会话时取消进行中的登录
+        sessionJob = currentCoroutineContext()[Job]
+        restoreAndLogin()
     }
 
     /** 重新登录当前连接，供首页重试按钮使用。 */
