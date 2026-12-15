@@ -438,18 +438,11 @@ abstract class IDataSourceParentServer(
      */
     override suspend fun autoLogin(
         loginType: LoginType,
-        connectionConfig: ConnectionConfig?
+        connectionConfig: ConnectionConfig
     ): Flow<ClientLoginInfoState> {
 
-
-        //获得启用的连接信息
-        val connectionConfig =
-            connectionConfig ?: connectionState.snapshot().connectionConfig
-            ?: db.connectionConfigDao.selectConnectionConfig() ?: return flowOf(
-                ClientLoginInfoState.SelectServer
-            )
-
 //        connectionState.updateConnection(connectionConfig)
+        //用来防止切换连接失败后重启还有获取数据还是获取旧连接的数据
         settingsManager.saveConnectionId(connectionId = connectionConfig.id)
 
         val address = connectionConfig.address
@@ -585,18 +578,6 @@ abstract class IDataSourceParentServer(
                 libraryIds = libraryIds?.joinToString(PlatformConstants.ARTIST_DELIMITER),
                 connectionId = connectionId
             )
-        }
-    }
-
-    /**
-     * 同步读取本地媒体库数据
-     * 登录流程中只做本地读取，保证依赖媒体库数据的页面可以立即使用本地缓存
-     */
-    protected suspend fun selectMediaLibrary(connectionId: Long) {
-        try {
-            db.libraryDao.selectListByConnectionId(connectionId)
-        } catch (e: Exception) {
-            Log.e(Constants.LOG_ERROR_PREFIX, "读取本地媒体库列表失败", e)
         }
     }
 
@@ -1616,8 +1597,6 @@ abstract class IDataSourceParentServer(
      */
     suspend fun connection(connectionConfig: ConnectionConfig) {
         connectionState.updateConnection(connectionConfig)
-        // 登录阶段同步读取本地媒体库缓存，保证依赖媒体库数据的页面能立即加载
-        selectMediaLibrary(connectionId = connectionConfig.id)
         updateLibraryIds(connectionState.snapshot().libraryIds, true)
         settingsManager.saveConnectionId(connectionId = connectionConfig.id)
         sendLoginCompleted(LoginStateType.SUCCESS)

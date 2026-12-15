@@ -69,7 +69,7 @@ interface IDataSourceServer : AutoCloseable, KoinComponent {
      */
     suspend fun autoLogin(
         loginType: LoginType = LoginType.API,
-        connectionConfig: ConnectionConfig? = null
+        connectionConfig: ConnectionConfig
     ): Flow<ClientLoginInfoState>?
 
     /**

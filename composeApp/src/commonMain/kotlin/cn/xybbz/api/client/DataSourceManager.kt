@@ -304,11 +304,11 @@ open class DataSourceManager(
      */
     private suspend fun serverLoginLocked(
         loginType: LoginType = LoginType.API,
-        connectionConfig: ConnectionConfig?,
+        connectionConfig: ConnectionConfig,
         onProgress: (ClientLoginInfoState, LoginStateData) -> Unit = { _, _ -> },
     ): LoginStateData {
         // 手动刷新登录时先同步本地连接配置，避免 UI 和后续同步读取到旧连接上下文。
-        connectionConfig?.let { currentDataSourceServerOrNull()?.bindLocalConnectionConfig(it) }
+        currentDataSourceServerOrNull()?.bindLocalConnectionConfig(connectionConfig)
         var result = LoginStateData()
         // serverLogin 只消费 autoLogin 发出的状态；异常已经在数据源 flow 内转成 ClientLoginInfoState。
         autoLogin(loginType, connectionConfig).collect { loginState ->
@@ -493,7 +493,7 @@ open class DataSourceManager(
 
     override suspend fun autoLogin(
         loginType: LoginType,
-        connectionConfig: ConnectionConfig?
+        connectionConfig: ConnectionConfig
     ): Flow<ClientLoginInfoState> {
         Log.i("DataSourceManager", "开始登录.............")
         return requireDataSourceServer().autoLogin(loginType, connectionConfig)
