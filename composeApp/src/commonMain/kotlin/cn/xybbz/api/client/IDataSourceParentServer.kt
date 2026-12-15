@@ -34,7 +34,6 @@ import cn.xybbz.api.state.ClientLoginInfoState
 import cn.xybbz.assembler.MusicPlayAssembler
 import cn.xybbz.common.constants.Constants
 import cn.xybbz.common.constants.RemoteIdConstants
-import cn.xybbz.common.enums.LoginStateType
 import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
@@ -171,13 +170,6 @@ abstract class IDataSourceParentServer(
 
     private val _mediaLibraryIdFlow = MutableStateFlow<String?>(PlatformConstants.INVALID_INDEX.toString())
     val mediaLibraryIdFlow: StateFlow<String?> = _mediaLibraryIdFlow.asStateFlow()
-
-    /**
-     * 登录状态
-     */
-    private val _loginSuccessEvent = MutableStateFlow(LoginStateType.UNKNOWN)
-    val loginSuccessEvent = _loginSuccessEvent.asSharedFlow()
-
 
     /**
      * 统计数量刷新锁，避免登录同步和首页下拉同时请求统计接口。
@@ -327,7 +319,6 @@ abstract class IDataSourceParentServer(
         }.flowOn(Dispatchers.IO).catch {
             Log.e(Constants.LOG_ERROR_PREFIX, "登录流程异常", it)
             popTipHint?.dismiss()
-            sendLoginCompleted(LoginStateType.FAILURE)
             when (it) {
                 is SocketTimeoutException -> {
                     emit(ClientLoginInfoState.ServiceTimeOutState)
@@ -1599,7 +1590,6 @@ abstract class IDataSourceParentServer(
         connectionState.updateConnection(connectionConfig)
         updateLibraryIds(connectionState.snapshot().libraryIds, true)
         settingsManager.saveConnectionId(connectionId = connectionConfig.id)
-        sendLoginCompleted(LoginStateType.SUCCESS)
     }
 
     /**
@@ -1735,13 +1725,6 @@ abstract class IDataSourceParentServer(
 
     }
 
-    /**
-     * 发送登录动作完成通知(不管失败或成功)
-     */
-    private fun sendLoginCompleted(loginState: LoginStateType) {
-        _loginSuccessEvent.tryEmit(loginState)
-    }
-
     suspend fun updateDataSourceRemoteKey(remoteCurrentId: String? = null) {
         if (!remoteCurrentId.isNullOrBlank()) {
             db.remoteCurrentDao.updateByIdAndConnectionId(
@@ -1758,7 +1741,6 @@ abstract class IDataSourceParentServer(
         defaultParentApiClient.release()
         TokenServer.clearAllData()
         unConnection()
-        sendLoginCompleted(LoginStateType.UNKNOWN)
     }
 
 }

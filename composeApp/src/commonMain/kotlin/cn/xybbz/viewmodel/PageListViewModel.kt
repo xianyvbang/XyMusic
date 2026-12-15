@@ -23,7 +23,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import cn.xybbz.api.client.DataSourceManager
-import cn.xybbz.common.enums.LoginStateType
 import cn.xybbz.common.enums.SortTypeEnum
 import cn.xybbz.entity.data.Sort
 import cn.xybbz.startup.SessionCoordinator
