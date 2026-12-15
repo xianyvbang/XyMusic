@@ -5,11 +5,13 @@ import cn.xybbz.api.events.ReLoginEvent
 import cn.xybbz.api.state.ClientLoginInfoState
 import cn.xybbz.common.enums.LoginType
 import cn.xybbz.config.network.NetWorkMonitor
+import cn.xybbz.entity.data.LoginStateData
 import cn.xybbz.localdata.data.connection.ConnectionConfig
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,8 +101,8 @@ class SessionCoordinator(
     /** 进入后台时是否中断了进行中的登录，回到前台后需要补一次登录。 */
     private var loginInterruptedInBackground = false
 
-    /** 在应用启动时开始一次连接恢复流程，直接在当前协程执行，避免额外 launch 一层。 */
-    suspend fun start(scope: CoroutineScope) {
+    /** 在应用启动时开始一次连接恢复流程，登录任务由会话协调器自行创建并托管。 */
+    fun start(scope: CoroutineScope) {
         if (!started.compareAndSet(expectedValue = false, newValue = true)) {
             return
         }
@@ -109,9 +111,10 @@ class SessionCoordinator(
         if (state.value is AppSessionState.Ready) {
             return
         }
-        // 记录当前协程任务，供后台中断、切换连接和清理会话时取消进行中的登录
-        sessionJob = currentCoroutineContext()[Job]
-        restoreAndLogin()
+        // 会话任务归属于应用级作用域，由协调器创建和取消，避免复用调用方协程的生命周期
+        sessionJob = scope.launch(Dispatchers.IO) {
+            restoreAndLogin()
+        }
     }
 
     /** 重新登录当前连接，供首页重试按钮使用。 */
@@ -182,10 +185,7 @@ class SessionCoordinator(
                 _state.value = AppSessionState.NoConnection
                 return@launch
             }
-            if (waitForNetwork) {
-                waitForNetworkAvailable()
-            }
-            sessionMutex.withLock { login(connection) }
+            lockedLogin(connection, waitForNetwork)
         }
     }
 
@@ -217,12 +217,11 @@ class SessionCoordinator(
         val scope = appScope ?: return
         sessionJob?.cancel()
         sessionJob = scope.launch {
-            sessionMutex.withLock {
+            lockedLogin(connection) {
                 _state.value = AppSessionState.Restoring(connection)
                 dataSourceManager.release()
                 dataSourceManager.switchDataSource(connection.type, connection)
                 _state.value = AppSessionState.OfflineReady(connection)
-                login(connection)
             }
         }
     }
@@ -244,20 +243,39 @@ class SessionCoordinator(
         val currentConnection = dataSourceManager.restoreLocalDataSourceContext()
             ?: state.value.connection
             ?: return
-        prepareSessionServices()
-        initializePlayerIfNeeded()
-        setReady(currentConnection)
+        onLoginSuccess(currentConnection)
     }
 
+    /** 恢复本地连接上下文并触发启动登录。 */
     private suspend fun restoreAndLogin() {
+        val connection = dataSourceManager.restoreLocalDataSourceContext()
+        if (connection == null) {
+            _state.value = AppSessionState.NoConnection
+            return
+        }
+        // 本地连接恢复后直接进入离线就绪，页面可立即展示缓存，不再发布瞬时的 Restoring 状态
+        _state.value = AppSessionState.OfflineReady(connection)
+        lockedLogin(connection)
+    }
+
+    /**
+     * 在会话锁内执行登录。
+     * 等待网络放在锁外，避免阻塞其他会话操作；连接切换等前置动作通过 [beforeLogin] 在持锁期间完成。
+     *
+     * @param [connection] 要登录的连接配置
+     * @param [waitForNetwork] 为 true 时先等待网络可用
+     * @param [beforeLogin] 登录前仍需保持会话锁的执行动作
+     */
+    private suspend fun lockedLogin(
+        connection: ConnectionConfig,
+        waitForNetwork: Boolean = false,
+        beforeLogin: suspend () -> Unit = {},
+    ) {
+        if (waitForNetwork) {
+            waitForNetworkAvailable()
+        }
         sessionMutex.withLock {
-            val connection = dataSourceManager.restoreLocalDataSourceContext()
-            if (connection == null) {
-                _state.value = AppSessionState.NoConnection
-                return
-            }
-            _state.value = AppSessionState.Restoring(connection)
-            _state.value = AppSessionState.OfflineReady(connection)
+            beforeLogin()
             login(connection)
         }
     }
@@ -268,28 +286,37 @@ class SessionCoordinator(
         val result = dataSourceManager.loginConnection(LoginType.API, connection) { progress, loginResult ->
             latestLoginState = progress
             _state.value = if (loginResult.isError) {
-                AppSessionState.LoginFailed(
-                    connection = connection,
-                    loginState = progress,
-                    errorHint = loginResult.errorHint ?: Res.string.empty_info,
-                    errorMessage = loginResult.errorMessage.orEmpty(),
-                )
+                buildLoginFailed(connection, progress, loginResult)
             } else {
                 AppSessionState.LoggingIn(connection, progress)
             }
         }
         if (result.isError || !result.isLoginSuccess) {
-            _state.value = AppSessionState.LoginFailed(
-                connection = connection,
-                loginState = latestLoginState,
-                errorHint = result.errorHint ?: Res.string.empty_info,
-                errorMessage = result.errorMessage.orEmpty(),
-            )
+            _state.value = buildLoginFailed(connection, latestLoginState, result)
         } else {
-            prepareSessionServices()
-            initializePlayerIfNeeded()
-            setReady(connection)
+            onLoginSuccess(connection)
         }
+    }
+
+    /** 构造登录失败状态，统一封装面向用户和开发者的错误信息。 */
+    private fun buildLoginFailed(
+        connection: ConnectionConfig,
+        loginState: ClientLoginInfoState?,
+        result: LoginStateData,
+    ): AppSessionState.LoginFailed {
+        return AppSessionState.LoginFailed(
+            connection = connection,
+            loginState = loginState,
+            errorHint = result.errorHint ?: Res.string.empty_info,
+            errorMessage = result.errorMessage.orEmpty(),
+        )
+    }
+
+    /** 登录成功后的统一收尾：启动会话服务、初始化播放器并发布就绪状态。 */
+    private fun onLoginSuccess(connection: ConnectionConfig) {
+        prepareSessionServices()
+        initializePlayerIfNeeded()
+        setReady(connection)
     }
 
     /**

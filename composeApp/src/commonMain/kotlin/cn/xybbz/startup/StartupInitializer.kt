@@ -39,7 +39,7 @@ class StartupInitializer(
             }
             // 代理配置是登录的硬前置，必须等待初始化完成后再恢复会话。
             proxyConfigServer.initConfig()
-            // 当前已在 IO 协程中，直接挂起启动会话，不再额外 launch 一层。
+            // 登录会话由会话协调器在应用级作用域内自行创建并托管任务。
             sessionCoordinator.start(coroutineScope)
         }
     }
