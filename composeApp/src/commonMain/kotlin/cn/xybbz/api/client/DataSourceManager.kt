@@ -35,10 +35,8 @@ import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
 import cn.xybbz.common.enums.koinQualifier
-import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
 import cn.xybbz.common.utils.OperationTipUtils
-import cn.xybbz.platform.utils.PlaylistParser
 import cn.xybbz.config.info.shouldShowLoginMessageTips
 import cn.xybbz.config.scope.IoScoped
 import cn.xybbz.config.setting.SettingsManager
@@ -61,6 +59,8 @@ import cn.xybbz.localdata.data.music.XyMusic
 import cn.xybbz.localdata.data.music.XyPlayMusic
 import cn.xybbz.localdata.enums.DataSourceType
 import cn.xybbz.localdata.enums.MusicDataTypeEnum
+import cn.xybbz.platform.utils.Log
+import cn.xybbz.platform.utils.PlaylistParser
 import io.ktor.client.HttpClient
 import io.ktor.client.network.sockets.SocketTimeoutException
 import kotlinx.coroutines.CancellationException
@@ -71,18 +71,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
-import kotlin.time.Clock
 import xymusic.composeapp.generated.resources.Res
 import xymusic.composeapp.generated.resources.add_music_to_playlist_failed
 import xymusic.composeapp.generated.resources.add_music_to_playlist_success
 import xymusic.composeapp.generated.resources.adding_music_to_playlist
+import xymusic.composeapp.generated.resources.connection_credential_store_unavailable
+import xymusic.composeapp.generated.resources.connection_needs_relogin
 import xymusic.composeapp.generated.resources.connection_successful
 import xymusic.composeapp.generated.resources.create_playlist_failed
 import xymusic.composeapp.generated.resources.create_playlist_success
@@ -93,21 +92,19 @@ import xymusic.composeapp.generated.resources.deleting_playlist
 import xymusic.composeapp.generated.resources.edit_playlist_name_failed
 import xymusic.composeapp.generated.resources.edit_playlist_name_success
 import xymusic.composeapp.generated.resources.editing_playlist_name
-import xymusic.composeapp.generated.resources.empty_info
 import xymusic.composeapp.generated.resources.get_server_resources_failed
 import xymusic.composeapp.generated.resources.import_playlist_failed
 import xymusic.composeapp.generated.resources.import_playlist_success
 import xymusic.composeapp.generated.resources.importing_playlist
 import xymusic.composeapp.generated.resources.login_failed
 import xymusic.composeapp.generated.resources.login_failed_no_token
-import xymusic.composeapp.generated.resources.connection_credential_store_unavailable
-import xymusic.composeapp.generated.resources.connection_needs_relogin
 import xymusic.composeapp.generated.resources.no_connection_selected
 import xymusic.composeapp.generated.resources.remove_music_from_playlist_failed
 import xymusic.composeapp.generated.resources.remove_music_from_playlist_success
 import xymusic.composeapp.generated.resources.removing_music_from_playlist
 import xymusic.composeapp.generated.resources.server_connection_error
 import xymusic.composeapp.generated.resources.server_connection_timeout
+import kotlin.time.Clock
 
 
 /**
@@ -267,21 +264,6 @@ open class DataSourceManager(
             }
         }
         return result
-    }
-
-    /**
-     * 根据下载类型获得数据源
-     */
-    fun getApiClient(downloadTypes: DownloadTypes): DownloadFactory {
-        return when (downloadTypes) {
-            DownloadTypes.APK -> {
-                versionApiClient
-            }
-
-            else -> {
-                requireDataSourceServer().getApiClient()
-            }
-        }
     }
 
     /**
@@ -1330,10 +1312,7 @@ open class DataSourceManager(
     }
 
     private fun isCacheExpired(cachedAt: Long?, ttlMs: Long): Boolean {
-        if (cachedAt == null) {
-            return true
-        }
-        return Clock.System.now().toEpochMilliseconds() - cachedAt >= ttlMs
+        return cachedAt == null || Clock.System.now().toEpochMilliseconds() - cachedAt >= ttlMs
     }
 
     /**

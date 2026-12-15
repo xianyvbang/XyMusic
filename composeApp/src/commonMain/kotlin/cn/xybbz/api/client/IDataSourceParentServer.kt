@@ -37,16 +37,13 @@ import cn.xybbz.common.constants.RemoteIdConstants
 import cn.xybbz.common.enums.LoginType
 import cn.xybbz.common.enums.MusicTypeEnum
 import cn.xybbz.common.enums.SortTypeEnum
-import cn.xybbz.platform.constants.PlatformConstants
-import cn.xybbz.platform.utils.CharUtils
-import cn.xybbz.platform.utils.Log
 import cn.xybbz.common.utils.MessageUtils
-import cn.xybbz.config.security.ConnectionCredentialManager
-import cn.xybbz.config.security.CredentialStoreException
+import cn.xybbz.config.ifSyncDataInfoCountAfterLogin
 import cn.xybbz.config.info.getPlatformInfo
 import cn.xybbz.config.info.shouldShowLoginMessageTips
-import cn.xybbz.config.ifSyncDataInfoCountAfterLogin
 import cn.xybbz.config.scope.IoScoped
+import cn.xybbz.config.security.ConnectionCredentialManager
+import cn.xybbz.config.security.CredentialStoreException
 import cn.xybbz.config.setting.SettingsManager
 import cn.xybbz.database.withTransaction
 import cn.xybbz.download.DownloaderManager
@@ -72,7 +69,6 @@ import cn.xybbz.localdata.enums.DataSourceType
 import cn.xybbz.localdata.enums.MusicDataTypeEnum
 import cn.xybbz.page.bigPager
 import cn.xybbz.page.defaultPager
-import cn.xybbz.page.defaultLocalPager
 import cn.xybbz.page.parent.AlbumOrPlaylistMusicListRemoteMediator
 import cn.xybbz.page.parent.AlbumRemoteMediator
 import cn.xybbz.page.parent.ArtistAlbumListRemoteMediator
@@ -83,6 +79,9 @@ import cn.xybbz.page.parent.GenreAlbumListRemoteMediator
 import cn.xybbz.page.parent.GenresRemoteMediator
 import cn.xybbz.page.parent.MusicRemoteMediator
 import cn.xybbz.platform.ContextWrapper
+import cn.xybbz.platform.constants.PlatformConstants
+import cn.xybbz.platform.utils.CharUtils
+import cn.xybbz.platform.utils.Log
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.Dispatchers
@@ -90,13 +89,11 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -114,7 +111,6 @@ import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 
@@ -398,7 +394,6 @@ abstract class IDataSourceParentServer(
     /**
      * 获得设备id
      */
-    @OptIn(ExperimentalUuidApi::class)
     open fun getDeviceId(): String {
         return Uuid.random().toString()
     }
@@ -1713,7 +1708,6 @@ abstract class IDataSourceParentServer(
         )
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     suspend fun updateLibraryIds(libraryIds: List<String>?, ifLoginSet: Boolean = false) {
         connectionState.updateLibraryIds(libraryIds)
         if (!ifLoginSet) {
